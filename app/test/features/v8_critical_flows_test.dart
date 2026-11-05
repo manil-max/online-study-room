@@ -74,7 +74,11 @@ void main() {
   test(
     'session ekle-güncelle-sil ve Istanbul gün sınırı deterministiktir',
     () async {
-      final repository = InMemoryStudyRepository();
+      // WP-943: oturumlar 90 günlük sıcak pencereye göre süzülür. Saat sabit
+      // olmazsa sabit tarihli bu test takvim ilerleyince kırmızıya düşer.
+      final repository = InMemoryStudyRepository(
+        now: () => DateTime.utc(2026, 7, 12, 12),
+      );
       final beforeMidnight = _session(
         'before',
         DateTime.utc(2026, 7, 11, 20, 59),

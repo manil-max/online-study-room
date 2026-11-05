@@ -202,7 +202,11 @@ class InMemoryStudyRepository implements StudyRepository {
   List<StudySession> _userSessions(String userId) {
     final list =
         _sessions
-            .where((s) => s.userId == userId && isSessionInHotWindow(s.start))
+            .where(
+              (s) =>
+                  s.userId == userId &&
+                  isSessionInHotWindow(s.start, now: _now()),
+            )
             .toList()
           ..sort((a, b) => b.start.compareTo(a.start));
     return List.unmodifiable(list);
@@ -260,7 +264,7 @@ class InMemoryStudyRepository implements StudyRepository {
   @override
   Future<UserStudySummary> fetchUserStudySummary(String userId) async {
     final all = _allUserSessions(userId);
-    final now = DateTime.now();
+    final now = _now();
     final yearStart = DateTime(now.year);
     final hotStart = sessionHotWindowStart(now: now);
     var lifetime = 0;

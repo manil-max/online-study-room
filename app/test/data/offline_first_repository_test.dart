@@ -18,7 +18,9 @@ import 'package:online_study_room/data/repositories/study_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 StudySession _session(String id, {int seconds = 600}) {
-  final start = DateTime(2026, 7, 11, 9);
+  // WP-943: depo gerçek saate göre 90 günlük sıcak pencereyi süzer. Sabit tarih
+  // birkaç ay sonra pencereden düşer ve test kırmızıya döner.
+  final start = DateTime.now().subtract(const Duration(days: 1));
   return StudySession(
     id: id,
     userId: 'u1',
