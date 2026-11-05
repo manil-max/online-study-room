@@ -15,8 +15,10 @@ class TelemetryPreference {
 
   static const key = 'observability.telemetry_enabled';
 
+  /// WP-942: telemetri isteğe bağlıdır, yani varsayılanı **kapalıdır**.
+  /// Kullanıcı Ayarlar'dan açmadıkça hiçbir tanı verisi gönderilmez.
   static bool isEnabled(SharedPreferences preferences) =>
-      preferences.getBool(key) ?? true;
+      preferences.getBool(key) ?? false;
 
   static Future<bool> setEnabled(SharedPreferences preferences, bool enabled) =>
       preferences.setBool(key, enabled);
@@ -91,6 +93,9 @@ abstract interface class ObservabilityTransport {
   void addBreadcrumb(ObservabilityBreadcrumb breadcrumb);
 
   Future<void> captureException(Object exception, StackTrace stackTrace);
+
+  /// SDK'yı tamamen durdurur; yerel çökme raporu dahil hiçbir şey gitmez.
+  Future<void> close();
 }
 
 class SentryObservabilityTransport implements ObservabilityTransport {
@@ -126,6 +131,9 @@ class SentryObservabilityTransport implements ObservabilityTransport {
   Future<void> captureException(Object exception, StackTrace stackTrace) {
     return Sentry.captureException(exception, stackTrace: stackTrace);
   }
+
+  @override
+  Future<void> close() => Sentry.close();
 }
 
 /// Sentry bağımlılığını ürün akışlarından ayıran, PII güvenli olay kapısı.
@@ -184,15 +192,21 @@ class ObservabilityService {
       _enabled = false;
       _collectionEnabled = false;
       _localEvents.clear();
+      // WP-942: yalnız bayrağı indirmek yetmez. SDK açık kalırsa kendi
+      // entegrasyonları (ör. yerel çökme raporu) göndermeye devam eder.
+      if (_transportReady) {
+        _transportReady = false;
+        try {
+          await _transport.close();
+        } catch (_) {
+          // Kapanış hatası kullanıcının tercihini değiştirmez.
+        }
+      }
       return;
     }
     _collectionEnabled = true;
     if (!_config.isConfigured) return;
-    if (!_transportReady) {
-      await _startTransport();
-    } else {
-      _enabled = true;
-    }
+    await _startTransport();
   }
 
   Future<void> _startTransport() async {

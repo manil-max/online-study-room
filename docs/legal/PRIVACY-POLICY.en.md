@@ -1,43 +1,94 @@
-# Privacy Policy — Odak Kampı
+# Privacy Notice and Policy — Odak Kampı
 
-**Version:** 2026-08-08 · **App:** Odak Kampı (`com.manilmax.online_study_room`)  
-**Controller:** App developer (in-app feedback + store developer email)
+**Version:** 2026-11-05 · **App:** Odak Kampı / Focus Camp (`com.manilmax.online_study_room`)
 
-This text is informational and is not a substitute for legal advice.
+This notice is provided under Article 10 of Turkish Personal Data Protection Law No. 6698 (KVKK). The Turkish version prevails.
 
-## 1. Data we process
+## 1. Data controller
 
-| Category | Examples | Purpose |
+- **Data controller:** Muhlis Anıl Özkan
+- **Email:** anilozkan764@gmail.com
+- **Postal address for requests:** [YAZILI BAŞVURU ADRESİ]
+
+## 2. Data, purposes and legal bases
+
+| Data | Examples | Purpose | Legal basis (KVKK Art. 5) |
+|---|---|---|---|
+| Account | email, Google/Apple sign-in identifier, sign-up date, last sign-in | Creating the account, sign-in, security | Contract (5/2-c) |
+| Profile | display name, avatar, camp animal | Showing your profile to group members | Contract (5/2-c) |
+| Study | session times, subject, goals, streak, XP, achievements | Timer, statistics, rankings | Contract (5/2-c) |
+| Social | group membership, live study status, chat, nudges | Studying together | Contract (5/2-c) |
+| Support | feedback, support messages, attachments | Answering requests | Contract (5/2-c), legitimate interest (5/2-f) |
+| Safety | reports, blocks, sanctions and appeals, a copy of reported content, user report ratios | Preventing abuse, protecting users | Legitimate interest (5/2-f), protecting rights (5/2-e) |
+| Device | installation ID, push token (FCM), platform, app version, language, time zone | Delivering notifications to the right device | Contract (5/2-c) |
+| Local records | preferences, offline queue, timer diagnostics (stay on the device) | Offline operation | Contract (5/2-c) |
+| Monthly report (optional, off by default) | email, monthly study summary | Sending a monthly summary | Explicit consent (5/1). You can turn it off in Settings at any time |
+| Diagnostics (optional, off by default) | crash type, numeric sync events, device and OS information | Finding and fixing bugs | Explicit consent (5/1). You can turn it off under Privacy and legal at any time |
+
+We do not process advertising IDs, location, contacts, calendar or microphone data. The app has no ads and we do not sell data.
+
+## 3. How data is collected
+
+Electronically, through the sign-up form, Google or Apple sign-in, and automatically while you use the app.
+
+## 4. Who can see your data
+
+- **Group members:** display name, avatar, study status and summary, rankings and group messages. Your email is not shown to other members.
+- **Avatar:** Your profile photo is served through a public link. Anyone with the link can open it outside the app.
+- **Administrators:** account information, usage summary, report history and ratios, for support and moderation.
+
+## 5. International transfers and service providers
+
+The service runs on providers established outside Türkiye, so data is transferred abroad to the recipients and for the purposes below (KVKK Art. 9):
+
+| Recipient | Purpose | Data |
 |---|---|---|
-| Account | email, auth | Sign-in, security |
-| Profile | display name, avatar, camp animal | Social / class |
-| Study | session times, subjects, goals | Stats, XP, groups |
-| Social | membership, chat, nudges | Co-study |
-| Support | tickets, attachments | Support |
-| Device prefs | language, theme, notifications, telemetry toggle | UX |
-| Device & push identifiers | app installation id, Firebase Cloud Messaging token, platform, app version, locale, time zone | Delivering push notifications to your devices; keeping one entry per device |
-| Telemetry (optional) | crash type, sync counters | Quality (Sentry); no email/tokens |
+| Supabase | Sign-in, database, file storage, server functions | All server data in this notice |
+| Google (Firebase Cloud Messaging) | Delivering notifications | Push token, notification content (including nudge messages) |
+| Google / Apple | Sign-in, only if you choose it | Email and identifier from the provider |
+| Resend | Sending email, only if you turn on the monthly report | Email address, report summary |
+| Sentry | Error tracking, only if you turn on diagnostics | Diagnostics in section 2 |
+| GitHub | Update downloads, only in versions outside Play and the App Store | Technical data of the download request |
 
-## 2. Processors
+Data may also be disclosed to authorized public bodies where the law requires it.
 
-- **Supabase** (prefer EU region): Auth, DB, storage, edge functions  
-- **Sentry** (only when build-enabled and user telemetry on): crash reports  
-- **GitHub Releases** (non-Play sideload channels): update packages  
+## 6. Retention
 
-## 3. Retention & deletion
+| Data | Period |
+|---|---|
+| Account, profile, study and social data | While the account is open. After a deletion request, a 14-day undo window, then deleted |
+| Group messages | Until your account or the group is deleted. You can request deletion of individual messages |
+| Support records and attachments | Deleted 90 days after the record is closed |
+| Copy of reported content | Content cleared after 180–365 days |
+| Moderation and audit records | The raw identity is removed when the account is deleted; kept under a pseudonym as long as needed for possible disputes. Admin audit records at most 2 years |
+| Notification and email delivery records | 90 days |
+| Push token | Disabled after 45 days without use, deleted 90 days later |
 
-Account deletion request (in-app) → **cooling-off window** → scheduled hard delete.  
-See `DATA-RETENTION-SCHEDULE.md` and `ACCOUNT-DELETION.en.md` for what is deleted and what is kept.
-The scheduled purge job runs on both environments; deletion is not manual.
+Details: Data Retention Schedule and Account and Data Deletion pages.
 
-## 4. Children
+## 7. Age and children
 
-Not directed at children under 13.
+The app is not for children under 13, and sign-up asks you to declare that you are at least 13. If we learn that an account belongs to a child under 13, we delete it. If you are under 18, read this notice with your parent or guardian. Parents and guardians can contact us about their child's account.
 
-## 5. Your rights
+## 8. Your rights (KVKK Art. 11)
 
-Access, correction, deletion requests, disable telemetry (Settings → Privacy & legal).
+By applying to the data controller you can:
 
-## 6. Changes
+- Learn whether your personal data is processed and request information about it
+- Learn the purpose of processing and whether data is used accordingly
+- Know the third parties in Türkiye or abroad to whom data is transferred
+- Request correction of incomplete or inaccurate data
+- Request erasure or destruction under the conditions in the law
+- Request that corrections and erasures are notified to those third parties
+- Object to an adverse result produced solely by automated analysis
+- Claim compensation for damage caused by unlawful processing
 
-Version/date updated in-app legal center.
+## 9. How to apply
+
+Send your request to the email or postal address above, with your full name, your account email and your request. We may ask you to write from your account email to verify your identity. Requests are answered within 30 days at the latest and generally free of charge. If your request is rejected, the answer is insufficient or no answer arrives in time, you can complain to the Turkish Personal Data Protection Board (Art. 14).
+
+In the app you can also export your data, delete your account, and turn off the monthly report and diagnostics in Settings.
+
+## 10. Changes
+
+When this notice changes, the version date is updated and the new version appears on the Privacy and legal screen in the app.

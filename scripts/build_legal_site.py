@@ -53,6 +53,11 @@ PAGES: dict[str, tuple[str, str, str]] = {
 # Play formunun istedigi iki adres. Bunlar uretilmezse Console kaydedilemez.
 PLAY_REQUIRED = ("legal/privacy-tr.html", "legal/data-deletion-tr.html")
 
+# WP-942: yayinlanamayacak yer tutucular. Bunlardan biri kaldiysa `--strict`
+# yayini durdurur; canlidaki son saglam metin yerinde kalir.
+PLACEHOLDERS = ("[YAZILI BAŞVURU ADRESİ]",)
+LEGAL_DOCUMENTS_DART = APP_LIB / "features" / "profile" / "legal_documents.dart"
+
 CSS = """
 :root { color-scheme: light dark; }
 * { box-sizing: border-box; }
@@ -280,8 +285,37 @@ def _paths_requested_by_app() -> set[str]:
     return found
 
 
-def check() -> int:
-    problems: list[str] = []
+def _version_problems() -> list[str]:
+    """Uygulama ici metin ile yayindaki metin ayni surumde olmali."""
+    match = re.search(r"policyVersion = '([^']+)'",
+                      LEGAL_DOCUMENTS_DART.read_text(encoding="utf-8"))
+    if match is None:
+        return ["legal_documents.dart icinde policyVersion bulunamadi."]
+    version = match.group(1)
+    problems = []
+    for name in ("PRIVACY-POLICY.tr.md", "PRIVACY-POLICY.en.md"):
+        if version not in (LEGAL / name).read_text(encoding="utf-8"):
+            problems.append(f"{name} surumu uygulamadaki {version} ile ayni degil.")
+    return problems
+
+
+def placeholder_problems() -> list[str]:
+    problems = []
+    for source, _title, _lang in PAGES.values():
+        text = (LEGAL / source).read_text(encoding="utf-8")
+        for placeholder in PLACEHOLDERS:
+            if placeholder in text:
+                problems.append(f"{source} icinde doldurulmamis alan var: {placeholder}")
+    return problems
+
+
+def check(strict: bool = False) -> int:
+    problems: list[str] = _version_problems()
+    if strict:
+        problems += placeholder_problems()
+    else:
+        for warning in placeholder_problems():
+            print(f"  ! UYARI (yayini durdurur): {warning}")
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "legal-site"
         build(out)
@@ -327,10 +361,12 @@ def main() -> int:
     parser.add_argument("--out", default="build/legal-site", help="cikti dizini")
     parser.add_argument("--check", action="store_true",
                         help="uret ve sozlesmeyi dogrula (dosyaya yazmaz)")
+    parser.add_argument("--strict", action="store_true",
+                        help="doldurulmamis yer tutucu varsa basarisiz ol (yayin icin)")
     args = parser.parse_args()
 
     if args.check:
-        return check()
+        return check(strict=args.strict)
 
     out = (ROOT / args.out) if not Path(args.out).is_absolute() else Path(args.out)
     written = build(out)

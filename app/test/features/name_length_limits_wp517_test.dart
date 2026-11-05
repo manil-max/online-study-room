@@ -114,6 +114,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Ad alanı yalnız kayıt modunda çizilir.
+      await tester.ensureVisible(find.text('Hesabın yok mu? Kayıt ol'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Hesabın yok mu? Kayıt ol'));
       await tester.pumpAndSettle();
 

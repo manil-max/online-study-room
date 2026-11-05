@@ -1,6 +1,6 @@
 # Hesap ve Veri Silme — Focus Camp / Odak Kampı
 
-**Sürüm:** 2026-08-08 · **Uygulama:** Focus Camp (Türkçe cihazlarda **Odak Kampı**)
+**Sürüm:** 2026-11-05 · **Uygulama:** Focus Camp (Türkçe cihazlarda **Odak Kampı**)
 · Paket adı: `com.manilmax.online_study_room`
 
 Bu sayfa hesabını ve verilerini nasıl sildireceğini anlatır.
@@ -18,8 +18,8 @@ Bu sayfa hesabını ve verilerini nasıl sildireceğini anlatır.
 
 ## Uygulamaya giremiyorsan
 
-Uygulamaya erişemiyorsan silme talebini mağaza sayfasındaki geliştirici
-e-posta adresine yazabilirsin. Talebi işleme almak için hesabının e-posta
+Uygulamaya erişemiyorsan silme talebini anilozkan764@gmail.com adresine
+yazabilirsin. Talebi işleme almak için hesabının e-posta
 adresini doğrulamamız gerekir.
 
 ## Silinen veriler
@@ -27,11 +27,12 @@ adresini doğrulamamız gerekir.
 - Hesap kaydı ve kimlik doğrulama bilgisi (e-posta)
 - Profil: görünen ad, avatar, kamp hayvanı, tercihler
 - Çalışma oturumları ve bunlara bağlı istatistik/XP kayıtları
-- Grup üyelikleri
+- Grup üyelikleri ve grup sohbetlerine yazdığın mesajlar
 - Kendi açtığın destek biletleri, sorduğun sorular ve gönderdiğin şikâyetler
 - Yüklediğin bütün dosyalar: profil fotoğrafın (`avatars`), destek ve geri
   bildirim biletlerine eklediğin fotoğraflar (`feedback_attachments`) ve
-  şikâyet bildirirken eklediğin fotoğraflar (`report_attachments`)
+  şikâyet bildirirken eklediğin fotoğraflar (`report_attachments`) ve destek
+  mesajlarına eklediğin fotoğraflar (`ticket_message_attachments`)
 - Senden sonra üyesi kalmayan ve bu yüzden silinen grupların fotoğrafları
   (`group-avatars`)
 
@@ -43,10 +44,12 @@ kaydının kime ait olduğu tamamen silinirse, kötüye kullanım geçmişi de s
 olur.
 
 - Moderasyon ve yönetim denetim kayıtları: kimlik alanı boşaltılır, yerine
-  **geri çevrilemez bir özet (hash)** kalır. Ham kimlik gider.
-- Destek/geri bildirim kayıtları: aynı şekilde kimlikten koparılır.
-- Grup sohbet mesajları: gönderen kimliği düşer; mesaj grup geçmişinde
-  kimliksiz kalır.
+  **takma kimlik (hash)** kalır. Ham kimlik gider, ama bu kayıt anonim değildir:
+  aynı kişiye ait kayıtlar birbiriyle eşleştirilebilir. Yönetim denetim kayıtları
+  en fazla 2 yıl tutulur.
+- Başkasının sana yazdığı destek yanıtları ve başkalarının açtığı şikâyetler:
+  senin kimliğin çıkarılır. Şikâyet edilen içeriğin kopyası 180–365 gün sonra
+  temizlenir.
 - Devam eden grupların fotoğrafı (`group-avatars`): bir grubun fotoğrafını sen
   yüklediğin için bile olsa o dosya **gruba** aittir, sana değil. Hesabın
   silindikten sonra grup başka üyeleriyle devam ediyorsa fotoğrafı da kalır ve
@@ -55,7 +58,8 @@ olur.
   fotoğrafı silinir.
 - Yasal olarak tutulması gereken kayıtlar, gerektiği süre boyunca saklanır.
 
-Bu kayıtlardan kimliğin geri üretilemez.
+Bu kayıtlardan e-posta adresin veya adın okunamaz. Sağlayıcı yedeklerindeki
+kopyalar yedek döngüsü dolunca kendiliğinden silinir.
 
 ## Süre
 
@@ -64,5 +68,4 @@ zamanlanmış görevle yürütülür.
 
 ## İletişim
 
-Uygulama içi **Ayarlar → Geri bildirim** ya da mağaza sayfasındaki geliştirici
-e-posta adresi.
+Uygulama içi **Ayarlar → Geri bildirim** ya da anilozkan764@gmail.com.

@@ -1,44 +1,94 @@
-# Gizlilik Politikası — Odak Kampı
+# Kişisel Verilerin Korunması Aydınlatma Metni ve Gizlilik Politikası — Odak Kampı
 
-**Sürüm:** 2026-08-08 · **Uygulama:** Odak Kampı (`com.manilmax.online_study_room`)  
-**İşleyici:** Uygulama geliştiricisi (iletişim: uygulama içi “Geri bildirim” ve mağaza geliştirici e-postası)
+**Sürüm:** 2026-11-05 · **Uygulama:** Odak Kampı / Focus Camp (`com.manilmax.online_study_room`)
 
-Bu metin bilgilendirme amaçlıdır; avukat onaylı hukuki görüş yerine geçmez.
+Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) madde 10 uyarınca hazırlanmıştır.
 
-## 1. Topladığımız veriler
+## 1. Veri sorumlusu
 
-| Tür | Örnek | Amaç |
+- **Veri sorumlusu:** Muhlis Anıl Özkan
+- **E-posta:** anilozkan764@gmail.com
+- **Yazılı başvuru adresi:** [YAZILI BAŞVURU ADRESİ]
+
+## 2. İşlenen veriler, amaçlar ve hukuki sebepler
+
+| Veri | Örnek | Amaç | Hukuki sebep (KVKK m.5) |
+|---|---|---|---|
+| Hesap | e-posta, Google/Apple giriş kimliği, kayıt tarihi, son giriş | Hesap açmak, giriş, hesap güvenliği | Sözleşmenin kurulması ve ifası (m.5/2-c) |
+| Profil | görünen ad, avatar, kamp hayvanı | Profili grup üyelerine göstermek | Sözleşmenin ifası (m.5/2-c) |
+| Çalışma | oturum süreleri, ders, hedef, seri, XP, başarım | Sayaç, istatistik, sıralama | Sözleşmenin ifası (m.5/2-c) |
+| Sosyal | grup üyeliği, anlık çalışma durumu, sohbet, dürtme | Birlikte çalışma | Sözleşmenin ifası (m.5/2-c) |
+| Destek | geri bildirim, destek mesajları, ekler | Talepleri yanıtlamak | Sözleşmenin ifası (m.5/2-c), meşru menfaat (m.5/2-f) |
+| Güvenlik | şikâyet, engelleme, yaptırım ve itiraz kayıtları, şikâyet edilen içeriğin kopyası, kullanıcı şikâyet oranları | Kötüye kullanımı önlemek, kullanıcıları korumak | Meşru menfaat (m.5/2-f), hakkın korunması (m.5/2-e) |
+| Cihaz | kurulum kimliği, bildirim jetonu (FCM), platform, uygulama sürümü, dil, saat dilimi | Bildirimleri doğru cihaza ulaştırmak | Sözleşmenin ifası (m.5/2-c) |
+| Yerel kayıtlar | tercihler, çevrimdışı kuyruk, sayaç tanı kaydı (cihazda kalır) | Uygulamanın çevrimdışı çalışması | Sözleşmenin ifası (m.5/2-c) |
+| Aylık rapor (isteğe bağlı, kapalı başlar) | e-posta, aylık çalışma özeti | Aylık özet göndermek | Açık rıza (m.5/1). Ayarlardan her an kapatılabilir |
+| Tanı verisi (isteğe bağlı, kapalı başlar) | çökme türü, sayısal senkron olayları, cihaz ve işletim sistemi bilgisi | Hataları bulup düzeltmek | Açık rıza (m.5/1). Gizlilik ve yasal ekranından her an kapatılabilir |
+
+Reklam kimliği, konum, rehber, takvim ve mikrofon verisi işlenmez. Uygulamada reklam yoktur ve veri satılmaz.
+
+## 3. Toplama yöntemi
+
+Veriler; kayıt formu, Google veya Apple girişi ve uygulamayı kullanırken otomatik yollarla, elektronik ortamda toplanır.
+
+## 4. Kimlerin görebildiği
+
+- **Grup üyeleri:** görünen ad, avatar, çalışma durumu, çalışma özeti, sıralama ve grup mesajları. E-posta adresin diğer üyelere gösterilmez.
+- **Avatar:** Profil fotoğrafı herkese açık bir bağlantıyla sunulur. Bağlantıyı bilen biri uygulama dışında da açabilir.
+- **Yöneticiler:** destek ve moderasyon için hesap bilgisi, kullanım özeti, şikâyet geçmişi ve oranları.
+
+## 5. Yurt dışına aktarım ve hizmet sağlayıcılar
+
+Hizmet, Türkiye dışında yerleşik sağlayıcılarla yürütülür. Bu nedenle veriler aşağıdaki alıcılara ve amaçlarla yurt dışına aktarılır (KVKK m.9):
+
+| Alıcı | Amaç | Aktarılan veri |
 |---|---|---|
-| Hesap | e-posta, kimlik doğrulama | Giriş, güvenlik |
-| Profil | görünen ad, avatar, kamp hayvanı | Sosyal vitrin, sınıf |
-| Çalışma | oturum süreleri, ders, hedefler | İstatistik, XP, grup |
-| Sosyal | grup üyeliği, sohbet, dürtme | Birlikte çalışma |
-| Destek | geri bildirim, ekler | Destek |
-| Cihaz/tercih | dil, tema, bildirim, telemetri tercihi | Deneyim |
-| Cihaz ve push kimlikleri | uygulama kurulum kimliği, Firebase Cloud Messaging jetonu, platform, uygulama sürümü, dil, saat dilimi | Bildirimleri cihazlarınıza ulaştırmak; her cihaz için tek kayıt tutmak |
-| Telemetri (isteğe bağlı) | çökme türü, senkron olay sayıları | Kalite (Sentry); e-posta/token gönderilmez |
+| Supabase | Giriş, veritabanı, dosya depolama, sunucu işlemleri | Bu metindeki sunucu verilerinin tümü |
+| Google (Firebase Cloud Messaging) | Bildirim iletmek | Bildirim jetonu, bildirim içeriği (dürtme mesajı dahil) |
+| Google / Apple | Yalnız bu yolu seçersen hesapla giriş | Sağlayıcının ilettiği e-posta ve kimlik |
+| Resend | Yalnız aylık raporu açarsan e-posta göndermek | E-posta adresi, rapor özeti |
+| Sentry | Yalnız tanı verisini açarsan hata izleme | Bölüm 2'deki tanı verisi |
+| GitHub | Yalnız Play veya App Store dışı sürümlerde güncelleme indirmek | İndirme isteğinin teknik bilgileri |
 
-## 2. İşleyiciler
+Ayrıca hukuken zorunlu olduğunda yetkili kamu kurum ve kuruluşlarına aktarım yapılabilir.
 
-- **Supabase** (AB/EU bölgesi tercihi): Auth, veritabanı, depolama, edge functions  
-- **Sentry** (yalnız build’de açık ve kullanıcı telemetrisi açıkken): hata izleme  
-- **GitHub Releases** (Play dışı sideload kanalları): güncelleme paketleri  
+## 6. Saklama süreleri
 
-## 3. Saklama ve silme
+| Veri | Süre |
+|---|---|
+| Hesap, profil, çalışma ve sosyal veriler | Hesap açık olduğu sürece. Silme isteğinden sonra 14 gün geri alma süresi, ardından silinir |
+| Grup mesajları | Hesabın veya grup silinene kadar. Tek tek silinmesini başvuruyla isteyebilirsin |
+| Destek kayıtları ve ekleri | Kayıt kapandıktan 90 gün sonra silinir |
+| Şikâyet edilen içeriğin kopyası | 180–365 gün sonra içerik temizlenir |
+| Moderasyon ve denetim kayıtları | Hesap silinince ham kimlik çıkarılır, takma kimlikle olası uyuşmazlıklar için gerekli süre kadar tutulur. Yönetim denetim kayıtları en fazla 2 yıl |
+| Bildirim ve e-posta gönderim kayıtları | 90 gün |
+| Bildirim jetonu | 45 gün kullanılmazsa kapatılır, 90 gün sonra silinir |
 
-Hesap silme isteği (uygulama içi) → **geri alma penceresi** → planlı kalıcı silme.  
-Neyin silindiği ve neyin saklandığı için: `DATA-RETENTION-SCHEDULE.md` ve `ACCOUNT-DELETION.tr.md`.
-Planlı silme işi her iki ortamda da çalışıyor; silme elle yapılmıyor.
+Ayrıntı: Veri Saklama Takvimi ve Hesap ve Veri Silme sayfaları.
 
-## 4. Çocuklar
+## 7. Yaş ve çocuklar
 
-Uygulama 13+ / genel kitle içindir; bilerek 13 yaş altı çocuklara yönelik değildir.
+Uygulama 13 yaşından küçükler için değildir ve kayıtta 13 yaşını doldurduğun beyanı istenir. 13 yaşından küçük birine ait olduğunu öğrendiğimiz hesap silinir. 18 yaşından küçüksen bu metni velinle birlikte oku. Veliler bize yazarak çocuklarının hesabıyla ilgili talepte bulunabilir.
 
-## 5. Haklarınız
+## 8. Haklarınız (KVKK m.11)
 
-Erişim, düzeltme, silme talebi, telemetri kapatma (Ayarlar → Gizlilik ve yasal).  
-Talepler için uygulama içi geri bildirim veya mağaza iletişim kanalı.
+Veri sorumlusuna başvurarak şunları yapabilirsin:
 
-## 6. Değişiklikler
+- Kişisel verilerinin işlenip işlenmediğini öğrenmek ve işlenmişse bilgi istemek
+- İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenmek
+- Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilmek
+- Eksik veya yanlış işlenmişse düzeltilmesini istemek
+- Kanundaki şartlar çerçevesinde silinmesini veya yok edilmesini istemek
+- Düzeltme ve silme işlemlerinin aktarılan üçüncü kişilere bildirilmesini istemek
+- Münhasıran otomatik analiz sonucu aleyhine çıkan bir sonuca itiraz etmek
+- Kanuna aykırı işleme nedeniyle zarara uğradıysan zararın giderilmesini istemek
 
-Politika sürüm/tarihi güncellenir. Önemli değişikliklerde uygulama içi yasal merkezde yeni sürüm gösterilir.
+## 9. Nasıl başvurulur
+
+Başvurunu e-posta adresinden veya yazılı başvuru adresine iletebilirsin. Adını soyadını, hesabının e-posta adresini ve talebini yaz. Kimliğini doğrulamak için hesabındaki e-posta adresinden yazmanı isteyebiliriz. Başvurular en geç 30 gün içinde ve kural olarak ücretsiz yanıtlanır. Başvurun reddedilir, yanıt yetersiz bulunur veya süresinde yanıtlanmazsa Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin (m.14).
+
+Uygulama içinden de yapabileceklerin: Ayarlar'dan verilerini dışa aktarma, hesabını silme, aylık raporu ve tanı verisini kapatma.
+
+## 10. Değişiklikler
+
+Metin değiştiğinde sürüm tarihi güncellenir ve yeni sürüm uygulamanın Gizlilik ve yasal ekranında gösterilir.

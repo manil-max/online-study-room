@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "local_migration_head": "0145",
+  "local_migration_head": "0146",
   "staging": {
     "migration_head": "0145",
     "deploy_enabled": false,

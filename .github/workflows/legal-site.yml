@@ -43,7 +43,7 @@ jobs:
       # Sozlesme once: uretim yesil olsa bile uygulamanin istedigi bir yol
       # eksikse yayinlamak 404'u canliya tasimak olur.
       - name: Verify legal site contract
-        run: python3 scripts/build_legal_site.py --check
+        run: python3 scripts/build_legal_site.py --check --strict
 
       - name: Build
         run: python3 scripts/build_legal_site.py --out build/legal-site

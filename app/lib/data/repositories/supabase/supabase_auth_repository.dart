@@ -598,12 +598,20 @@ class SupabaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String displayName,
+    String? legalNoticeVersion,
   }) async {
     try {
       final res = await _client.auth.signUp(
         email: email,
         password: password,
-        data: {'display_name': displayName},
+        data: {
+          'display_name': displayName,
+          // WP-942: aydınlatmanın ve yaş beyanının kanıtı. Hesapla birlikte silinir.
+          if (legalNoticeVersion != null) ...{
+            'legal_notice_version': legalNoticeVersion,
+            'age_declared_13_plus': true,
+          },
+        },
       );
       final user = res.user;
       if (user == null) throw const AuthException('Kayıt tamamlanamadı.');

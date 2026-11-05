@@ -77,6 +77,8 @@ void main() {
   testWidgets('kayıt modunda da SSS bağlantısı kalır', (tester) async {
     await pumpAuth(tester);
 
+    await tester.ensureVisible(find.text('Hesabın yok mu? Kayıt ol'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hesabın yok mu? Kayıt ol'));
     await tester.pumpAndSettle();
 
@@ -88,6 +90,8 @@ void main() {
   testWidgets('oturum açmadan SSS ekranı açılabilir', (tester) async {
     await pumpAuth(tester);
 
+    await tester.ensureVisible(find.byKey(const Key('auth-faq-link')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('auth-faq-link')));
     await tester.pumpAndSettle();
 

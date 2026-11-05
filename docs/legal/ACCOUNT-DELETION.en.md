@@ -1,6 +1,6 @@
 # Account and Data Deletion — Focus Camp / Odak Kampı
 
-**Version:** 2026-08-08 · **App:** Focus Camp (shown as **Odak Kampı** on Turkish devices)
+**Version:** 2026-11-05 · **App:** Focus Camp (shown as **Odak Kampı** on Turkish devices)
 · Package name: `com.manilmax.online_study_room`
 
 This page explains how to delete your account and your data.
@@ -44,10 +44,11 @@ moderation decision or a support record disappeared entirely, the abuse
 history would disappear with it.
 
 - Moderation and administrative audit records: the identity column is cleared
-  and replaced by an **irreversible digest (hash)**. The raw identity is gone.
-- Support/feedback records: detached from identity the same way.
-- Group chat messages: the sender identity is dropped; the message stays in the
-  group history without an author.
+  and replaced by a **pseudonym (hash)**. The raw identity is gone, but the record
+  is not anonymous: records of the same person can be matched with each other.
+  Administrative audit records are kept for at most 2 years.
+- Support replies others wrote to you and reports filed by others: your identity
+  is removed. The copy of reported content is cleared after 180–365 days.
 - The photo of a group that continues to exist (`group-avatars`): even if you
   were the one who uploaded it, that file belongs to the **group**, not to
   you. If the group continues with its other members after your account is
@@ -57,7 +58,8 @@ history would disappear with it.
   its photo are deleted.
 - Records that must be retained by law are kept for as long as required.
 
-Your identity cannot be reconstructed from these records.
+Your email address or name cannot be read from these records. Copies in provider
+backups disappear when the backup cycle ends.
 
 ## Timing
 
@@ -66,5 +68,4 @@ carried out by a scheduled job.
 
 ## Contact
 
-In-app **Settings → Feedback**, or the developer e-mail address on the store
-listing.
+In-app **Settings → Feedback**, or anilozkan764@gmail.com.

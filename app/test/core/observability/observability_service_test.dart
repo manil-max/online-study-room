@@ -16,6 +16,38 @@ void main() {
     buildEnabled: true,
   );
 
+  test('WP-942: tercih yoksa telemetri kapalıdır, Sentry başlamaz', () async {
+    final transport = _FakeTransport();
+    final service = ObservabilityService(
+      config: enabledConfig,
+      transport: transport,
+    );
+
+    await service.initialize(await preferences({}));
+
+    expect(service.isEnabled, isFalse);
+    expect(transport.initializeCalls, 0);
+  });
+
+  test('WP-942: kapatınca SDK tamamen durur, açınca yeniden başlar', () async {
+    final transport = _FakeTransport();
+    final service = ObservabilityService(
+      config: enabledConfig,
+      transport: transport,
+    );
+    final prefs = await preferences({TelemetryPreference.key: true});
+    await service.initialize(prefs);
+    expect(transport.initializeCalls, 1);
+
+    await service.setTelemetryEnabled(prefs, false);
+    expect(transport.closeCalls, 1);
+    expect(service.isEnabled, isFalse);
+
+    await service.setTelemetryEnabled(prefs, true);
+    expect(transport.initializeCalls, 2);
+    expect(service.isEnabled, isTrue);
+  });
+
   test('telemetry kapalıyken Sentry başlatılmaz ve olay yollanmaz', () async {
     final transport = _FakeTransport();
     final service = ObservabilityService(
@@ -41,7 +73,7 @@ void main() {
         config: enabledConfig,
         transport: transport,
       );
-      await service.initialize(await preferences({}));
+      await service.initialize(await preferences({TelemetryPreference.key: true}));
 
       service.timerRestore(hadActiveTimer: true);
       service.outboxFlush(
@@ -85,7 +117,7 @@ void main() {
       config: enabledConfig,
       transport: transport,
     );
-    await service.initialize(await preferences({}));
+    await service.initialize(await preferences({TelemetryPreference.key: true}));
 
     service.coldStartBudget(elapsedMs: 4200, realtimeChannelCount: 3);
 
@@ -104,7 +136,7 @@ void main() {
         config: enabledConfig,
         transport: transport,
       );
-      await service.initialize(await preferences({}));
+      await service.initialize(await preferences({TelemetryPreference.key: true}));
 
       await service.captureSanitizedError(
         StateError('v8-qa@ornek.com token=secret'),
@@ -129,7 +161,7 @@ void main() {
         config: enabledConfig,
         transport: transport,
       );
-      await service.initialize(await preferences({}));
+      await service.initialize(await preferences({TelemetryPreference.key: true}));
 
       for (final operation in const [
         ObservabilityOperation.timer,
@@ -186,7 +218,7 @@ void main() {
         config: enabledConfig,
         transport: transport,
       );
-      final prefs = await preferences({});
+      final prefs = await preferences({TelemetryPreference.key: true});
       await service.initialize(prefs);
       service.recordOperationOutcome(
         operation: ObservabilityOperation.timer,
@@ -217,7 +249,7 @@ void main() {
         ),
         transport: _FakeTransport(),
       );
-      await service.initialize(await preferences({}));
+      await service.initialize(await preferences({TelemetryPreference.key: true}));
 
       for (
         var index = 0;
@@ -268,5 +300,12 @@ class _FakeTransport implements ObservabilityTransport {
   Future<void> captureException(Object exception, StackTrace stackTrace) async {
     exceptions.add(exception);
     stackTraces.add(stackTrace);
+  }
+
+  var closeCalls = 0;
+
+  @override
+  Future<void> close() async {
+    closeCalls++;
   }
 }

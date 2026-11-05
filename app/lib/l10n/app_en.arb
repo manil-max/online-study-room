@@ -7602,5 +7602,15 @@
   "sessionSummarySettingTitle": "Show session summary",
   "@sessionSummarySettingTitle": {"description": "WP-939: settings switch title for the short summary shown after stopping the timer."},
   "sessionSummarySettingSubtitle": "A short summary opens when you stop the timer",
-  "@sessionSummarySettingSubtitle": {"description": "WP-939: settings switch subtitle explaining the session summary."}
+  "@sessionSummarySettingSubtitle": {"description": "WP-939: settings switch subtitle explaining the session summary."},
+  "authLegalNotice": "If you continue, your personal data is processed as the privacy notice explains, including by providers abroad. If you open a new account with Google or Apple, you declare that you are at least 13. If you are under 18, read the notice with your parent or guardian.",
+  "@authLegalNotice": {"description": "WP-942: notice under the sign-in form. An acknowledgement, not a consent."},
+  "authLegalPrivacyLink": "Privacy notice",
+  "@authLegalPrivacyLink": {"description": "WP-942: link to the privacy notice on the sign-in screen."},
+  "authLegalTermsLink": "Terms of use",
+  "@authLegalTermsLink": {"description": "WP-942: link to the terms of use on the sign-in screen."},
+  "authAgeDeclaration": "I am at least 13 years old",
+  "@authAgeDeclaration": {"description": "WP-942: required age declaration on the sign-up form."},
+  "authAgeDeclarationRequired": "You must be at least 13 to create an account.",
+  "@authAgeDeclarationRequired": {"description": "WP-942: error when the age declaration is not ticked."}
 }

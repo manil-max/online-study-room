@@ -10,6 +10,8 @@ import '../../core/validation/name_limits.dart';
 import '../../data/providers/auth_providers.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../profile/legal_center_screen.dart';
+import '../profile/legal_documents.dart';
 import '../support/faq_screen.dart';
 import 'apple_sign_in_availability.dart';
 import 'entry_desktop_layout.dart';
@@ -63,6 +65,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _nameController = TextEditingController();
 
   bool _isRegister = false;
+
+  /// WP-942: kayıtta zorunlu 13 yaş beyanı. Rıza değil, beyandır.
+  bool _ageDeclared = false;
+  bool _showAgeError = false;
   bool _loading = false;
   String? _error;
 
@@ -92,8 +98,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     super.dispose();
   }
 
+  bool get _turkish => Localizations.localeOf(context).languageCode == 'tr';
+
+  void _openLegalDocument(String title, String body) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LegalDocumentScreen(title: title, body: body),
+      ),
+    );
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final formValid = _formKey.currentState!.validate();
+    if (_isRegister && !_ageDeclared) {
+      setState(() => _showAgeError = true);
+      return;
+    }
+    if (!formValid) return;
     final l10n = AppLocalizations.of(context);
     setState(() {
       _loading = true;
@@ -114,6 +135,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           email: _emailController.text,
           password: _passwordController.text,
           displayName: _nameController.text,
+          legalNoticeVersion: LegalDocuments.policyVersion,
         );
         accountCreated = l10n.authHesabinHazir;
         signedIn = true;
@@ -494,6 +516,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           label: Text(l10n.authDogrulamaPostasiniYenidenGonder),
         ),
       ],
+      if (_isRegister) ...[
+        const SizedBox(height: 8),
+        CheckboxListTile(
+          key: const Key('auth-age-declaration'),
+          value: _ageDeclared,
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(l10n.authAgeDeclaration),
+          onChanged: _loading
+              ? null
+              : (value) => setState(() {
+                  _ageDeclared = value ?? false;
+                  _showAgeError = false;
+                }),
+        ),
+        if (_showAgeError)
+          Text(
+            l10n.authAgeDeclarationRequired,
+            key: const Key('auth-age-declaration-error'),
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+      ],
       const SizedBox(height: 20),
       FilledButton(
         onPressed: _loading ? null : _submit,
@@ -577,6 +621,38 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ),
           ),
       ],
+      // WP-942: KVKK m.10 aydınlatması veri toplanırken yapılır, yani hesap
+      // açmadan ÖNCE görünür olmalı. "Kabul ediyorum" kutusu bilerek yok:
+      // Kurul'un 2026/347 sayılı ilke kararına göre aydınlatmada rıza istenmez.
+      const SizedBox(height: 12),
+      Text(
+        l10n.authLegalNotice,
+        key: const Key('auth-legal-notice'),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          TextButton(
+            key: const Key('auth-privacy-link'),
+            onPressed: () => _openLegalDocument(
+              l10n.authLegalPrivacyLink,
+              LegalDocuments.privacy(turkish: _turkish),
+            ),
+            child: Text(l10n.authLegalPrivacyLink),
+          ),
+          TextButton(
+            key: const Key('auth-terms-link'),
+            onPressed: () => _openLegalDocument(
+              l10n.authLegalTermsLink,
+              LegalDocuments.terms(turkish: _turkish),
+            ),
+            child: Text(l10n.authLegalTermsLink),
+          ),
+        ],
+      ),
       const SizedBox(height: 8),
       if (!_isRegister) ...[
         TextButton.icon(

@@ -29,7 +29,7 @@
 | **Geri bildirim / hata raporu (in-app)** | Evet (ticket metni, ek) | Super-admin | Destek | Evet | Evet | Hesap silme cascade (`feedback_tickets`) + purge-accounts `feedback_attachments` scrub (§4.1) | feedback tabloları (önceki migration’lar); `0072` |
 | **E-posta iş kuyruğu (aylık rapor)** | Evet (job satırları; opt-in) | E-posta sağlayıcı (Resend vb. — ops deploy) | Aylık çalışma raporu | Evet (`monthly_report_opt_in`) | Evet | purge iptal / abandon; hesap silme | `email_job_queue`; `profiles.monthly_report_opt_in`; `0030`/`0035` |
 | **Hesap silme isteği meta** | Evet (status, purge_after, attempt) | Hayır | Yasal silme boru hattı | Kullanıcı tetikler | Evet | Cascade on Auth delete (satır gidebilir) | `account_deletion_requests` (`0037`) |
-| **Çökme / performans telemetrisi** | Koşullu (Sentry) | Sentry (DSN yapılandırılmışsa) | Kararlılık | **Evet — opt-out** | Evet HTTPS | Tercihi kapat → yeni olay yok | `TelemetryPreference` default **açık**; Legal Center switch; `observability_service.dart` |
+| **Çökme / performans telemetrisi** | Koşullu (Sentry) | Sentry (DSN yapılandırılmışsa) | Kararlılık | **Evet — opt-in, varsayılan kapalı** | Evet HTTPS | Tercihi kapat → yeni olay yok | `TelemetryPreference` default **kapalı** (WP-942); Legal Center switch; `observability_service.dart` |
 | **Cihaz veya diğer kimlikler** | **EVET** — push cihaz kimliği + FCM jetonu | Hayır (Firebase/FCM işleyici) | Bildirim gönderimi (dürtme, duyuru, sayaç senkronu) | Bildirim izni verilirse | Evet HTTPS | Hesap silme cascade (`user_id` FK) | `push_devices.installation_id` + `push_devices.fcm_token` (`0066_push_notification_delivery.sql:6-12`) |
 | **Reklam kimliği** | Hayır | — | — | — | — | — | Reklam SDK yok |
 | **Yaklaşık / hassas konum** | **Hayır** | — | — | — | — | — | Location permission / API yok |
@@ -55,9 +55,9 @@
 
 | Madde | Değer | Kanıt |
 |---|---|---|
-| Varsayılan (SharedPreferences boş) | **Açık** (`?? true`) | `TelemetryPreference.isEnabled` |
+| Varsayılan (SharedPreferences boş) | **Kapalı** (`?? false`, WP-942) | `TelemetryPreference.isEnabled` |
 | Kullanıcı kapatabilir mi? | **Evet** — Gizlilik ve yasal merkez anahtarı | `legal_center_screen.dart` |
-| Kapalıyken | Yeni Sentry olayı yok | `observability_service` init guard |
+| Kapalıyken | Yeni Sentry olayı yok; açıkken kapatılırsa SDK da durur (`Sentry.close`, WP-942) | `observability_service` init guard |
 | Derleme | DSN yoksa / yapılandırılmamışsa transport fiilen boş | `ObservabilityConfig` |
 | PII | Ham hata mesajı / e-posta / token gönderilmez (yorum + sanitizasyon) | `observability_service.dart` notları |
 

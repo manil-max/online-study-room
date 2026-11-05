@@ -206,6 +206,55 @@ async function purgeUserStorage(
   return report
 }
 
+/**
+ * WP-942: `storage_deletion_queue` kuyrugunu bosaltir. Bir bucket patlarsa
+ * satirlari silinmez, yani sonraki kosuda yeniden denenir.
+ */
+async function drainStorageDeletionQueue(
+  admin: SupabaseAdminClient,
+  limit = 200,
+): Promise<{ removed: number; failures: string[] }> {
+  const report = { removed: 0, failures: [] as string[] }
+  const { data, error } = await admin
+    .from("storage_deletion_queue")
+    .select("id, bucket, object_path")
+    .order("queued_at", { ascending: true })
+    .limit(limit)
+  if (error) {
+    report.failures.push(`queue_read (${error.message})`)
+    console.error("storage queue read failed", error.message)
+    return report
+  }
+
+  const rows = (data ?? []) as { id: string; bucket: string; object_path: string }[]
+  const byBucket = new Map<string, typeof rows>()
+  for (const row of rows) {
+    byBucket.set(row.bucket, [...(byBucket.get(row.bucket) ?? []), row])
+  }
+
+  for (const [bucket, items] of byBucket) {
+    const removal = await admin.storage
+      .from(bucket)
+      .remove(items.map((item) => item.object_path))
+    if (removal.error) {
+      report.failures.push(`${bucket} (${removal.error.message})`)
+      console.error("storage queue remove failed", bucket, removal.error.message)
+      continue
+    }
+    const cleared = await admin
+      .from("storage_deletion_queue")
+      .delete()
+      .in("id", items.map((item) => item.id))
+    if (cleared.error) {
+      report.failures.push(`queue_clear:${bucket} (${cleared.error.message})`)
+      console.error("storage queue clear failed", bucket, cleared.error.message)
+      continue
+    }
+    report.removed += items.length
+  }
+  return report
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders })
@@ -551,8 +600,22 @@ serve(async (req) => {
       }
     }
 
+    // WP-942: saklama suresi dolan destek eklerinin dosyalarini siler.
+    // Satirlari `retention_sweep()` (`0146`) kuyruga yazar; SQL'den
+    // `storage.objects` silinemedigi icin dosya silme burada, saatlik isin
+    // icinde yapilir. Hesap silme sonucunu etkilemez: hata iz birakir ve kayit
+    // bir sonraki kosuda yeniden denenir.
+    const storageQueue = dryRun
+      ? { removed: 0, failures: [] as string[] }
+      : await drainStorageDeletionQueue(admin)
+
     return new Response(
-      JSON.stringify({ processed: results.length, dry_run: dryRun, results }),
+      JSON.stringify({
+        processed: results.length,
+        dry_run: dryRun,
+        results,
+        storage_queue: storageQueue,
+      }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,

@@ -130,6 +130,7 @@ class _ResendAuthRepository extends InMemoryAuthRepository {
     required String email,
     required String password,
     required String displayName,
+    String? legalNoticeVersion,
   }) async {
     final error = signUpError;
     if (error != null) throw error;
@@ -170,6 +171,8 @@ Future<void> _login(WidgetTester tester) async {
 }
 
 Future<void> _register(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Hesabın yok mu? Kayıt ol'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Hesabın yok mu? Kayıt ol'));
   await tester.pumpAndSettle();
   await tester.enterText(
@@ -184,6 +187,13 @@ Future<void> _register(WidgetTester tester) async {
     find.widgetWithText(TextFormField, 'Şifre'),
     'guvenli123',
   );
+  // WP-942: kayıtta 13 yaş beyanı zorunlu.
+  await tester.ensureVisible(find.byKey(const Key('auth-age-declaration')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('auth-age-declaration')));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.widgetWithText(FilledButton, 'Kayıt ol'));
+  await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(FilledButton, 'Kayıt ol'));
   await tester.pumpAndSettle();
 }

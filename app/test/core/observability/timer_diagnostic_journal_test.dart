@@ -280,7 +280,7 @@ void main() {
       ),
       transport: transport,
     );
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({TelemetryPreference.key: true});
     await service.initialize(await SharedPreferences.getInstance());
 
     service.timerTransition(
@@ -326,4 +326,7 @@ class _FakeTransport implements ObservabilityTransport {
 
   @override
   Future<void> captureException(Object exception, StackTrace stackTrace) async {}
+
+  @override
+  Future<void> close() async {}
 }

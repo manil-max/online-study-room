@@ -3,7 +3,12 @@
 class LegalDocuments {
   const LegalDocuments._();
 
-  static const policyVersion = '2026-07-17';
+  static const policyVersion = '2026-11-05';
+
+  /// WP-942: KVKK m.10 veri sorumlusu kimliği. Yazılı başvuru adresi herkese
+  /// açık sayfadadır (`docs/legal/PRIVACY-POLICY.tr.md`).
+  static const controllerName = 'Muhlis Anıl Özkan';
+  static const contactEmail = 'anilozkan764@gmail.com';
   static const communityVersion = '1';
 
   /// Canlı HTTPS tabanı (GitHub Pages vb.). Boşsa yalnız uygulama içi metin.
@@ -30,79 +35,127 @@ class LegalDocuments {
       turkish ? _communityTr : _communityEn;
 
   static const _privacyTr = '''
-Gizlilik Politikası — Odak Kampı
+Aydınlatma Metni ve Gizlilik Politikası — Odak Kampı
 Sürüm: $policyVersion
 
-1) Toplanan veriler
-Hesap (e-posta), profil (ad, avatar, hayvan), çalışma oturumları, grup/sohbet/dürtme, geri bildirim, cihaz tercihleri. İsteğe bağlı telemetri: çökme türü ve senkron sayaçları (Sentry); e-posta veya oturum token’ı gönderilmez.
+Bu metin 6698 sayılı KVKK madde 10 uyarınca hazırlanmıştır.
 
-2) İşleyiciler
-Supabase (Auth, veritabanı, depolama). Sentry yalnızca derlemede açık ve Ayarlar’da telemetri açıksa. Play dışı sideload güncellemeleri GitHub Releases kullanabilir.
+1) Veri sorumlusu
+$controllerName · $contactEmail
+Yazılı başvuru adresi: Ayarlar → Gizlilik ve yasal ekranındaki herkese açık metinde.
 
-3) Saklama ve silme
-Hesap silme isteği → geri alma penceresi → planlı kalıcı silme. Ayrıntı: Veri saklama takvimi. Pipeline tamamlanana kadar “istek + geri alma + planlı silme” modeli geçerlidir.
+2) İşlenen veriler, amaçlar ve hukuki sebepler
+• Hesap (e-posta, Google/Apple giriş kimliği), profil (ad, avatar, hayvan), çalışma (oturum, ders, hedef, XP, başarım), sosyal (grup, çalışma durumu, sohbet, dürtme), cihaz (kurulum kimliği, bildirim jetonu, platform, sürüm, dil, saat dilimi): hesabı ve özellikleri sunmak için, sözleşmenin ifası (m.5/2-c).
+• Destek kayıtları: talepleri yanıtlamak için, sözleşmenin ifası ve meşru menfaat (m.5/2-c, f).
+• Şikâyet, engelleme, yaptırım, itiraz kayıtları, şikâyet edilen içeriğin kopyası, şikâyet oranları: kötüye kullanımı önlemek için, meşru menfaat ve hakkın korunması (m.5/2-f, e).
+• Aylık rapor (isteğe bağlı, kapalı başlar): e-posta ve çalışma özeti, açık rıza (m.5/1).
+• Tanı verisi (isteğe bağlı, kapalı başlar): çökme türü, sayısal senkron olayları, cihaz bilgisi, açık rıza (m.5/1).
+Reklam kimliği, konum, rehber, takvim ve mikrofon verisi işlenmez. Reklam yoktur, veri satılmaz.
 
-4) Çocuklar
-Uygulama bilerek 13 yaş altı çocuklara yönelik değildir.
+3) Toplama yöntemi
+Kayıt formu, Google/Apple girişi ve uygulama kullanımı sırasında otomatik yollarla, elektronik ortamda.
 
-5) Haklar
-Erişim, düzeltme, silme talebi; telemetriyi Ayarlar’dan kapatma. İletişim: uygulama içi geri bildirim veya mağaza geliştirici e-postası.
+4) Kimler görebilir
+Grup üyeleri: ad, avatar, çalışma durumu ve özeti, sıralama, grup mesajları (e-posta görünmez). Profil fotoğrafı herkese açık bağlantıyla sunulur. Yöneticiler: destek ve moderasyon için hesap bilgisi, kullanım özeti, şikâyet geçmişi.
 
-6) Değişiklikler
-Bu sürüm/tarih güncellenir; yasal merkezde yeni sürüm görünür.
+5) Yurt dışına aktarım
+Hizmet Türkiye dışındaki sağlayıcılarla yürütülür; veriler şu alıcılara aktarılır (m.9): Supabase (giriş, veritabanı, depolama), Google Firebase (bildirim), Google/Apple (seçersen giriş), Resend (aylık raporu açarsan e-posta), Sentry (tanı verisini açarsan hata izleme), GitHub (Play/App Store dışı sürümde güncelleme). Hukuken zorunlu olduğunda yetkili kurumlara da aktarılabilir.
+
+6) Saklama süreleri
+Hesap verileri hesap açıkken; silme isteğinden sonra 14 gün geri alma, ardından silme. Grup mesajları hesap veya grup silinene kadar. Destek kayıtları kapanıştan 90 gün sonra silinir. Şikâyet edilen içeriğin kopyası 180–365 gün sonra temizlenir. Moderasyon kayıtları hesap silinince takma kimlikle kalır; yönetim denetim kayıtları en fazla 2 yıl. Bildirim ve e-posta gönderim kayıtları 90 gün. Bildirim jetonu 45 gün kullanılmazsa kapatılır, 90 gün sonra silinir.
+
+7) Yaş ve çocuklar
+Uygulama 13 yaşından küçükler için değildir; kayıtta 13 yaş beyanı istenir. 13 yaşından küçük birine ait olduğunu öğrendiğimiz hesap silinir. 18 yaşından küçüksen bu metni velinle birlikte oku.
+
+8) Haklarınız (m.11)
+Verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, işlenme amacını ve amaca uygunluğunu öğrenme, aktarıldığı kişileri bilme, düzeltilmesini isteme, silinmesini veya yok edilmesini isteme, bu işlemlerin üçüncü kişilere bildirilmesini isteme, yalnız otomatik analizle aleyhine çıkan sonuca itiraz etme, zararın giderilmesini isteme.
+
+9) Başvuru
+Adını, hesap e-postanı ve talebini $contactEmail adresine yaz. Başvurular en geç 30 gün içinde, kural olarak ücretsiz yanıtlanır. Reddedilirse, yanıt yetersizse veya süresinde gelmezse Kişisel Verileri Koruma Kurulu'na şikâyet edebilirsin (m.14). Ayarlar'dan verilerini dışa aktarabilir, hesabını silebilir, aylık raporu ve tanı verisini kapatabilirsin.
+
+10) Değişiklikler
+Metin değişince sürüm tarihi güncellenir ve yeni sürüm bu ekranda görünür.
 ''';
 
   static const _privacyEn = '''
-Privacy Policy — Odak Kampı
+Privacy Notice and Policy — Odak Kampı
 Version: $policyVersion
 
-1) Data we process
-Account (email), profile (name, avatar, animal), study sessions, group/chat/nudges, feedback, device preferences. Optional telemetry: crash type and sync counters (Sentry); no email or session tokens.
+Provided under Article 10 of Turkish Personal Data Protection Law No. 6698 (KVKK). The Turkish version prevails.
 
-2) Processors
-Supabase (Auth, database, storage). Sentry only when build-enabled and telemetry is on in Settings. Non-Play sideload updates may use GitHub Releases.
+1) Data controller
+$controllerName · $contactEmail
+Postal address: in the public notice linked on Settings → Privacy and legal.
 
-3) Retention & deletion
-Deletion request → cooling-off window → scheduled hard delete. See retention schedule. Until the full pipeline ships, request + grace + planned purge applies.
+2) Data, purposes and legal bases
+• Account (email, Google/Apple sign-in identifier), profile (name, avatar, animal), study (sessions, subject, goals, XP, achievements), social (groups, study status, chat, nudges), device (installation ID, push token, platform, version, language, time zone): to provide the account and features, contract (Art. 5/2-c).
+• Support records: to answer requests, contract and legitimate interest (5/2-c, f).
+• Reports, blocks, sanctions, appeals, a copy of reported content, report ratios: to prevent abuse, legitimate interest and protecting rights (5/2-f, e).
+• Monthly report (optional, off by default): email and study summary, explicit consent (5/1).
+• Diagnostics (optional, off by default): crash type, numeric sync events, device information, explicit consent (5/1).
+No advertising ID, location, contacts, calendar or microphone data. No ads, no sale of data.
 
-4) Children
-Not directed at children under 13.
+3) How data is collected
+Electronically, through the sign-up form, Google/Apple sign-in, and automatically while you use the app.
 
-5) Rights
-Access, correction, deletion requests; turn off telemetry in Settings. Contact: in-app feedback or store developer email.
+4) Who can see it
+Group members: name, avatar, study status and summary, rankings, group messages (not your email). Your profile photo is served through a public link. Administrators: account information, usage summary, report history, for support and moderation.
 
-6) Changes
-Version/date updates appear in the legal center.
+5) International transfers
+The service runs on providers outside Türkiye; data is transferred to these recipients (Art. 9): Supabase (sign-in, database, storage), Google Firebase (notifications), Google/Apple (sign-in, if chosen), Resend (email, if the monthly report is on), Sentry (error tracking, if diagnostics are on), GitHub (updates in versions outside Play/App Store). Data may also be disclosed to authorized bodies where the law requires it.
+
+6) Retention
+Account data while the account is open; after a deletion request, a 14-day undo window, then deletion. Group messages until the account or the group is deleted. Support records deleted 90 days after closing. Copies of reported content cleared after 180–365 days. Moderation records stay under a pseudonym after account deletion; admin audit records at most 2 years. Notification and email delivery records 90 days. Push token disabled after 45 days without use, deleted 90 days later.
+
+7) Age and children
+The app is not for children under 13; sign-up asks for an age declaration. If we learn an account belongs to a child under 13, we delete it. If you are under 18, read this with your parent or guardian.
+
+8) Your rights (Art. 11)
+To learn whether your data is processed, request information, learn the purpose and whether data is used accordingly, know the recipients, request correction, request erasure or destruction, have those actions notified to recipients, object to an adverse result produced solely by automated analysis, and claim compensation.
+
+9) How to apply
+Write your name, account email and request to $contactEmail. Requests are answered within 30 days at the latest and generally free of charge. If rejected, insufficient or late, you can complain to the Turkish Personal Data Protection Board (Art. 14). In Settings you can export your data, delete your account, and turn off the monthly report and diagnostics.
+
+10) Changes
+When this notice changes, the version date is updated and the new version appears on this screen.
 ''';
 
   static const _termsTr = '''
 Kullanım Koşulları — Odak Kampı
 Sürüm: $policyVersion
 
+Hizmeti sunan: $controllerName
+
 1. Hizmet çalışma takibi, sınıf, istatistik ve motivasyon amaçlıdır.
-2. Hesap güvenliği kullanıcıya aittir.
+2. Hesap güvenliği kullanıcıya aittir. Uygulamayı kullanmak için 13 yaşını doldurmuş olmak gerekir; 18 yaşından küçükler velisinin bilgisi dahilinde kullanmalıdır.
 3. Yasa dışı, taciz, spam ve izinsiz veri paylaşımı yasaktır (Topluluk Kuralları).
 4. Kullanıcı içeriğinden (sohbet, grup adı, profil) kullanıcı sorumludur.
 5. Uygulama hakları saklıdır.
 6. Hizmet “olduğu gibi” sunulur; yasal izin verilen ölçüde sorumluluk sınırlıdır.
 7. Aykırılıkta erişim askıya alınabilir.
 8. Koşullar güncellenebilir.
-9. İletişim: geri bildirim / mağaza e-postası.
+9. İletişim: geri bildirim veya $contactEmail.
+10. Kişisel veriler: Aydınlatma Metni ve Gizlilik Politikası'nda anlatılır.
+11. Türk hukuku uygulanır. Tüketici mevzuatından doğan haklar saklıdır.
 ''';
 
   static const _termsEn = '''
 Terms of Use — Odak Kampı
 Version: $policyVersion
 
+Provider: $controllerName
+
 1. Service for study tracking, classes, stats, and motivation.
-2. You must secure your account.
+2. You must secure your account. You must be at least 13; if you are under 18, use the app with your parent or guardian's knowledge.
 3. No illegal content, harassment, spam, or unauthorized data sharing (Community Guidelines).
 4. You are responsible for user content (chat, group names, profile).
 5. App IP reserved.
 6. Service “as is”; liability limited as permitted by law.
 7. Access may be suspended for violations.
 8. Terms may update.
-9. Contact: feedback / store email.
+9. Contact: feedback or $contactEmail.
+10. Personal data: described in the Privacy Notice and Policy.
+11. Turkish law applies. Rights under consumer law are reserved.
 ''';
 
   static const _communityTr = '''

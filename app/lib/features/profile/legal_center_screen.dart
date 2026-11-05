@@ -43,7 +43,7 @@ class _LegalCenterScreenState extends ConsumerState<LegalCenterScreen> {
   void _openDocument(String title, String body) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => _LegalDocumentScreen(title: title, body: body),
+        builder: (_) => LegalDocumentScreen(title: title, body: body),
       ),
     );
   }
@@ -182,8 +182,12 @@ class _LegalCenterScreenState extends ConsumerState<LegalCenterScreen> {
   }
 }
 
-class _LegalDocumentScreen extends StatelessWidget {
-  const _LegalDocumentScreen({required this.title, required this.body});
+class LegalDocumentScreen extends StatelessWidget {
+  const LegalDocumentScreen({
+    super.key,
+    required this.title,
+    required this.body,
+  });
 
   final String title;
   final String body;

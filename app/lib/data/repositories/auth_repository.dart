@@ -161,10 +161,13 @@ abstract class AuthRepository {
   /// Bilinmiyorsa true (eski davranış: şifre sorulur). Oturum yoksa false.
   bool get currentUserHasPassword;
 
+  /// [legalNoticeVersion]: kayıtta gösterilen aydınlatma metninin sürümü. Hesap
+  /// verisine yazılır; aydınlatmanın yapıldığının kanıtıdır (WP-942).
   Future<Profile> signUp({
     required String email,
     required String password,
     required String displayName,
+    String? legalNoticeVersion,
   });
 
   Future<Profile> signIn({required String email, required String password});

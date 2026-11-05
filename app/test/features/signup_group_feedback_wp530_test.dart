@@ -68,6 +68,7 @@ class _SignUpAuthRepository extends InMemoryAuthRepository {
     required String email,
     required String password,
     required String displayName,
+    String? legalNoticeVersion,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     if (verificationRequired) {
@@ -213,6 +214,8 @@ void main() {
 
   group('kayıt sonrası onay', () {
     Future<void> fillAndSubmit(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Hesabın yok mu? Kayıt ol'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Hesabın yok mu? Kayıt ol'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -227,6 +230,13 @@ void main() {
         find.widgetWithText(TextFormField, 'Şifre'),
         '123456',
       );
+      // WP-942: kayıtta 13 yaş beyanı zorunlu.
+      await tester.ensureVisible(find.byKey(const Key('auth-age-declaration')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('auth-age-declaration')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Kayıt ol'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Kayıt ol'));
       await tester.pumpAndSettle();
     }

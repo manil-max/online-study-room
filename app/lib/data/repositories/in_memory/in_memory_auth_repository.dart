@@ -57,6 +57,7 @@ class InMemoryAuthRepository implements AuthRepository {
     required String email,
     required String password,
     required String displayName,
+    String? legalNoticeVersion,
   }) async {
     final key = email.trim().toLowerCase();
     if (key.isEmpty || !key.contains('@')) {
