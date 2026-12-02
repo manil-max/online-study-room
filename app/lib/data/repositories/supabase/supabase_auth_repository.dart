@@ -368,6 +368,16 @@ class SupabaseAuthRepository implements AuthRepository {
   Profile? _current;
   final _recoveryController = StreamController<void>.broadcast();
 
+  /// WP-964: kodla sıfırlamanın kendi `verifyOTP` çağrısı gotrue'da
+  /// `passwordRecovery` yayınlar. Kod ekranı şifreyi zaten yazdığı için o tek
+  /// olay AuthGate'e iletilmez (yoksa ikinci bir RecoveryScreen açılırdı).
+  bool _swallowNextRecoveryEvent = false;
+
+  /// WP-964: kodu doğrulanmış, şifresi henüz yazılamamış e-posta. Kod tek
+  /// kullanımlık; yazım reddedilince yeni şifreyle deneme kodu yeniden
+  /// doğrulatmaz, açılmış recovery oturumuyla yalnız şifreyi yazar.
+  String? _codeVerifiedEmail;
+
   /// WP-478: profil mutasyonlarının yayın kanalı.
   ///
   /// `authStateChanges()` yalnız **iki** olayda yayın yapıyordu: açılıştaki ilk
@@ -488,7 +498,11 @@ class SupabaseAuthRepository implements AuthRepository {
       _onSessionSourceError,
     )) {
       if (state.event == supa.AuthChangeEvent.passwordRecovery) {
-        _recoveryController.add(null);
+        if (_swallowNextRecoveryEvent) {
+          _swallowNextRecoveryEvent = false;
+        } else {
+          _recoveryController.add(null);
+        }
       }
       try {
         _current = await _profileFor(state.session);
@@ -961,12 +975,26 @@ class SupabaseAuthRepository implements AuthRepository {
     }
     try {
       // Kod recovery oturumu kurar, ardından yeni şifre yazılır.
-      await _client.auth.verifyOTP(
-        email: safeEmail,
-        token: safeCode,
-        type: supa.OtpType.recovery,
-      );
+      final emailKey = safeEmail.toLowerCase();
+      final alreadyVerified =
+          _codeVerifiedEmail == emailKey &&
+          _client.auth.currentSession?.user.email?.toLowerCase() == emailKey;
+      if (!alreadyVerified) {
+        _swallowNextRecoveryEvent = true;
+        try {
+          await _client.auth.verifyOTP(
+            email: safeEmail,
+            token: safeCode,
+            type: supa.OtpType.recovery,
+          );
+        } catch (_) {
+          _swallowNextRecoveryEvent = false;
+          rethrow;
+        }
+        _codeVerifiedEmail = emailKey;
+      }
       await _client.auth.updateUser(supa.UserAttributes(password: newPassword));
+      _codeVerifiedEmail = null;
       // 🔴 WP-834: burada `code` HİÇ verilmiyordu ve ekran mesajı olduğu gibi
       // basıyordu. Sunucu "aynı şifre" ya da "sızmış şifre" dediğinde
       // `_translateRecovery` bunların hiçbirini tanımıyor, İngilizce ham mesaj
