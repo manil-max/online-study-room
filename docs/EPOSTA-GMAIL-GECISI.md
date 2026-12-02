@@ -35,6 +35,11 @@ Okul için ayrı bir Gmail hesabı önerilir (ör. uygulama adına), kişisel he
 
 Şifre sohbete yazılmaz, yalnız GitHub'a girilir.
 
+> ⚠️ `SMTP_USER`, uygulama şifresini **üreten hesabın gerçek adresi** olmalı. Takma ad
+> (alias) ya da başka hesabın adresi yazılırsa Gmail girişi reddeder (535) ve posta gitmez.
+> Postalar başka bir adresten görünsün isteniyorsa o adres Gmail'de Ayarlar > Hesaplar >
+> "Farklı gönder" ile doğrulanır ve ayrıca `SMTP_FROM` sırrı olarak eklenir.
+
 ### Ajanın yapacağı (sırlar eklenince)
 
 1. `Supabase Auth Config` workflow'u: `target=production`, `confirm_production=PRODUCTION`,

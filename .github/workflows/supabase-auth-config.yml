@@ -344,6 +344,7 @@ jobs:
         env:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
           set -euo pipefail
           if [[ "$SMTP_MODE" != "gmail" ]]; then
@@ -354,15 +355,55 @@ jobs:
           [[ "$SMTP_USER" == *@* ]] || { echo "::error::SMTP_USER bir e-posta adresi olmali."; exit 1; }
           # Gmail uygulama sifresi 16 harftir; arada bosluk birakilmissa temizlenir.
           pass="${SMTP_PASS// /}"
-          jq -n             --arg smtp_host 'smtp.gmail.com'             --arg smtp_port '465'             --arg smtp_user "$SMTP_USER"             --arg smtp_pass "$pass"             --arg smtp_admin_email "$SMTP_USER"             --arg smtp_sender_name 'Odak Kampı'             --argjson rate_limit_email_sent 60             '$ARGS.named' > "$RUNNER_TEMP/smtp.json"
-          curl --fail-with-body --silent --show-error             -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN"             -H 'Content-Type: application/json'             --data @"$RUNNER_TEMP/smtp.json"             --output "$RUNNER_TEMP/smtp-response.json" || {
-              echo "Management API rejected the SMTP patch:"
-              jq -r '.message // .' "$RUNNER_TEMP/smtp-response.json" 2>/dev/null || true
-              rm -f "$RUNNER_TEMP/smtp.json"
-              exit 1
-            }
+          [[ ${#pass} -eq 16 ]] || echo "::warning::SMTP_PASS bosluksuz ${#pass} karakter; Gmail uygulama sifresi 16 harftir."
+          # SMTP girisi (smtp_user) uygulama sifresini URETEN hesabin GERCEK
+          # adresi olmalidir; takma ad (alias) ile Gmail 535 dondurur. Gonderen
+          # adres (smtp_admin_email) farkli olacaksa SMTP_FROM sirri verilir ve
+          # o adres Gmail'de "Farkli gonder" olarak dogrulanmis olmalidir.
+          from="${SMTP_FROM:-$SMTP_USER}"
+          jq -n \
+            --arg smtp_host 'smtp.gmail.com' \
+            --arg smtp_port '465' \
+            --arg smtp_user "$SMTP_USER" \
+            --arg smtp_pass "$pass" \
+            --arg smtp_admin_email "$from" \
+            --arg smtp_sender_name 'Odak Kampı' \
+            --argjson rate_limit_email_sent 60 \
+            '$ARGS.named' > "$RUNNER_TEMP/smtp.json"
+          status="$(curl --silent --show-error \
+            -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            -H 'Content-Type: application/json' \
+            --data @"$RUNNER_TEMP/smtp.json" \
+            --output "$RUNNER_TEMP/smtp-response.json" \
+            --write-out '%{http_code}')"
           rm -f "$RUNNER_TEMP/smtp.json"
-          echo "Gmail SMTP patched on $TARGET (rate_limit_email_sent=60)."
+          # Yanit sir icerir (smtp_pass); yalniz zararsiz alanlar basilir.
+          echo "SMTP PATCH HTTP $status:"
+          jq '{message, error, code,
+               smtp_host_set: ((.smtp_host // "") != ""), smtp_port,
+               smtp_pass_set: ((.smtp_pass // "") != ""),
+               admin_email_set: ((.smtp_admin_email // "") != ""),
+               rate_limit_email_sent}' "$RUNNER_TEMP/smtp-response.json" 2>/dev/null \
+            || head -c 300 "$RUNNER_TEMP/smtp-response.json"
+          rm -f "$RUNNER_TEMP/smtp-response.json"
+          [[ "$status" =~ ^2 ]] || { echo "::error::Management API SMTP yamasini reddetti (HTTP $status)."; exit 1; }
+          # 2xx tek basina kanit degil (WP-952 ilk kosum: 200 dondu, deger
+          # yazilmadi). Okunan deger kanittir; yayilma icin kisa bekleme.
+          for attempt in 1 2 3 4 5 6; do
+            got="$(curl --fail-with-body --silent --show-error \
+              "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              | jq -c '{smtp_host_set: ((.smtp_host // "") != ""), rate_limit_email_sent}')"
+            echo "okuma $attempt: $got"
+            if printf '%s' "$got" | jq -e '.smtp_host_set and .rate_limit_email_sent == 60' > /dev/null; then
+              echo "Gmail SMTP patched on $TARGET (rate_limit_email_sent=60)."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::SMTP yamasi 2xx dondu ama okunan ayarda gorunmuyor."
+          exit 1
 
       # WP-955: ayri adim, ayri kapi — yalniz `keep` DISINDA calisir. Once
       # mevcut degerleri basar; dry_run'da hedef degerleri gosterip cikar,
