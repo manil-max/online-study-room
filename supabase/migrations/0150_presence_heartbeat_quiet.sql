@@ -48,15 +48,19 @@ as $$
 declare
   v_uid uuid := auth.uid();
   v_state public.user_live_presence_state%rowtype;
+  -- Tek damga: `clock_timestamp()` satır başına yeniden hesaplanır; fan-out
+  -- satırları aynı lease'i taşımalı (015/5).
+  v_now timestamptz := clock_timestamp();
 begin
   if v_uid is null then
     raise exception 'authentication_required';
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended(v_uid::text, 338));
+  v_now := clock_timestamp();
   update public.user_live_presence_state
-  set lease_expires_at = clock_timestamp() + interval '100 seconds',
-      updated_at = clock_timestamp()
+  set lease_expires_at = v_now + interval '100 seconds',
+      updated_at = v_now
   where user_id = v_uid and status <> 'offline'
   returning * into v_state;
 
@@ -68,12 +72,12 @@ begin
   -- mesajıdır; burada atlanan her heartbeat, grubun her izleyicisi için bir
   -- mesaj eksik demektir. Üyelik semantiği değişmez (yalnız UPDATE).
   update public.group_live_presence
-  set lease_expires_at = clock_timestamp() + interval '200 seconds',
+  set lease_expires_at = v_now + interval '200 seconds',
       state_version = v_state.state_version,
-      projected_at = clock_timestamp()
+      projected_at = v_now
   where user_id = v_uid
     and (lease_expires_at is null
-         or lease_expires_at < clock_timestamp() + interval '100 seconds');
+         or lease_expires_at < v_now + interval '100 seconds');
 
   return jsonb_build_object(
     'user_id', v_state.user_id,
