@@ -166,6 +166,7 @@ CI/PR auto-merge için WP-39 iptal edilmiştir. Yerel DoD ve gerçek cihaz QA ka
 
 ### Ortam, Supabase CLI ve production kapısı (KRİTİK)
 
+- 🔴 **2026-12-02 sahip kararı (WP-948): beta kanalı kapatıldı.** `beta-v*` tag'i atılmaz; beta soak şartı askıda. Staging Supabase **yedek sunucu B**dir, migration'lar ona da uygulanmaya devam eder (`docs/SUNUCU-BOLME-PLANI.md`). Aşağıdaki beta maddeleri tarihseldir.
 - Ortamlar kesin ayrıdır: `local` = Docker/CLI, `staging` = beta Supabase, `production` = stable Supabase. **Beta production backend'e, stable staging backend'e bağlanamaz.** Uyuşmazlık fail-closed hatadır.
 - Tek migration dizisi kullanılır. Ortama özel SQL çatalları yasaktır; staging önde, production yalnız kabul edilmiş migration head'inde olabilir.
 - Bir migration herhangi bir remote ortama uygulandıktan sonra **immutable** olur. Düzeltme yeni ileri migration ile yapılır; uygulanmış dosyayı değiştirip aynı numarayla yeniden kullanma.

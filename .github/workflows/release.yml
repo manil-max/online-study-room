@@ -1,12 +1,13 @@
 name: Release Orchestrator
 
+# WP-948 (2026-12-02, sahip emri): beta kanali kapatildi. `beta-v*` etiketi
+# artik derleme baslatmaz; staging Supabase beta'dan ayrildi ve yedek sunucu B
+# olarak tutuluyor (docs/SUNUCU-BOLME-PLANI.md). Yalniz stable `vNN` yayinlanir.
 on:
-  push:
-    tags: ['beta-v*']
   workflow_dispatch:
     inputs:
-      tag: { description: 'Mevcut beta-vNNNN veya vNN tag', required: true, type: string }
-      channel: { description: 'Tag ile aynı kanal', required: true, type: choice, options: [beta, stable] }
+      tag: { description: 'Mevcut vNN tag', required: true, type: string }
+      channel: { description: 'Tag ile aynı kanal', required: true, type: choice, options: [stable] }
       expected_git_sha: { description: 'Tam 40 karakter SHA', required: true, type: string }
       expected_migration_head: { description: 'Tam dört haneli migration head', required: true, type: string }
       production_confirmation: { description: 'Stable: PRODUCTION RELEASE GO:<sha>:<head>:<project-ref>', required: false, type: string }
@@ -55,7 +56,8 @@ jobs:
           # Eskiden beta dalı `StartsWith('beta-v')` idi: `beta-vX` ile başlayan
           # her şey geçiyor, sonrası hiç sınanmıyordu. Etiket aşağıda başka
           # adımlara aktarılan bir değer, yani biçimi bir sözleşmedir.
-          $channel = if ($tag -match '^beta-v\d+$') { 'beta' } elseif ($tag -match '^v\d+$') { 'stable' } else { throw "Geçersiz release tag: $tag" }
+          if ($tag -match '^beta-v\d+$') { throw 'Beta kanalı kapatıldı (WP-948); yalnız vNN yayınlanır.' }
+          $channel = if ($tag -match '^v\d+$') { 'stable' } else { throw "Geçersiz release tag: $tag" }
           if ($dispatch -and $channel -ne $env:DISPATCH_CHANNEL) { throw 'Seçilen kanal tag ile uyuşmuyor.' }
           $sha = (git rev-parse HEAD).Trim()
           $contract = Get-Content tooling/release/deploy-contract.json -Raw | ConvertFrom-Json

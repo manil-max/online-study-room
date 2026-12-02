@@ -36,6 +36,8 @@ Problem tanımı · kullanıcı senaryoları · kapsam dışı · tasarım/proto
 
 ### 4.3 Release kalite kapısı
 
+> **Sahip kararı 2026-12-02 (WP-948): beta kanalı kapatıldı.** `beta-v*` yayınlanmaz, release.yml onu reddeder. Aşağıdaki "beta soak", "beta APK" ve "staging = beta" maddeleri **askıda**; cihaz kabulü local derleme ya da stable aday APK ile yapılır. Staging Supabase silinmedi: **yedek sunucu B** olarak production ile aynı migration zincirinde tutulur (`docs/SUNUCU-BOLME-PLANI.md`).
+
 Aşağıdakilerden biri sağlanmıyorsa **stable release çıkmaz:** kritik/ağır bug 0 · migration dry-run başarılı · Supabase staging başarılı · tüm otomatik testler başarılı · Android release build başarılı · gerçek Samsung cihaz testi başarılı · temel kullanıcı yolculukları başarılı · widget/bildirim cold-start başarılı · recovery/admin/RLS testleri başarılı · beta soak ≥ 3 gün · rollback planı hazır.
 
 ### 4.3.1 Cihaz kabul adayı politikası
@@ -76,6 +78,8 @@ Aşağıdakilerden biri sağlanmıyorsa **stable release çıkmaz:** kritik/ağ�
 - **Server-authoritative ilerleme:** XP ve achievement progress istemcide hesaplanmaz. Akış: server-side RPC/Edge Function + **idempotent achievement event** + **append-only XP ledger** + denetim/test.
 
 ### 5.4 Ortam ve migration yönetişimi (CANLI)
+
+> **Sahip kararı 2026-12-02 (WP-948): beta kanalı kapatıldı.** `beta-v*` yayınlanmaz, release.yml onu reddeder. Aşağıdaki "beta soak", "beta APK" ve "staging = beta" maddeleri **askıda**; cihaz kabulü local derleme ya da stable aday APK ile yapılır. Staging Supabase silinmedi: **yedek sunucu B** olarak production ile aynı migration zincirinde tutulur (`docs/SUNUCU-BOLME-PLANI.md`).
 
 - Üç ortam vardır: local Supabase (geliştirme), ayrı staging Supabase (beta), production Supabase (stable).
 - **Beta yalnız staging'e, stable yalnız production'a bağlanır.** Ortam/kanal uyuşmazlığı fail-closed olur.
