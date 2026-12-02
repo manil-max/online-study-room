@@ -263,7 +263,7 @@ void main() {
       AuthErrorCode.invalidCredentials: 'E-posta veya şifre hatalı.',
       AuthErrorCode.emailAlreadyInUse: 'Bu e-posta zaten kayıtlı.',
       AuthErrorCode.invalidEmail: 'Geçerli bir e-posta girin',
-      AuthErrorCode.weakPassword: 'Şifre en az 6 karakter olmalı',
+      AuthErrorCode.weakPassword: 'Şifre en az 8 karakter olmalı.',
       AuthErrorCode.rateLimited: 'Çok sık denedin. Biraz bekleyip tekrar dene.',
       AuthErrorCode.network:
           'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.',

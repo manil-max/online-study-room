@@ -71,16 +71,16 @@ void main() {
   // WP-287: e-postadaki kod ile şifre sıfırlama (her platformda çalışan yol).
   test('resetPasswordWithCode hesabın şifresini günceller', () async {
     final repo = InMemoryAuthRepository();
-    await repo.signUp(email: 'a@b.com', password: 'eski123', displayName: 'Ali');
+    await repo.signUp(email: 'a@b.com', password: 'eski1234', displayName: 'Ali');
     await repo.signOut();
 
     await repo.resetPasswordWithCode(
       email: 'a@b.com',
       code: '123456',
-      newPassword: 'yeni123',
+      newPassword: 'yeni1234',
     );
 
-    final profile = await repo.signIn(email: 'a@b.com', password: 'yeni123');
+    final profile = await repo.signIn(email: 'a@b.com', password: 'yeni1234');
     expect(profile.displayName, 'Ali');
   });
 
@@ -92,7 +92,7 @@ void main() {
       await repo.resetPasswordWithCode(
         email: 'kimse@ornek.com',
         code: '123456',
-        newPassword: 'yeni123',
+        newPassword: 'yeni1234',
       );
 
       expect(repo.currentUser, isNull);
@@ -105,7 +105,7 @@ void main() {
       () => repo.resetPasswordWithCode(
         email: 'a@b.com',
         code: '   ',
-        newPassword: 'yeni123',
+        newPassword: 'yeni1234',
       ),
       throwsA(isA<AuthException>()),
     );
@@ -135,7 +135,7 @@ void main() {
       final repo = InMemoryAuthRepository();
       await repo.signUp(
         email: 'a@b.com',
-        password: 'eski123',
+        password: 'eski1234',
         displayName: 'Ali',
       );
       return repo;
@@ -145,8 +145,8 @@ void main() {
       final repo = await signedIn();
 
       final outcome = await repo.changePassword(
-        currentPassword: 'eski123',
-        newPassword: 'yeni123',
+        currentPassword: 'eski1234',
+        newPassword: 'yeni1234',
       );
 
       // WP-319-G: bellek-içi repository'nin çok cihazlı oturum kavramı yok,
@@ -155,11 +155,11 @@ void main() {
       expect(outcome, PasswordChangeOutcome.done);
 
       await repo.signOut();
-      final profile = await repo.signIn(email: 'a@b.com', password: 'yeni123');
+      final profile = await repo.signIn(email: 'a@b.com', password: 'yeni1234');
       expect(profile.displayName, 'Ali');
       await repo.signOut();
       expect(
-        () => repo.signIn(email: 'a@b.com', password: 'eski123'),
+        () => repo.signIn(email: 'a@b.com', password: 'eski1234'),
         throwsA(isA<AuthException>()),
         reason: 'eski şifre geçersiz kılınmalı',
       );
@@ -171,7 +171,7 @@ void main() {
       await expectLater(
         repo.changePassword(
           currentPassword: 'yanlis99',
-          newPassword: 'yeni123',
+          newPassword: 'yeni1234',
         ),
         throwsA(
           isA<AuthException>().having(
@@ -185,11 +185,11 @@ void main() {
       await repo.signOut();
       // Asıl kanıt: yazma HİÇ olmamalı.
       expect(
-        () => repo.signIn(email: 'a@b.com', password: 'yeni123'),
+        () => repo.signIn(email: 'a@b.com', password: 'yeni1234'),
         throwsA(isA<AuthException>()),
         reason: 'reddedilen istek yeni şifreyi yazmış olamaz',
       );
-      final profile = await repo.signIn(email: 'a@b.com', password: 'eski123');
+      final profile = await repo.signIn(email: 'a@b.com', password: 'eski1234');
       expect(profile.displayName, 'Ali', reason: 'eski şifre korunmalı');
     });
 
@@ -197,7 +197,7 @@ void main() {
       final repo = await signedIn();
 
       await expectLater(
-        repo.changePassword(currentPassword: 'eski123', newPassword: '123'),
+        repo.changePassword(currentPassword: 'eski1234', newPassword: '123'),
         throwsA(
           isA<AuthException>().having(
             (e) => e.code,
@@ -212,7 +212,7 @@ void main() {
       final repo = await signedIn();
 
       await expectLater(
-        repo.changePassword(currentPassword: 'eski123', newPassword: 'eski123'),
+        repo.changePassword(currentPassword: 'eski1234', newPassword: 'eski1234'),
         throwsA(
           isA<AuthException>().having(
             (e) => e.code,
@@ -228,8 +228,8 @@ void main() {
 
       await expectLater(
         repo.changePassword(
-          currentPassword: 'eski123',
-          newPassword: 'yeni123',
+          currentPassword: 'eski1234',
+          newPassword: 'yeni1234',
         ),
         throwsA(
           isA<AuthException>().having(
@@ -247,10 +247,10 @@ void main() {
     test('updatePassword recovery yolu için mevcut şifre istemez', () async {
       final repo = await signedIn();
 
-      await repo.updatePassword('yeni123');
+      await repo.updatePassword('yeni1234');
 
       await repo.signOut();
-      final profile = await repo.signIn(email: 'a@b.com', password: 'yeni123');
+      final profile = await repo.signIn(email: 'a@b.com', password: 'yeni1234');
       expect(profile.displayName, 'Ali');
     });
   });

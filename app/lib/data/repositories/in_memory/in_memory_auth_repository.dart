@@ -64,7 +64,7 @@ class InMemoryAuthRepository implements AuthRepository {
       throw const AuthException('Geçerli bir e-posta girin.');
     }
     if (password.length < 6) {
-      throw const AuthException('Şifre en az 6 karakter olmalı.');
+      throw const AuthException('Şifre en az 8 karakter olmalı.');
     }
     if (displayName.trim().isEmpty) {
       throw const AuthException('Görünen ad boş olamaz.');
@@ -162,8 +162,8 @@ class InMemoryAuthRepository implements AuthRepository {
     if (code.trim().isEmpty) {
       throw const AuthException('Kodu gir.');
     }
-    if (newPassword.length < 6) {
-      throw const AuthException('Şifre en az 6 karakter olmalı.');
+    if (newPassword.length < kMinNewPasswordLength) {
+      throw const AuthException('Şifre en az 8 karakter olmalı.');
     }
     // Demo/offline mod: gerçek OTP yoktur. Hesap varsa şifreyi güncelle; yoksa
     // hesap var/yok bilgisini sızdırmadan sessizce başarılı dön.
@@ -177,8 +177,8 @@ class InMemoryAuthRepository implements AuthRepository {
   Future<void> updatePassword(String newPassword) async {
     final cur = _current;
     if (cur == null) return;
-    if (newPassword.length < 6) {
-      throw const AuthException('Şifre en az 6 karakter olmalı.');
+    if (newPassword.length < kMinNewPasswordLength) {
+      throw const AuthException('Şifre en az 8 karakter olmalı.');
     }
     for (final key in _accounts.keys) {
       if (_accounts[key]!.profile.id == cur.id) {
@@ -208,9 +208,9 @@ class InMemoryAuthRepository implements AuthRepository {
         code: AuthErrorCode.noSession,
       );
     }
-    if (newPassword.length < 6) {
+    if (newPassword.length < kMinNewPasswordLength) {
       throw const AuthException(
-        'Şifre en az 6 karakter olmalı.',
+        'Şifre en az 8 karakter olmalı.',
         code: AuthErrorCode.weakPassword,
       );
     }

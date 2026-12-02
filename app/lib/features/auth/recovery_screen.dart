@@ -102,8 +102,8 @@ class _RecoveryScreenState extends ConsumerState<RecoveryScreen> {
                     ),
                     obscureText: true,
                     validator: (val) {
-                      if (val == null || val.length < 6) {
-                        return l10n.authSifreEnAz6SifreEnAz6KarakterOlmal;
+                      if (val == null || val.length < kMinNewPasswordLength) {
+                        return l10n.authSifreEnAz8;
                       }
                       return null;
                     },

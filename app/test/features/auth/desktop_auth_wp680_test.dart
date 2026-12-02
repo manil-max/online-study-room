@@ -272,7 +272,7 @@ void main() {
             'kapsamiyor olabilir.',
       );
       expect(find.text(tr.authGecerliBirEpostaGirin), findsOneWidget);
-      expect(find.text(tr.authSifreEnAz6), findsOneWidget);
+      expect(find.text(tr.authSifreEnAz8), findsOneWidget);
     });
   });
 

@@ -156,7 +156,9 @@ class _ResetWithCodeScreenState extends ConsumerState<ResetWithCodeScreen> {
                       prefixIcon: const Icon(Icons.lock_outline),
                     ),
                     validator: (v) =>
-                        (v == null || v.length < 6) ? l10n.authSifreEnAz6 : null,
+                        (v == null || v.length < kMinNewPasswordLength)
+                        ? l10n.authSifreEnAz8
+                        : null,
                   ),
                   // WP-834: kural metni kalıcı — hata beklemeden görünür.
                   const PasswordRulesText(),

@@ -498,9 +498,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           labelText: l10n.authSifre,
           prefixIcon: const Icon(Icons.lock_outline),
         ),
-        validator: (v) => (v == null || v.length < 6)
-            ? l10n.authSifreEnAz6
-            : null,
+        // WP-961: yeni hesapta 8, girişte eski 6 (mevcut hesaplar girebilsin).
+        validator: (v) {
+          if (_isRegister) {
+            return (v == null || v.length < kMinNewPasswordLength)
+                ? l10n.authSifreEnAz8
+                : null;
+          }
+          return (v == null || v.length < kMinSignInPasswordLength)
+              ? l10n.authSifreEnAz6
+              : null;
+        },
       ),
       if (_error != null) ...[
         const SizedBox(height: 12),
@@ -806,7 +814,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       AuthErrorCode.invalidCredentials => l10n.commonEpostaVeyaSifreHatali,
       AuthErrorCode.emailAlreadyInUse => l10n.commonBuEpostaZatenKayitli,
       AuthErrorCode.invalidEmail => l10n.authGecerliBirEpostaGirin,
-      AuthErrorCode.weakPassword => l10n.authSifreEnAz6,
+      AuthErrorCode.weakPassword => l10n.authSifreEnAz8,
       AuthErrorCode.rateLimited => l10n.profileCokFazlaDeneme,
       AuthErrorCode.network => l10n.profileSunucuyaUlasilamadi,
       // WP-866: Windows Google girişi sabit porta bağlanamadı.

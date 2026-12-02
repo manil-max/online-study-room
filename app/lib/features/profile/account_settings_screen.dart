@@ -1064,8 +1064,8 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
                   border: const OutlineInputBorder(),
                 ),
                 validator: (val) {
-                  if (val == null || val.length < 6) {
-                    return l10n.profileSifreEnAz6;
+                  if (val == null || val.length < kMinNewPasswordLength) {
+                    return l10n.authSifreEnAz8;
                   }
                   if (val == _currentController.text) {
                     return l10n.profileYeniSifreEskisiyleAyni;

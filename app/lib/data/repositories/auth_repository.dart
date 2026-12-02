@@ -10,6 +10,14 @@ import '../models/profile.dart';
 /// mesaj bir gün düzenlenirse dal sessizce yanlış tarafa düşer ve kullanıcı
 /// "beklenmeyen hata" görür. Yeni yollar nedeni kodla taşır, UI kodu
 /// yerelleştirir. Eski çağrı yerleri değişmedi: `code` isteğe bağlıdır.
+/// WP-961: YENİ şifrelerin (kayıt, şifre değiştirme, sıfırlama) istemci
+/// tarafı alt sınırı. Sunucu `password_min_length` 6'da kaldı; mevcut 6–7
+/// karakterli şifreler girişte etkilenmez.
+const int kMinNewPasswordLength = 8;
+
+/// Girişte uygulanan alt sınır — sunucuyla aynı, eski hesaplar girebilsin.
+const int kMinSignInPasswordLength = 6;
+
 class AuthErrorCode {
   const AuthErrorCode._();
 

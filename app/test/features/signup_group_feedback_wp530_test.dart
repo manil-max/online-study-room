@@ -228,7 +228,7 @@ void main() {
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Şifre'),
-        '123456',
+        '12345678',
       );
       // WP-942: kayıtta 13 yaş beyanı zorunlu.
       await tester.ensureVisible(find.byKey(const Key('auth-age-declaration')));

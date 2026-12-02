@@ -742,9 +742,9 @@
   "@authSifreEnAz6": {
     "description": "Auth user-facing text. Source: Şifre en az 6 karakter olmalı"
   },
-  "authSifreEnAz6SifreEnAz6KarakterOlmal": "Password must be at least 6 characters.",
-  "@authSifreEnAz6SifreEnAz6KarakterOlmal": {
-    "description": "Auth user-facing text. Source: Şifre en az 6 karakter olmalı."
+  "authSifreEnAz8": "Password must be at least 8 characters.",
+  "@authSifreEnAz8": {
+    "description": "WP-961: minimum length for NEW passwords (sign-up, change, reset). Sign-in keeps the old 6-character rule (authSifreEnAz6) so existing accounts are not locked out."
   },
   "authSifreSifirlamaBaglantisiEpostana": "The password reset link has been sent to your email. Check your inbox.",
   "@authSifreSifirlamaBaglantisiEpostana": {
@@ -3857,10 +3857,6 @@
   "profileSifreBasariylaGuncellendi": "Password has been updated successfully.",
   "@profileSifreBasariylaGuncellendi": {
     "description": "Profile user-facing text. Source: Şifre başarıyla güncellendi."
-  },
-  "profileSifreEnAz6": "Password must be at least 6 characters.",
-  "@profileSifreEnAz6": {
-    "description": "Profile user-facing text. Source: Şifre en az 6 karakter olmalı."
   },
   "statsStreakGun": "{streak} day",
   "@statsStreakGun": {
@@ -7449,7 +7445,7 @@
   "@authGoogleTarayicidaTamamla": {"description": "WP-867: short hint under the Google button on Windows while the app waits for the user to finish Google sign-in in the system browser."},
   "authGoogleVazgec": "Cancel",
   "@authGoogleVazgec": {"description": "WP-867: button next to the browser hint; stops waiting for the Windows browser Google sign-in and unlocks the sign-in form. Not an error."},
-  "authSifreCokKisa": "This password is too short. It must be at least 6 characters.",
+  "authSifreCokKisa": "This password is too short. It must be at least 8 characters.",
   "@authSifreCokKisa": {"description": "WP-834: gotrue weak_password reason 'length'. Used to collapse into the generic unexpected-error sentence."},
   "authSifreKarakterCesidiYetersiz": "This password is not varied enough. Mix upper case, lower case, digits and symbols.",
   "@authSifreKarakterCesidiYetersiz": {"description": "WP-834: gotrue weak_password reason 'characters' - the server asks for more character classes."},
@@ -7459,7 +7455,7 @@
   "@authYeniSifrenEskisiyleAyniOlamaz": {"description": "WP-834: gotrue same_password. The recovery screen has no current-password field, so the sentence talks about the old password rather than the typed one."},
   "authKodGecersizVeyaSuresiDolmus": "The code is invalid or has expired. Request a new one.",
   "@authKodGecersizVeyaSuresiDolmus": {"description": "WP-834: gotrue otp_expired on the reset-with-code screen."},
-  "authSifreKurallari": "At least 6 characters. Cannot be the same as your current password.",
+  "authSifreKurallari": "At least 8 characters. Cannot be the same as your current password.",
   "@authSifreKurallari": {"description": "WP-834: permanent rules line under every new-password field; shown before any error, not only after one."},
   "playMigrationTitle": "Odak Kampı is now on Google Play",
   "@playMigrationTitle": {"description": "WP-847: one-time dialog title for users who installed the GitHub stable APK."},

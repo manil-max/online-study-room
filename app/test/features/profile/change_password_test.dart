@@ -47,7 +47,7 @@ Future<_RecordingAuthRepository> _pumpScreen(
   PasswordChangeOutcome outcome = PasswordChangeOutcome.done,
 }) async {
   final repo = _RecordingAuthRepository(outcome: outcome);
-  await repo.signUp(email: 'a@b.com', password: 'eski123', displayName: 'Ali');
+  await repo.signUp(email: 'a@b.com', password: 'eski1234', displayName: 'Ali');
 
   await tester.pumpWidget(
     ProviderScope(
@@ -113,7 +113,7 @@ void main() {
       (tester) async {
         final repo = await _pumpScreen(tester);
         await _openDialog(tester);
-        await _fill(tester, current: 'yanlis99', next: 'yeni123');
+        await _fill(tester, current: 'yanlis99', next: 'yeni1234');
 
         await tester.tap(find.byKey(const Key('changePasswordSubmit')));
         await tester.pumpAndSettle();
@@ -132,12 +132,12 @@ void main() {
         // Asıl kanıt: yazma olmadı.
         await repo.signOut();
         await expectLater(
-          repo.signIn(email: 'a@b.com', password: 'yeni123'),
+          repo.signIn(email: 'a@b.com', password: 'yeni1234'),
           throwsA(isA<AuthException>()),
         );
         final profile = await repo.signIn(
           email: 'a@b.com',
-          password: 'eski123',
+          password: 'eski1234',
         );
         expect(profile.displayName, 'Ali');
       },
@@ -148,7 +148,7 @@ void main() {
     ) async {
       final repo = await _pumpScreen(tester);
       await _openDialog(tester);
-      await _fill(tester, current: 'eski123', next: 'yeni123');
+      await _fill(tester, current: 'eski1234', next: 'yeni1234');
 
       await tester.tap(find.byKey(const Key('changePasswordSubmit')));
       await tester.pumpAndSettle();
@@ -163,7 +163,7 @@ void main() {
       );
 
       await repo.signOut();
-      final profile = await repo.signIn(email: 'a@b.com', password: 'yeni123');
+      final profile = await repo.signIn(email: 'a@b.com', password: 'yeni1234');
       expect(profile.displayName, 'Ali');
     });
 
@@ -179,7 +179,7 @@ void main() {
           outcome: PasswordChangeOutcome.otherSessionsKept,
         );
         await _openDialog(tester);
-        await _fill(tester, current: 'eski123', next: 'yeni123');
+        await _fill(tester, current: 'eski1234', next: 'yeni1234');
 
         await tester.tap(find.byKey(const Key('changePasswordSubmit')));
         await tester.pumpAndSettle();
@@ -205,7 +205,7 @@ void main() {
         // Ve şifre gerçekten değişmiş olmalı: uyarı, işlemin başarısız olduğu
         // anlamına gelmez.
         await repo.signOut();
-        final profile = await repo.signIn(email: 'a@b.com', password: 'yeni123');
+        final profile = await repo.signIn(email: 'a@b.com', password: 'yeni1234');
         expect(profile.displayName, 'Ali');
       },
     );
@@ -217,8 +217,8 @@ void main() {
       await _openDialog(tester);
       await _fill(
         tester,
-        current: 'eski123',
-        next: 'yeni123',
+        current: 'eski1234',
+        next: 'yeni1234',
         confirm: 'yeni124',
       );
 
@@ -236,7 +236,7 @@ void main() {
     testWidgets('yeni şifre mevcutla aynıysa reddedilir', (tester) async {
       final repo = await _pumpScreen(tester);
       await _openDialog(tester);
-      await _fill(tester, current: 'eski123', next: 'eski123');
+      await _fill(tester, current: 'eski1234', next: 'eski1234');
 
       await tester.tap(find.byKey(const Key('changePasswordSubmit')));
       await tester.pumpAndSettle();

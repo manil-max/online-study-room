@@ -33,7 +33,7 @@ String passwordErrorMessage(
     AuthErrorCode.weakPasswordCharacters =>
       l10n.authSifreKarakterCesidiYetersiz,
     AuthErrorCode.weakPasswordPwned => l10n.authSifreVeriSizintisindaGorulmus,
-    AuthErrorCode.weakPassword => l10n.authSifreEnAz6SifreEnAz6KarakterOlmal,
+    AuthErrorCode.weakPassword => l10n.authSifreEnAz8,
     AuthErrorCode.samePassword => l10n.authYeniSifrenEskisiyleAyniOlamaz,
     AuthErrorCode.invalidCurrentPassword ||
     AuthErrorCode.invalidCredentials => l10n.profileMevcutSifreHatali,

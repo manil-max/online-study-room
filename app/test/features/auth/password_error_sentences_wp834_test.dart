@@ -29,7 +29,7 @@ import 'package:online_study_room/l10n/app_localizations.dart';
 const _generic = 'Beklenmeyen bir hata oluştu.';
 const _pwned = 'Bu şifre veri sızıntılarında görülmüş, başka bir şifre seç.';
 const _same = 'Yeni şifren eskisiyle aynı olamaz.';
-const _tooShort = 'Şifre çok kısa. En az 6 karakter olmalı.';
+const _tooShort = 'Şifre çok kısa. En az 8 karakter olmalı.';
 const _otpExpired = 'Kod geçersiz veya süresi dolmuş. Yeni kod iste.';
 
 /// Yalnız şifre yazma yollarını reddeden depo. Diğer her şey bellek-içi

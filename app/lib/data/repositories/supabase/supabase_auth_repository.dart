@@ -953,9 +953,9 @@ class SupabaseAuthRepository implements AuthRepository {
     if (safeCode.isEmpty) {
       throw const AuthException('Kodu gir.', code: AuthErrorCode.otpExpired);
     }
-    if (newPassword.length < 6) {
+    if (newPassword.length < kMinNewPasswordLength) {
       throw const AuthException(
-        'Şifre en az 6 karakter olmalı.',
+        'Şifre en az 8 karakter olmalı.',
         code: AuthErrorCode.weakPassword,
       );
     }
@@ -978,9 +978,9 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> updatePassword(String newPassword) async {
-    if (newPassword.length < 6) {
+    if (newPassword.length < kMinNewPasswordLength) {
       throw const AuthException(
-        'Şifre en az 6 karakter olmalı.',
+        'Şifre en az 8 karakter olmalı.',
         code: AuthErrorCode.weakPassword,
       );
     }
@@ -1015,9 +1015,9 @@ class SupabaseAuthRepository implements AuthRepository {
         code: AuthErrorCode.noSession,
       );
     }
-    if (newPassword.length < 6) {
+    if (newPassword.length < kMinNewPasswordLength) {
       throw const AuthException(
-        'Şifre en az 6 karakter olmalı.',
+        'Şifre en az 8 karakter olmalı.',
         code: AuthErrorCode.weakPassword,
       );
     }
@@ -1354,7 +1354,7 @@ class SupabaseAuthRepository implements AuthRepository {
       return 'Bu e-posta zaten kayıtlı.';
     }
     if (m.contains('password') && m.contains('at least')) {
-      return 'Şifre en az 6 karakter olmalı.';
+      return 'Şifre en az 8 karakter olmalı.';
     }
     if (m.contains('email') && m.contains('confirm')) {
       return 'E-posta doğrulaması gerekiyor.';
