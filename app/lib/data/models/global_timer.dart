@@ -137,6 +137,13 @@ enum GlobalTimerForegroundDirectiveKind {
   /// kullanıcıya yanlış "diğer cihazdaki kronometre durdurulacak" diyaloğu
   /// gösterilmez; koşu sessizce sunucuda kapatılır.
   staleOwnRunCleanup,
+
+  /// WP-944: bu cihaz koşunun **sahibi** (ayna değil), sunucunun onayladığı
+  /// koşu kimliği elinde var, ama sunucuda o koşu artık çalışmıyor — başka
+  /// bir cihaz durdurdu. Eskiden bu durum yalnız FCM sinyaliyle kapanıyordu;
+  /// sinyal gelmeyen cihazda (tablet, Windows, uykudan dönen telefon) sayaç
+  /// sonsuza dek akıyordu. Periyodik snapshot turu da artık kapatır.
+  ownerStop,
 }
 
 class GlobalTimerForegroundDirective {
@@ -156,6 +163,7 @@ GlobalTimerForegroundDirective planGlobalTimerForegroundApply({
   required String? localMirrorRunId,
   String? myDeviceId,
   Duration? maxRunAge,
+  String? localOwnRunId,
 }) {
   final run = snapshot.run;
   if (run != null && run.status == 'running') {
@@ -197,6 +205,21 @@ GlobalTimerForegroundDirective planGlobalTimerForegroundApply({
         snapshot: snapshot,
       );
     }
+  }
+  // WP-944: sahip cihazın sunucuca onaylı koşusu artık çalışmıyor → uzaktan
+  // durduruldu. Onaylı kimlik yalnız sunucu kabulünden sonra yazılır ve her
+  // yerel durdurmada silinir; yani henüz yayınlanmamış YENİ bir yerel koşunun
+  // kimliği yoktur ve bu dala giremez.
+  final ownRunId = localOwnRunId?.trim();
+  if (localRunning &&
+      !localIsMirror &&
+      ownRunId != null &&
+      ownRunId.isNotEmpty &&
+      (run == null || run.status != 'running' || run.id != ownRunId)) {
+    return GlobalTimerForegroundDirective(
+      kind: GlobalTimerForegroundDirectiveKind.ownerStop,
+      snapshot: snapshot,
+    );
   }
   // Eski ya da başka bir koşuya ait stop, kullanıcının yeni yerel koşusuna
   // dokunamaz. Yalnız aynı mirror run güvenle kapatılır.

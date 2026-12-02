@@ -469,12 +469,20 @@ class GlobalTimerCoordinator {
       if (snapshot.userId != null && snapshot.userId != user.id) return null;
       final seenKey = 'global_timer_v2_seen_${user.id}_$deviceId';
       final seen = prefs.getInt(seenKey) ?? 0;
+      // WP-944: native durdurma (`writeIdle`) kimliği diskte siler; Dart
+      // önbelleği bayat kalırsa yeni bir yerel koşu yanlışlıkla kapanırdı.
+      String? localOwnRunId;
+      if (localRunning && !localIsMirror) {
+        await prefs.reload();
+        localOwnRunId = prefs.getString(TimerV2CommandEnvelope.runIdKey);
+      }
       final directive = planGlobalTimerForegroundApply(
         snapshot: snapshot,
         localRunning: localRunning,
         localIsMirror: localIsMirror,
         localMirrorRunId: localMirrorRunId,
         myDeviceId: deviceId,
+        localOwnRunId: localOwnRunId,
       );
       // `seen` bir olay-dedup anahtarıdır; yerel projection doğruluğunun yerine
       // geçemez. Soğuk açılışta ayna güvenlik gereği temizlenir. Sunucu sürümü

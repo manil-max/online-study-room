@@ -1557,6 +1557,45 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
             runId: run.id,
             runRevision: run.revision,
           );
+        case GlobalTimerForegroundDirectiveKind.ownerStop:
+          // WP-944: "tabletten başlat, telefondan durdur → tablet akmaya devam
+          // ediyor". Başka cihaz bu cihazın koşusunu durdurdu; FCM sinyali
+          // gelmese de snapshot turu sayacı kapatır (sinyal yoluyla aynı iş).
+          if (!state.isRunning || state.isGlobalTimerMirror || _stopInFlight) {
+            await coordinator.acknowledgeForeground(
+              directive,
+              status: 'deferred',
+            );
+            return;
+          }
+          final prefs = ref.read(sharedPreferencesProvider);
+          final stoppedRunId = prefs.getString(
+            TimerV2CommandEnvelope.runIdKey,
+          );
+          _journalTransition(
+            event: TimerJournalEvents.syncSignal,
+            reason: TimerJournalReasons.remoteSnapshot,
+            outcome: TimerJournalOutcomes.applied,
+            runId: stoppedRunId,
+            stateVersion: directive.snapshot.stateVersion,
+            elapsedSeconds: _visibleElapsedSeconds,
+          );
+          // Koşu sunucuda zaten durdu: kimliği önce sil, yoksa `_finish`'in
+          // native stop'u ölü koşuya ikinci bir stop zarfı üretir.
+          await prefs.remove(TimerV2CommandEnvelope.runIdKey);
+          await prefs.remove(TimerV2CommandEnvelope.runRevisionKey);
+          if (_disposed || !state.isRunning || state.isGlobalTimerMirror) {
+            return;
+          }
+          _finish(
+            globalTimerStoppedRemotelyAt: directive.snapshot.serverTime
+                .toLocal(),
+          );
+          await coordinator.acknowledgeForeground(
+            directive,
+            status: 'native_applied',
+            runId: stoppedRunId,
+          );
         case GlobalTimerForegroundDirectiveKind.deferred:
           await coordinator.acknowledgeForeground(
             directive,

@@ -72,4 +72,71 @@ void main() {
     );
     expect(directive.kind, GlobalTimerForegroundDirectiveKind.deferred);
   });
+  group('WP-944: uzaktan durdurulan sahip koşu', () {
+    GlobalTimerSnapshot snap({GlobalTimerRun? run}) => GlobalTimerSnapshot(
+      stateVersion: 7,
+      serverTime: DateTime.utc(2026, 12, 2, 12),
+      run: run,
+    );
+
+    test('tabletin onaylı koşusu sunucuda bitti → ownerStop', () {
+      final directive = planGlobalTimerForegroundApply(
+        snapshot: snap(),
+        localRunning: true,
+        localIsMirror: false,
+        localMirrorRunId: null,
+        localOwnRunId: 'run-tablet',
+      );
+      expect(directive.kind, GlobalTimerForegroundDirectiveKind.ownerStop);
+    });
+
+    test('sunucuda başka koşu çalışıyor → sahip koşu yine kapanır', () {
+      final directive = planGlobalTimerForegroundApply(
+        snapshot: snap(
+          run: GlobalTimerRun(
+            id: 'run-phone',
+            status: 'running',
+            revision: 1,
+            effectiveStartedAt: DateTime.utc(2026, 12, 2, 12),
+          ),
+        ),
+        localRunning: true,
+        localIsMirror: false,
+        localMirrorRunId: null,
+        localOwnRunId: 'run-tablet',
+      );
+      expect(directive.kind, GlobalTimerForegroundDirectiveKind.ownerStop);
+    });
+
+    test('aynı koşu hâlâ çalışıyor → dokunulmaz', () {
+      final directive = planGlobalTimerForegroundApply(
+        snapshot: snap(
+          run: GlobalTimerRun(
+            id: 'run-tablet',
+            status: 'running',
+            revision: 2,
+            effectiveStartedAt: DateTime.utc(2026, 12, 2, 12),
+          ),
+        ),
+        localRunning: true,
+        localIsMirror: false,
+        localMirrorRunId: null,
+        localOwnRunId: 'run-tablet',
+      );
+      expect(directive.kind, GlobalTimerForegroundDirectiveKind.deferred);
+    });
+
+    test('henüz yayınlanmamış yeni yerel koşu (kimlik yok) kapanmaz', () {
+      for (final id in [null, '', '  ']) {
+        final directive = planGlobalTimerForegroundApply(
+          snapshot: snap(),
+          localRunning: true,
+          localIsMirror: false,
+          localMirrorRunId: null,
+          localOwnRunId: id,
+        );
+        expect(directive.kind, GlobalTimerForegroundDirectiveKind.deferred);
+      }
+    });
+  });
 }
