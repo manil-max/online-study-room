@@ -1,0 +1,5 @@
+# WP-951: web'e etiketten ONCE giden Dart yamalari (legal-site.yml webapp isi).
+# Her satir: <commit> <aciklama>. Yama yalniz web'i ilgilendirmeli ve sunucu
+# semasina yeni bir sey istememeli. Etiket commit'i iceriyorsa otomatik atlanir;
+# yeni stable etiket (v89+) cikinca eski satirlar silinebilir.
+d0376549f05eda34299f305091b63d0906cde72b web bildirimleri (WP-951)
