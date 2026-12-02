@@ -23,6 +23,7 @@ on:
       - '.github/workflows/legal-site.yml'
       - 'app/web/**'
       - 'admin-web/**'
+      - 'ogretmen-web/**'
   workflow_dispatch:
     inputs:
       web_tag:
@@ -205,6 +206,9 @@ jobs:
           import json, os
           cfg = {'url': os.environ['PRODUCTION_SUPABASE_URL'], 'anonKey': os.environ['PRODUCTION_SUPABASE_ANON_KEY']}
           print('window.ADMIN_CONFIG = ' + json.dumps(cfg) + ';', file=open('admin-config/config.js', 'w'))
+          # WP-958: ogretmen izleme sayfasi ayni herkese acik degerleri kullanir.
+          # Yetki sunucuda `teacher_group_overview()` icinde denetlenir.
+          print('window.OGRETMEN_CONFIG = ' + json.dumps(cfg) + ';', file=open('admin-config/ogretmen-config.js', 'w'))
           PY
 
       - uses: actions/upload-artifact@v4
@@ -267,6 +271,14 @@ jobs:
           name: adminconfig
           path: build/legal-site/admin
 
+      # WP-958: ogretmen izleme sayfasi (salt okunur) /ogretmen/ altinda.
+      - name: Add teacher page
+        run: |
+          mkdir -p build/legal-site/ogretmen
+          node --test ogretmen-web/lib.test.mjs
+          cp ogretmen-web/index.html ogretmen-web/app.js ogretmen-web/lib.js ogretmen-web/style.css build/legal-site/ogretmen/
+          mv build/legal-site/admin/ogretmen-config.js build/legal-site/ogretmen/config.js
+
       # `enablement: true` KULLANILMIYOR: Actions token'i Pages sitesini
       # kuramiyor ("Resource not accessible by integration") ve is o adimda
       # olur. Site bir kez repo yoneticisi tarafindan `build_type=workflow`
@@ -302,7 +314,7 @@ jobs:
             echo "::error::Pages deploy did not report a page_url."
             exit 1
           fi
-          for path in legal/privacy-tr.html legal/privacy-en.html legal/data-deletion-tr.html legal/data-deletion-en.html app/ app/main.dart.js admin/ admin/app.js admin/config.js; do
+          for path in legal/privacy-tr.html legal/privacy-en.html legal/data-deletion-tr.html legal/data-deletion-en.html app/ app/main.dart.js admin/ admin/app.js admin/config.js ogretmen/ ogretmen/app.js ogretmen/lib.js ogretmen/config.js; do
             ok=false
             for attempt in 1 2 3 4 5 6 7 8 9 10; do
               code="$(curl -s -o /dev/null -w '%{http_code}' "$base/$path" || true)"
