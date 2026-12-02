@@ -22,6 +22,18 @@ on:
       - 'scripts/build_legal_site.py'
       - '.github/workflows/legal-site.yml'
   workflow_dispatch:
+    inputs:
+      web_tag:
+        description: "Web uygulamasi hangi stable etiketten derlensin (vNN). Bos = en yeni vNN."
+        required: false
+        default: ''
+
+# WP-944: ayni Pages sitesi /app/ altinda WEB UYGULAMASINI da tasir. iPhone
+# kullanicilari App Store surumu gelene kadar Safari'den kullanir. Pages tek
+# bir artefakt yayinlar; yasal site ayri yayinlansaydi /app/'i silerdi, bu
+# yuzden ikisi tek is akisinda. Web, Play'deki surumle AYNI stable etiketten
+# derlenir (production semasiyla uyumlu kod; main'deki yayinlanmamis
+# migration'lara dayanan kod web'e gitmez).
 
 permissions:
   contents: read
@@ -33,8 +45,109 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  webapp:
+    name: Build web app (production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # PRODUCTION_SUPABASE_* secret'lari yalniz bu ortamda tanimli.
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve stable tag
+        id: tag
+        shell: bash
+        run: |
+          tag='${{ inputs.web_tag }}'
+          if [ -z "$tag" ]; then
+            tag="$(git tag --list 'v[0-9]*' | grep -E '^v[0-9]+$' | sort -V | tail -1)"
+          fi
+          case "$tag" in v[0-9]*) ;; *) echo "::error::Gecersiz etiket: '$tag'"; exit 1 ;; esac
+          git rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "::error::Etiket yok: $tag"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Web uygulamasi $tag etiketinden derleniyor."
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          path: websrc
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # 🔴 WP-505: surum PINLI (tek kaynak `.flutter-version`,
+          # `scripts/test_all.py --only flutter-pin`).
+          flutter-version: 3.44.2
+          cache: true
+
+      - name: Write production env.json
+        shell: bash
+        working-directory: websrc/app
+        env:
+          PRODUCTION_SUPABASE_URL: ${{ secrets.PRODUCTION_SUPABASE_URL }}
+          PRODUCTION_SUPABASE_ANON_KEY: ${{ secrets.PRODUCTION_SUPABASE_ANON_KEY }}
+          STAGING_SUPABASE_PROJECT_REF: ${{ vars.STAGING_SUPABASE_PROJECT_REF }}
+          PRODUCTION_SUPABASE_PROJECT_REF: ${{ vars.PRODUCTION_SUPABASE_PROJECT_REF }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          for required in PRODUCTION_SUPABASE_URL PRODUCTION_SUPABASE_ANON_KEY PRODUCTION_SUPABASE_PROJECT_REF STAGING_SUPABASE_PROJECT_REF; do
+            if [ -z "${!required}" ]; then echo "::error::Eksik: $required"; exit 1; fi
+          done
+          nn="${TAG#v}"
+          head="$(ls ../supabase/migrations | grep -E '^[0-9]{4}_' | sort | tail -1 | cut -c1-4)"
+          sha="$(git rev-parse HEAD)"
+          # Web: push (Firebase), Google ve guncelleyici YOK. `play` kanali
+          # "magaza yonetir, kendini guncellemez" demektir (kIsWeb de ayni
+          # sonuca cikar); Firebase/Google bos = fail-closed, dugme cizilmez.
+          python3 - <<PY
+          import json, os
+          json.dump({
+            'CHANNEL': 'stable', 'APP_ENVIRONMENT': 'production', 'ALLOW_IN_MEMORY': 'false',
+            'SUPABASE_URL': os.environ['PRODUCTION_SUPABASE_URL'],
+            'SUPABASE_ANON_KEY': os.environ['PRODUCTION_SUPABASE_ANON_KEY'],
+            'SUPABASE_PROJECT_REF': os.environ['PRODUCTION_SUPABASE_PROJECT_REF'],
+            'STAGING_SUPABASE_PROJECT_REF': os.environ['STAGING_SUPABASE_PROJECT_REF'],
+            'PRODUCTION_SUPABASE_PROJECT_REF': os.environ['PRODUCTION_SUPABASE_PROJECT_REF'],
+            'GIT_COMMIT_SHA': '$sha', 'MIGRATION_HEAD': '$head',
+            'APP_VERSION_NAME': '1.0.$nn', 'APP_BUILD_NUMBER': '$nn',
+            'DISTRIBUTION_CHANNEL': 'play',
+            'LEGAL_BASE_URL': 'https://manil-max.github.io/online-study-room',
+            'FIREBASE_PROJECT_ID': '', 'FIREBASE_ANDROID_API_KEY': '',
+            'FIREBASE_ANDROID_APP_ID': '', 'FIREBASE_MESSAGING_SENDER_ID': '',
+            'GOOGLE_WEB_CLIENT_ID': '',
+          }, open('env.json', 'w'))
+          PY
+          echo "web: 1.0.$nn ($sha), migration head $head"
+
+      - name: Manifest gate
+        working-directory: websrc/app
+        run: |
+          flutter pub get
+          flutter test test/core/current_build_manifest_gate_test.dart --dart-define-from-file=env.json --dart-define=ENFORCE_CURRENT_BUILD_MANIFEST=true
+
+      # CanvasKit/fontlar Google CDN yerine sitenin kendisinden gelir: okul
+      # agi gstatic'i engellerse uygulama yine acilir.
+      - name: Build web
+        working-directory: websrc/app
+        run: flutter build web --release --dart-define-from-file=env.json --base-href /online-study-room/app/ --no-web-resources-cdn
+
+      - name: Remove env.json
+        if: always()
+        run: rm -f websrc/app/env.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webapp
+          path: websrc/app/build/web
+          retention-days: 7
+
   build:
     name: Build legal site
+    needs: webapp
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -47,6 +160,11 @@ jobs:
 
       - name: Build
         run: python3 scripts/build_legal_site.py --out build/legal-site
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: webapp
+          path: build/legal-site/app
 
       # `enablement: true` KULLANILMIYOR: Actions token'i Pages sitesini
       # kuramiyor ("Resource not accessible by integration") ve is o adimda
@@ -83,7 +201,7 @@ jobs:
             echo "::error::Pages deploy did not report a page_url."
             exit 1
           fi
-          for path in legal/privacy-tr.html legal/privacy-en.html legal/data-deletion-tr.html legal/data-deletion-en.html; do
+          for path in legal/privacy-tr.html legal/privacy-en.html legal/data-deletion-tr.html legal/data-deletion-en.html app/ app/main.dart.js; do
             ok=false
             for attempt in 1 2 3 4 5 6 7 8 9 10; do
               code="$(curl -s -o /dev/null -w '%{http_code}' "$base/$path" || true)"
