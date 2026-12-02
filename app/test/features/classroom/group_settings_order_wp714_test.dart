@@ -24,8 +24,7 @@ import 'package:online_study_room/data/repositories/in_memory/in_memory_group_re
 import 'package:online_study_room/features/classroom/widgets/class_detail_screen.dart';
 import 'package:online_study_room/l10n/app_localizations.dart';
 
-// WP-957: başlık artık doluluğu da yazar ("Üyeler · 2/8"); anahtarla bulunur.
-final _uyelerBasligi = find.byKey(const Key('group-members-header'));
+const _kUyeler = 'Üyeler';
 const _kBilgiler = 'Bilgiler';
 const _kAyarlar = 'Ayarlar';
 const _kDavetKodu = 'Davet kodu';
@@ -88,45 +87,44 @@ Future<StudyGroup> _pumpDetail(
   return group;
 }
 
-double _dy(WidgetTester tester, Finder finder) => tester.getTopLeft(finder).dy;
+double _dy(WidgetTester tester, Finder finder) =>
+    tester.getTopLeft(finder).dy;
 
 void main() {
   group('WP-714 — uyeler bolumu bilgilerin USTUNDE (gercek koordinat)', () {
-    testWidgets(
-      'yonetici kolu: "Üyeler" basligi "Bilgiler" basliginin ustunde',
-      (tester) async {
-        await _pumpDetail(tester, asAdmin: true);
+    testWidgets('yonetici kolu: "Üyeler" basligi "Bilgiler" basliginin ustunde', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, asAdmin: true);
 
-        final uyeler = _dy(tester, _uyelerBasligi);
-        final bilgiler = _dy(tester, find.text(_kBilgiler));
+      final uyeler = _dy(tester, find.text(_kUyeler));
+      final bilgiler = _dy(tester, find.text(_kBilgiler));
 
-        expect(
-          uyeler,
-          lessThan(bilgiler),
-          reason:
-              'Yoneticide uye bolumu hala altta: Üyeler dy=$uyeler, '
-              'Bilgiler dy=$bilgiler.',
-        );
-      },
-    );
+      expect(
+        uyeler,
+        lessThan(bilgiler),
+        reason:
+            'Yoneticide uye bolumu hala altta: Üyeler dy=$uyeler, '
+            'Bilgiler dy=$bilgiler.',
+      );
+    });
 
-    testWidgets(
-      'normal uye kolu: "Üyeler" basligi "Bilgiler" basliginin ustunde',
-      (tester) async {
-        await _pumpDetail(tester, asAdmin: false);
+    testWidgets('normal uye kolu: "Üyeler" basligi "Bilgiler" basliginin ustunde', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, asAdmin: false);
 
-        final uyeler = _dy(tester, _uyelerBasligi);
-        final bilgiler = _dy(tester, find.text(_kBilgiler));
+      final uyeler = _dy(tester, find.text(_kUyeler));
+      final bilgiler = _dy(tester, find.text(_kBilgiler));
 
-        expect(
-          uyeler,
-          lessThan(bilgiler),
-          reason:
-              'Normal uyede uye bolumu hala altta: Üyeler dy=$uyeler, '
-              'Bilgiler dy=$bilgiler.',
-        );
-      },
-    );
+      expect(
+        uyeler,
+        lessThan(bilgiler),
+        reason:
+            'Normal uyede uye bolumu hala altta: Üyeler dy=$uyeler, '
+            'Bilgiler dy=$bilgiler.',
+      );
+    });
 
     testWidgets('yonetici kolu: uye SATIRI davet kodu satirinin ustunde', (
       tester,
@@ -175,7 +173,7 @@ void main() {
         final ayarlar = _dy(tester, find.text(_kAyarlar));
         expect(
           ayarlar,
-          greaterThan(_dy(tester, _uyelerBasligi)),
+          greaterThan(_dy(tester, find.text(_kUyeler))),
           reason: 'Ayarlar uyelerin ustune cikti (isAdmin=$asAdmin).',
         );
         expect(
@@ -261,11 +259,7 @@ void main() {
       tester,
     ) async {
       for (final asAdmin in [true, false]) {
-        await _pumpDetail(
-          tester,
-          asAdmin: asAdmin,
-          surface: const Size(360, 800),
-        );
+        await _pumpDetail(tester, asAdmin: asAdmin, surface: const Size(360, 800));
 
         expect(
           tester.takeException(),
@@ -280,7 +274,8 @@ void main() {
         expect(
           tester.takeException(),
           isNull,
-          reason: 'Kaydirdiktan sonra tasma/duzen hatasi (isAdmin=$asAdmin).',
+          reason:
+              'Kaydirdiktan sonra tasma/duzen hatasi (isAdmin=$asAdmin).',
         );
       }
     });

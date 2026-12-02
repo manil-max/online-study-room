@@ -15,38 +15,11 @@ import 'package:online_study_room/data/providers/auth_providers.dart';
 import 'package:online_study_room/data/providers/group_providers.dart';
 import 'package:online_study_room/features/classroom/classroom_screen.dart';
 import 'package:online_study_room/features/classroom/widgets/campfire_split.dart';
-import 'package:online_study_room/features/classroom/widgets/class_detail_screen.dart';
 import 'package:online_study_room/features/profile/account_settings_screen.dart';
 import 'package:online_study_room/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  group('1 — grup sınırı', () {
-    test('sınırlar: gizli 30, herkese açık 8', () {
-      expect(maxGroupMemberLimitFor(GroupVisibility.private), 30);
-      expect(maxGroupMemberLimitFor(GroupVisibility.public), 8);
-    });
-
-    test('ipucu ve Üyeler başlığı sayıyla yazılır', () async {
-      final tr = await AppLocalizations.delegate.load(const Locale('tr'));
-      expect(tr.groupMemberLimitHint(30), 'En fazla 30 kişi');
-      expect(
-        membersHeaderText(tr, memberCount: 9, memberLimit: 30),
-        'Üyeler · 9/30',
-      );
-      // Liste gelmeden uydurma sayı yok.
-      expect(
-        membersHeaderText(tr, memberCount: null, memberLimit: 30),
-        tr.classroomUyeler,
-      );
-      final en = await AppLocalizations.delegate.load(const Locale('en'));
-      expect(
-        membersHeaderText(en, memberCount: 9, memberLimit: 30),
-        'Members · 9/30',
-      );
-    });
-  });
-
   group('2 — çadır listesi doğal sıralı', () {
     test('Öğrenci 4, Öğrenci 10dan önce gelir', () {
       final names = [

@@ -37,17 +37,6 @@ import '../../safety/report_sheet.dart';
 import 'group_avatar.dart';
 import 'nudge_action.dart';
 
-/// WP-957: Üyeler başlığı. Üye listesi geldiyse doluluk eklenir
-/// ("Üyeler · 9/30"); gelmediyse yalnız "Üyeler" — sıfır gibi yanlış bir sayı
-/// göstermemek için.
-String membersHeaderText(
-  AppLocalizations l10n, {
-  required int? memberCount,
-  required int memberLimit,
-}) => memberCount == null
-    ? l10n.classroomUyeler
-    : l10n.classroomUyelerSayac(memberCount, memberLimit);
-
 /// Bir sınıfın bilgi + ayarları (§3.8). Sıra (WP-714): üyeler → bilgiler
 /// (davet kodu, hedef, gizlilik, saat dilimi) → ayarlar (sınıftan çık) ve admin
 /// işlemleri (ad değiştir, kod yenile, üye çıkar, sınıfı sil).
@@ -160,18 +149,8 @@ class ClassDetailScreen extends ConsumerWidget {
             // hedef, saat dilimi ve oluşturulma tarihi ise nadiren okunur.
             // Eski sırada 360 dp telefonda ilk üye satırı dy≈756 dp'deydi —
             // yani her seferinde kaydırma gerekiyordu.
-            // WP-957: başlıkta doluluk ("Üyeler · 9/30"). Liste henüz
-            // gelmediyse yalnız "Üyeler" yazar, uydurma sayı göstermez.
             Text(
-              membersHeaderText(
-                AppLocalizations.of(context),
-                memberCount: ref
-                    .watch(groupMembersByIdProvider(group.id))
-                    .value
-                    ?.length,
-                memberLimit: group.memberLimit,
-              ),
-              key: const Key('group-members-header'),
+              AppLocalizations.of(context).classroomUyeler,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -512,20 +491,13 @@ class ClassDetailScreen extends ConsumerWidget {
               contentPadding: EdgeInsets.zero,
               value: GroupVisibility.private,
               title: Text(l10n.groupDiscoveryPrivate),
-              // WP-957: sınır, oluşturma diyaloğundaki gibi burada da görünür.
-              subtitle: Text(
-                '${l10n.groupDiscoveryPrivateDescription}\n'
-                '${l10n.groupMemberLimitHint(maxGroupMemberLimitFor(GroupVisibility.private))}',
-              ),
+              subtitle: Text(l10n.groupDiscoveryPrivateDescription),
             ),
             RadioListTile<GroupVisibility>(
               contentPadding: EdgeInsets.zero,
               value: GroupVisibility.public,
               title: Text(l10n.groupDiscoveryPublic),
-              subtitle: Text(
-                '${l10n.groupDiscoveryPublicDescription}\n'
-                '${l10n.groupMemberLimitHint(maxGroupMemberLimitFor(GroupVisibility.public))}',
-              ),
+              subtitle: Text(l10n.groupDiscoveryPublicDescription),
             ),
           ],
         ),
