@@ -32,6 +32,7 @@ import '../../stats/widgets/goal_streak_flame.dart';
 import 'camp_critter.dart';
 import 'campfire/layered_campfire_fire.dart';
 import 'campfire_layout.dart';
+import 'campfire_split.dart';
 import 'nudge_action.dart';
 
 double _lerp(double a, double b, double t) => a + (b - a) * t;
@@ -165,16 +166,46 @@ class _CampfireSceneState extends ConsumerState<CampfireScene> {
 
         final studyingCount = campers.where((c) => c.studying).length;
 
+        // WP-946: 8'den kalabalık grupta yalnız aktifler ateşe oturur ve
+        // ateşler dengeli bölünür; ≤ 8 kişide eski tek ateş aynen kalır.
+        final split = splitCampfires<_Camper>(
+          campers,
+          isActive: (c) => c.status != PresenceStatus.offline,
+        );
+        if (!split.isMultiFire) {
+          return _SceneFrame(
+            sky: sky,
+            height: widget.tuning.sceneHeight,
+            child: _SceneLayout(
+              campers: split.fires.single,
+              studyingCount: studyingCount,
+              sky: sky,
+              now: now,
+              tuning: widget.tuning,
+              clock: widget.clock,
+            ),
+          );
+        }
+
+        final viewerId = ref.watch(authStateProvider).value?.id;
         return _SceneFrame(
           sky: sky,
           height: widget.tuning.sceneHeight,
-          child: _SceneLayout(
-            campers: campers,
-            studyingCount: studyingCount,
-            sky: sky,
-            now: now,
-            tuning: widget.tuning,
-            clock: widget.clock,
+          child: _MultiFireView(
+            split: split,
+            initialFire: campfireIndexOf<_Camper>(
+              split,
+              (c) => c.member.id == viewerId,
+            ),
+            fireBuilder: (fire) => _SceneLayout(
+              campers: fire,
+              studyingCount: fire.where((c) => c.studying).length,
+              badgeCount: studyingCount,
+              sky: sky,
+              now: now,
+              tuning: widget.tuning,
+              clock: widget.clock,
+            ),
           ),
         );
       },
@@ -303,10 +334,17 @@ class _SceneLayout extends StatefulWidget {
     required this.now,
     required this.tuning,
     this.clock,
+    this.badgeCount,
   });
 
   final List<_Camper> campers;
+
+  /// Bu ateşin başında çalışan sayısı — alevin boyunu belirler.
   final int studyingCount;
+
+  /// WP-946: rozetteki sayı. Çoklu ateşte grubun TOPLAM çalışan sayısıdır;
+  /// `null` ise [studyingCount].
+  final int? badgeCount;
   final SkyPhaseResult sky;
 
   /// `CampfireScene.clock` olduğu gibi aktarılır. [now] "şu an hangi an"
@@ -648,12 +686,260 @@ class _SceneLayoutState extends State<_SceneLayout>
               Positioned(
                 left: 14,
                 top: 12,
-                child: _StudyingBadge(count: widget.studyingCount),
+                child: _StudyingBadge(
+                  count: widget.badgeCount ?? widget.studyingCount,
+                ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// WP-946: çoklu kamp ateşi. Ateşler yatay kaydırılarak gezilir; masaüstünde
+/// fare sürüklemesi PageView'i kaydırmadığı için yanlarda ok düğmeleri de var.
+/// Çevrimdışı üyeler sağ üstteki "çadırda" çipinde sayılır, dokununca listelenir.
+class _MultiFireView extends StatefulWidget {
+  const _MultiFireView({
+    required this.split,
+    required this.initialFire,
+    required this.fireBuilder,
+  });
+
+  final CampfireSplit<_Camper> split;
+  final int initialFire;
+  final Widget Function(List<_Camper> fire) fireBuilder;
+
+  @override
+  State<_MultiFireView> createState() => _MultiFireViewState();
+}
+
+class _MultiFireViewState extends State<_MultiFireView> {
+  late final PageController _pages = PageController(
+    initialPage: widget.initialFire,
+  );
+  late int _current = widget.initialFire;
+
+  /// Kullanıcı ateş değiştirdiyse sahne artık onun seçimini izler.
+  bool _userMoved = false;
+
+  @override
+  void didUpdateWidget(covariant _MultiFireView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final count = widget.split.fires.length;
+    // Oturum bilgisi bir kare geç gelebilir; kullanıcı henüz kaydırmadıysa
+    // görüntüleyenin ateşini izle.
+    final follow = !_userMoved && widget.initialFire != _current;
+    if (follow || _current >= count) {
+      _current = clampFireIndex(follow ? widget.initialFire : _current, count);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_pages.hasClients) _pages.jumpToPage(_current);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _go(int delta) {
+    final target = clampFireIndex(_current + delta, widget.split.fires.length);
+    if (target == _current) return;
+    _userMoved = true;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduceMotion) {
+      _pages.jumpToPage(target);
+    } else {
+      _pages.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  void _showTent(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tent = widget.split.inTent;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          key: const Key('campfire-tent-sheet'),
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          children: [
+            Text(
+              l10n.campfireTentTitle,
+              style: Theme.of(ctx).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            if (tent.isEmpty)
+              Text(l10n.campfireTentEmpty)
+            else
+              for (final c in tent)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    c.member.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: c.isBlocked
+                      ? null
+                      : () {
+                          Navigator.of(ctx).pop();
+                          SocialProfileScreen.open(context, c.member);
+                        },
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final fires = widget.split.fires;
+    final count = fires.length;
+    const chipText = TextStyle(
+      color: Colors.white,
+      fontSize: 12.5,
+      fontWeight: FontWeight.w500,
+    );
+    BoxDecoration chipBox() => BoxDecoration(
+      color: Colors.black.withValues(alpha: 0.34),
+      borderRadius: BorderRadius.circular(20),
+    );
+
+    Widget arrow({required bool next}) {
+      final enabled = next ? _current < count - 1 : _current > 0;
+      return Material(
+        color: Colors.black.withValues(alpha: enabled ? 0.34 : 0.12),
+        shape: const CircleBorder(),
+        child: IconButton(
+          key: Key(next ? 'campfire-next-fire' : 'campfire-previous-fire'),
+          tooltip: next ? l10n.campfireNextFire : l10n.campfirePreviousFire,
+          color: Colors.white,
+          disabledColor: Colors.white38,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(next ? Icons.chevron_right : Icons.chevron_left),
+          onPressed: enabled ? () => _go(next ? 1 : -1) : null,
+        ),
+      );
+    }
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: NotificationListener<ScrollStartNotification>(
+            onNotification: (n) {
+              if (n.dragDetails != null) _userMoved = true;
+              return false;
+            },
+            child: PageView.builder(
+              key: const Key('campfire-fires'),
+              controller: _pages,
+              itemCount: count,
+              onPageChanged: (i) => setState(() => _current = i),
+              itemBuilder: (context, i) => KeyedSubtree(
+                key: ValueKey('campfire-fire-$i'),
+                child: widget.fireBuilder(fires[i]),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 14,
+          top: 12,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (count > 1)
+                Container(
+                  key: const Key('campfire-fire-indicator'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: chipBox(),
+                  child: Text(
+                    l10n.campfireFireIndicator(_current + 1, count),
+                    style: chipText,
+                  ),
+                ),
+              if (widget.split.inTent.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    key: const Key('campfire-tent-chip'),
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => _showTent(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: chipBox(),
+                      child: Text(
+                        l10n.campfireInTent(widget.split.inTent.length),
+                        style: chipText,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (count > 1) ...[
+          Positioned(
+            left: 6,
+            top: 0,
+            bottom: 0,
+            child: Center(child: arrow(next: false)),
+          ),
+          Positioned(
+            right: 6,
+            top: 0,
+            bottom: 0,
+            child: Center(child: arrow(next: true)),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 8,
+            child: ExcludeSemantics(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < count; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == _current ? 16 : 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(
+                          alpha: i == _current ? 0.9 : 0.45,
+                        ),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

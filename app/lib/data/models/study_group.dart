@@ -3,13 +3,22 @@ import 'package:flutter/foundation.dart';
 /// Grubun varsayılan günlük hedefi (dakika). DB sütunu yokken/boşken kullanılır.
 const int kDefaultGroupGoalMinutes = 360;
 
-/// Grup üye sınırı. Sahip kararı (2026-07-26): **8 kişi**, fazlası kalabalık
-/// geliyor. Sunucu tarafındaki kısıt `0071_group_member_limit_8.sql`; buradaki
-/// sayılar onunla **birebir** aynı kalmalı, yoksa istemci sunucunun reddedeceği
-/// bir değeri kabul etmiş gibi görünür.
+/// Grup üye sınırı. Sahip kararı (2026-12-02, WP-946): okul sınıfları ~28
+/// kişi olduğundan davetle girilen (özel) grup **30** kişiye kadar; açık grup
+/// yabancılara açık olduğu için **8**'de kalır. Sunucu tarafındaki kısıt
+/// `0147_group_member_limit_30.sql`; buradaki sayılar onunla **birebir** aynı
+/// kalmalı, yoksa istemci sunucunun reddedeceği bir değeri kabul etmiş gibi
+/// görünür. (Önceki karar 2026-07-26: herkes için 8, `0071`.)
 const int kMinGroupMemberLimit = 2;
-const int kMaxGroupMemberLimit = 8;
-const int kDefaultGroupMemberLimit = kMaxGroupMemberLimit;
+const int kMaxGroupMemberLimit = 30;
+const int kMaxPublicGroupMemberLimit = 8;
+const int kDefaultGroupMemberLimit = kMaxPublicGroupMemberLimit;
+
+/// Görünürlüğe göre izin verilen en yüksek üye sınırı.
+int maxGroupMemberLimitFor(GroupVisibility visibility) =>
+    visibility == GroupVisibility.public
+    ? kMaxPublicGroupMemberLimit
+    : kMaxGroupMemberLimit;
 
 /// Grup gününün takvim sınırı. Bu bir UTC offset'i değil, yaz saati geçişlerini
 /// doğru taşıyan IANA bölge adıdır.

@@ -2559,5 +2559,15 @@
   "authLegalPrivacyLink": "Aydınlatma metni",
   "authLegalTermsLink": "Kullanım koşulları",
   "authAgeDeclaration": "13 yaşını doldurdum",
-  "authAgeDeclarationRequired": "Hesap açmak için 13 yaşını doldurmuş olman gerekir."
+  "authAgeDeclarationRequired": "Hesap açmak için 13 yaşını doldurmuş olman gerekir.",
+  "groupPublicMemberLimit": "Açık gruplar en fazla 8 kişi olabilir. 30 kişiye kadar büyümek için grubu özel tut, davet koduyla katılsınlar.",
+  "campfireFireIndicator": "Ateş {index}/{total}",
+  "campfireInTent": "{count} kişi çadırda",
+  "campfireTentTitle": "Çadırdakiler (şu an çalışmıyor)",
+  "campfirePreviousFire": "Önceki ateş",
+  "campfireNextFire": "Sonraki ateş",
+  "campfireTentEmpty": "Herkes ateşin başında.",
+  "nudgeErrorSenderLimit": "Saatte en fazla {count} dürtme gönderebilirsin.",
+  "notificationsNudgeHourlyLimit": "Dürtmeleri seyrek göster",
+  "notificationsNudgeHourlyLimitBody": "Saatte en fazla bir dürtme bildirimi gelir; diğerleri Bildirim Merkezi'nde durur."
 }

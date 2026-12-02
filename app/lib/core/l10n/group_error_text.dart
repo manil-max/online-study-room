@@ -50,6 +50,10 @@ String groupActionErrorText(Object error, AppLocalizations l10n) {
     return l10n.classroomGrubaKatilmanEngellendi;
   }
   if (message.contains('Grup dolu')) return l10n.classroomGrupDolu;
+  // WP-946: `0147` — açık grup en fazla 8 kişi.
+  if (message.contains('public_group_member_limit')) {
+    return l10n.groupPublicMemberLimit;
+  }
   if (message.contains('Bu koda ait grup')) return l10n.commonBuKodaAitGrup;
   if (message.contains('not_authenticated')) {
     return l10n.profileOturumBulunamadiGirisYap;

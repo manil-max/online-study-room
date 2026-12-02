@@ -247,6 +247,8 @@ Future<StudyGroup?> _promptCreateGroup(BuildContext context, WidgetRef ref) {
                     name: controller.text,
                     creator: creator,
                     visibility: visibility,
+                    // WP-946: özel grup 30, açık grup 8 kişiye kadar.
+                    memberLimit: maxGroupMemberLimitFor(visibility),
                     timeZone: timeZone,
                   );
               if (ctx.mounted) Navigator.pop(ctx, group);

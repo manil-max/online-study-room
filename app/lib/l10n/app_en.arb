@@ -7612,5 +7612,63 @@
   "authAgeDeclaration": "I am at least 13 years old",
   "@authAgeDeclaration": {"description": "WP-942: required age declaration on the sign-up form."},
   "authAgeDeclarationRequired": "You must be at least 13 to create an account.",
-  "@authAgeDeclarationRequired": {"description": "WP-942: error when the age declaration is not ticked."}
+  "@authAgeDeclarationRequired": {"description": "WP-942: error when the age declaration is not ticked."},
+  "groupPublicMemberLimit": "Public groups can have at most 8 members. Keep the group private to grow up to 30 via the invite code.",
+  "@groupPublicMemberLimit": {
+    "description": "WP-946 user-facing text. Source: Açık gruplar en fazla 8 kişi olabilir. 30 kişiye kadar büyümek için grubu özel tut, davet koduyla katılsınlar."
+  },
+  "campfireFireIndicator": "Fire {index}/{total}",
+  "@campfireFireIndicator": {
+    "description": "WP-946 user-facing text. Source: Ateş {index}/{total}",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "campfireInTent": "{count} in the tent",
+  "@campfireInTent": {
+    "description": "WP-946 user-facing text. Source: {count} kişi çadırda",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campfireTentTitle": "In the tent (not studying now)",
+  "@campfireTentTitle": {
+    "description": "WP-946 user-facing text. Source: Çadırdakiler (şu an çalışmıyor)"
+  },
+  "campfirePreviousFire": "Previous fire",
+  "@campfirePreviousFire": {
+    "description": "WP-946 user-facing text. Source: Önceki ateş"
+  },
+  "campfireNextFire": "Next fire",
+  "@campfireNextFire": {
+    "description": "WP-946 user-facing text. Source: Sonraki ateş"
+  },
+  "campfireTentEmpty": "Everyone is at the fire.",
+  "@campfireTentEmpty": {
+    "description": "WP-946 user-facing text. Source: Herkes ateşin başında."
+  },
+  "nudgeErrorSenderLimit": "You can send at most {count} nudges per hour.",
+  "@nudgeErrorSenderLimit": {
+    "description": "WP-947 user-facing text. Source: Saatte en fazla {count} dürtme gönderebilirsin.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsNudgeHourlyLimit": "Show nudges sparingly",
+  "@notificationsNudgeHourlyLimit": {
+    "description": "WP-947 user-facing text. Source: Dürtmeleri seyrek göster"
+  },
+  "notificationsNudgeHourlyLimitBody": "At most one nudge notification per hour; the rest stay in the Notification Center.",
+  "@notificationsNudgeHourlyLimitBody": {
+    "description": "WP-947 user-facing text. Source: Saatte en fazla bir dürtme bildirimi gelir; diğerleri Bildirim Merkezi'nde durur."
+  }
 }

@@ -128,7 +128,11 @@ class InMemoryGroupRepository implements GroupRepository {
     }
     if (memberLimit < kMinGroupMemberLimit ||
         memberLimit > kMaxGroupMemberLimit) {
-      throw const GroupException('Üye sınırı 2 ile 8 arasında olmalı.');
+      throw const GroupException('Üye sınırı 2 ile 30 arasında olmalı.');
+    }
+    // WP-946: `0147` ile aynı — açık grup en fazla 8.
+    if (memberLimit > maxGroupMemberLimitFor(visibility)) {
+      throw const GroupException('public_group_member_limit');
     }
     final group = StudyGroup(
       id: _uuid.v4(),
@@ -394,9 +398,15 @@ class InMemoryGroupRepository implements GroupRepository {
     if (group == null) throw const GroupException('Grup bulunamadı.');
     if (memberLimit < kMinGroupMemberLimit ||
         memberLimit > kMaxGroupMemberLimit) {
-      throw const GroupException('Üye sınırı 2 ile 8 arasında olmalı.');
+      throw const GroupException('Üye sınırı 2 ile 30 arasında olmalı.');
     }
     final memberCount = _members[groupId]?.length ?? 0;
+    // WP-946: `0147` ile aynı — 8'den kalabalık grup açığa geçemez.
+    if (visibility == GroupVisibility.public &&
+        (memberLimit > kMaxPublicGroupMemberLimit ||
+            memberCount > kMaxPublicGroupMemberLimit)) {
+      throw const GroupException('public_group_member_limit');
+    }
     if (memberLimit < memberCount) {
       throw const GroupException(
         'Üye sınırı mevcut üye sayısından düşük olamaz.',
@@ -472,7 +482,10 @@ class InMemoryGroupRepository implements GroupRepository {
 
   /// WP-445: işlenmiş çıkış komutları — `0108`'deki `group_leave_commands`
   /// tablosunun bellek-içi karşılığı.
-  final Map<String, ({String userId, String groupId, GroupLeaveOutcome outcome})>
+  final Map<
+    String,
+    ({String userId, String groupId, GroupLeaveOutcome outcome})
+  >
   _leaveCommands = {};
 
   @override
@@ -504,7 +517,8 @@ class InMemoryGroupRepository implements GroupRepository {
       throw const GroupException('Grup bulunamadı.');
     }
 
-    final isActiveMember = _members[groupId]?.any((m) => m.id == userId) ?? false;
+    final isActiveMember =
+        _members[groupId]?.any((m) => m.id == userId) ?? false;
     // 2) Zaten üye değil: hata değil, idempotent sonuç.
     if (!isActiveMember) {
       return record(GroupLeaveOutcome.alreadyLeft);

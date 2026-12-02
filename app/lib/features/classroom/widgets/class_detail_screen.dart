@@ -509,7 +509,9 @@ class ClassDetailScreen extends ConsumerWidget {
             .updateGroupAccess(
               group.id,
               visibility: visibility,
-              memberLimit: group.memberLimit,
+              // WP-946: özele geçen grup 30'a açılır; açığa geçen 8'e iner
+              // (8'den kalabalıksa sunucu `public_group_member_limit` der).
+              memberLimit: maxGroupMemberLimitFor(visibility),
             );
         return true;
       },

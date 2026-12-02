@@ -344,6 +344,10 @@ class LeaderboardCard extends ConsumerWidget {
             // Sınırsız yükseklikte en fazla 10 kişi; başlığın sığmadığı çok
             // kısa hücrede 3 (tümü kart-içi kaydırıcıya girer).
             final board = ranked.take(isHeightBounded ? 3 : 10).toList();
+            // WP-946: grup 30 kişiye çıktı; ilk 10'un dışında kalan kullanıcı
+            // kendi sırasını listenin altında ayrı satırda görür.
+            final myIndex = ranked.indexWhere((e) => e.key == meId);
+            final showMyRow = !isHeightBounded && myIndex >= board.length;
             final column = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -353,6 +357,13 @@ class LeaderboardCard extends ConsumerWidget {
                   emptyText
                 else
                   for (var i = 0; i < board.length; i++) rowFor(board, i),
+                if (showMyRow) ...[
+                  const Divider(
+                    key: Key('leaderboard-my-rank-divider'),
+                    height: 12,
+                  ),
+                  rowFor(ranked, myIndex),
+                ],
               ],
             );
             return Padding(

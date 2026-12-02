@@ -498,39 +498,59 @@ void main() {
     },
   );
 
-  group('grup üye sınırı 8 (sahip kararı 2026-07-26)', () {
-    // Bu sayılar `0071_group_member_limit_8.sql` ile **birebir** aynı olmalı.
+  group('grup üye sınırı: özel 30, açık 8 (sahip kararı 2026-12-02)', () {
+    // Bu sayılar `0147_group_member_limit_30.sql` ile **birebir** aynı olmalı.
     // Ayrışırsa istemci, sunucunun reddedeceği bir grubu kurulmuş sayar ve
     // hata ancak ağ katmanında görünür — bu test o ayrışmayı erken yakalar.
-    test('varsayılan ve üst sınır 8', () {
-      expect(kDefaultGroupMemberLimit, 8);
-      expect(kMaxGroupMemberLimit, 8);
+    test('sınır sabitleri', () {
       expect(kMinGroupMemberLimit, 2);
+      expect(kMaxGroupMemberLimit, 30);
+      expect(kMaxPublicGroupMemberLimit, 8);
+      expect(kDefaultGroupMemberLimit, 8);
+      expect(maxGroupMemberLimitFor(GroupVisibility.private), 30);
+      expect(maxGroupMemberLimitFor(GroupVisibility.public), 8);
     });
 
-    test('yeni grup 8 sınırıyla açılır', () async {
+    test('özel grup 30 sınırıyla kurulabilir, 31 reddedilir', () async {
       final repo = InMemoryGroupRepository();
       final group = await repo.createGroup(
-        name: 'Sekizlik',
+        name: 'Sınıf',
         creator: _profile('u1', 'Ali'),
+        memberLimit: 30,
       );
-      expect(group.memberLimit, 8);
-    });
-
-    test('8 üstü sınır reddedilir', () async {
-      final repo = InMemoryGroupRepository();
+      expect(group.memberLimit, 30);
       await expectLater(
         repo.createGroup(
           name: 'Kalabalık',
-          creator: _profile('u1', 'Ali'),
-          memberLimit: 9,
+          creator: _profile('u2', 'Veli'),
+          memberLimit: 31,
         ),
         throwsA(isA<GroupException>()),
+      );
+    });
+
+    test('açık grup 8 üstü sınırla kurulamaz ve açığa geçemez', () async {
+      final repo = InMemoryGroupRepository();
+      await expectLater(
+        repo.createGroup(
+          name: 'Açık Kalabalık',
+          creator: _profile('u1', 'Ali'),
+          visibility: GroupVisibility.public,
+          memberLimit: 9,
+        ),
+        throwsA(
+          isA<GroupException>().having(
+            (e) => e.message,
+            'message',
+            contains('public_group_member_limit'),
+          ),
+        ),
       );
 
       final group = await repo.createGroup(
         name: 'Normal',
         creator: _profile('u2', 'Veli'),
+        memberLimit: 30,
       );
       await expectLater(
         repo.updateGroupAccess(
@@ -540,9 +560,15 @@ void main() {
         ),
         throwsA(isA<GroupException>()),
       );
+      // 8'e inerek açığa geçebilir.
+      await repo.updateGroupAccess(
+        group.id,
+        visibility: GroupVisibility.public,
+        memberLimit: 8,
+      );
     });
 
-    test('9. üye gruba giremez', () async {
+    test('açık grupta 9. üye giremez', () async {
       final repo = InMemoryGroupRepository();
       final group = await repo.createGroup(
         name: 'Dolan Grup',
