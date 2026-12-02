@@ -9,6 +9,8 @@
 //      (`supabase functions deploy` yalnız `purge-accounts` ve `dispatch-push`
 //      için var). Yani cron'un POST attığı uç nokta sunucuda yok; denetimin
 //      "kuyruk her ay büyüyor" cümlesi de doğru değil, kuyruk hiç dolmuyor.
+//      (WP-966 / 2026-12-02: `collect-reports` artık deploy ediliyor ve
+//      kuyruğu dolduruyor; `send-report` hâlâ deploy edilmiyor.)
 //   3. `RESEND_API_KEY` hiçbir iş akışında tanımlanmıyor. Anahtar yokken eski
 //      `send-report` taklit dalına düşüp işi **`sent` işaretliyordu**: zinciri
 //      düzeltmeden cron'a bağlamak, görünür boşluğu görünmez yalana çevirirdi.
@@ -217,37 +219,51 @@ void main() {
       );
     });
 
-    test('bugün zincir gerçekten kopuk: ne deploy var ne çağıran', () {
-      // Ölçüm ters yönden: yukarıdaki tuzak telinin BOŞ bir iddia olmadığını
-      // gösterir. `functions deploy` geçen tüm iş akışlarını sayar.
-      final deployedFunctions = <String>{};
-      for (final yml in workflows.values) {
-        for (final m in RegExp(
-          r'functions deploy ([a-z0-9-]+)',
-        ).allMatches(_stripComments(yml))) {
-          deployedFunctions.add(m.group(1)!);
-        }
-      }
-      expect(
-        deployedFunctions,
-        isNotEmpty,
-        reason:
-            'Hiç deploy adımı bulunamadı — düzenli ifade artık tutmuyor, kapı '
-            'hiçbir şey ölçmüyor demektir.',
-      );
-      expect(
-        deployedFunctions,
-        isNot(contains('send-report')),
-        reason: 'Fonksiyon sunucuya hiç gitmiyor.',
-      );
-      expect(
-        deployedFunctions,
-        isNot(contains('collect-reports')),
-        reason:
-            'Kuyruğu dolduran fonksiyon da deploy edilmiyor; `0035` cron\'unun '
-            'POST attığı uç nokta sunucuda yok.',
-      );
-    });
+    test(
+      'bugün GÖNDERİM ucu kopuk: send-report ne deploy ediliyor ne çağrılıyor',
+      () {
+        // Ölçüm ters yönden: yukarıdaki tuzak telinin BOŞ bir iddia olmadığını
+        // gösterir. `functions deploy` geçen tüm iş akışlarını sayar.
+        final deployedFunctions = <String>{};
+        final deployedBy = <String, Set<String>>{};
+        workflows.forEach((name, yml) {
+          for (final m in RegExp(
+            r'functions deploy ([a-z0-9-]+)',
+          ).allMatches(_stripComments(yml))) {
+            deployedFunctions.add(m.group(1)!);
+            deployedBy.putIfAbsent(m.group(1)!, () => <String>{}).add(name);
+          }
+        });
+        expect(
+          deployedFunctions,
+          isNotEmpty,
+          reason:
+              'Hiç deploy adımı bulunamadı — düzenli ifade artık tutmuyor, kapı '
+              'hiçbir şey ölçmüyor demektir.',
+        );
+        expect(
+          deployedFunctions,
+          isNot(contains('send-report')),
+          reason: 'Fonksiyon sunucuya hiç gitmiyor.',
+        );
+        // WP-966 (2026-12-02): zincirin İLK yarısı bağlandı. `collect-reports`
+        // (kuyruğu dolduran) artık `report-collector-activation.yml` ile deploy
+        // ediliyor ve production'da `0154` cron'u ayın 2'sinde onu çağırıyor.
+        // Bu e-posta GÖNDERMEZ: kuyruk satırları `pending` kalır, onları
+        // `send-report` işler ve o hâlâ bağlı değil. Yani kullanıcıya verilen
+        // söz ("Yakında", "henüz gönderilmiyor") hâlâ doğru; vaadi açma kararı
+        // yukarıdaki tuzak teline (send-report) bağlı kalır.
+        expect(
+          deployedBy['collect-reports'] ?? const <String>{},
+          equals({'report-collector-activation.yml'}),
+          reason:
+              'Kuyruğu dolduran fonksiyon yalnız kendi aktivasyon iş akışıyla '
+              'deploy edilmeli (WP-966). Başka bir yerden deploy ediliyorsa '
+              'CRON_SECRET/runtime config eşleşmesi bozulabilir; ya hiç '
+              'deploy edilmiyorsa `0154` cron\'u boşa POST atar.',
+        );
+      },
+    );
   });
 }
 
