@@ -10,7 +10,7 @@
 
 | Konu | Doğrulanmış durum | Kanıt / sınır |
 |---|---|---|
-| Son kayıtlı yayın | **v89 · 1.0.89+89**, etiket commit'i `c61966ae` | 2026-12-02 sahip GO "v89'u at" / "çıkar sürümleri"; CI `46898772481`, DB Gates `46898052351`, Legal `46898052258`, l10n `46897030913`, Release `46901881231`. Aynı gün: WP-952 admin paneli + admin-user-actions prod v11; purge-accounts staging+prod v5 (baş ajan, Supabase MCP); okul öğrenci rehberi, öğretmen kılavuzu, veli notu (`docs/okul/`). Önceki: v88 (`1d4b0143`, 2026-09-23) |
+| Son kayıtlı yayın | **v90 · 1.0.90+90**, etiket commit'i `28bbda6f` | 2026-12-02 sahip GO; Release `46931620843` 6/6, CI `46928295563`, l10n `46928295571`, DB Gates `46927788841`, Play `46935116028` (production, completed, sürüm kodu 90, incelemeye gönderildi), web Legal Site `46935192179` (v90). İçerik: WP-953/962/963 presence (0150-0153), WP-956 hesap değişiminde sayaç, WP-957 UI, WP-959 PC/web kodla sıfırlama, WP-961 yeni şifre ≥8, WP-963b projection varsayılanı, WP-964 kodla sıfırlama hatası, WP-965 çevrimdışı koltuk. Önceki: v89 (`c61966ae`, Release `46901881231`) |
 | v87 release koşumu | **35351214943** (stable) + **35351213314** (beta): ikisi de 6/6 | İlk deneme 35346868347 KIRMIZI (WP-846 satırı CI manifestinde); düzeltme `3ab99b46` |
 | Play | **production 87, draft** (koşum `35357009125`) | Sahip Console'da incelemeye gönderecek. v86 taslağı/incelemesi v87 ile değişir |
 | Veritabanı | Repo, staging ve production head **0145** (WP-922 yeni hesap hedefi 120 dk) | Staging dry-run `35934183562` (75 pgTAP / 1086 PASS), apply `35934465021`; production dry-run `35934772275`, apply `35935050810` (0145\|0145\|0145); kapılar yeniden kilitli |
