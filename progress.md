@@ -10,9 +10,9 @@
 
 | Konu | Doğrulanmış durum | Kanıt / sınır |
 |---|---|---|
-| Son kayıtlı yayın | **v90 · 1.0.90+90**, etiket commit'i `28bbda6f` | 2026-12-02 sahip GO; Release `46931620843` 6/6, CI `46928295563`, l10n `46928295571`, DB Gates `46927788841`, Play `46935116028` (production, completed, sürüm kodu 90, incelemeye gönderildi), web Legal Site `46935192179` (v90). İçerik: WP-953/962/963 presence (0150-0153), WP-956 hesap değişiminde sayaç, WP-957 UI, WP-959 PC/web kodla sıfırlama, WP-961 yeni şifre ≥8, WP-963b projection varsayılanı, WP-964 kodla sıfırlama hatası, WP-965 çevrimdışı koltuk. Önceki: v89 (`c61966ae`, Release `46901881231`) |
+| Son kayıtlı yayın | **v91 · 1.0.91+91**, etiket commit'i `8362c48b` | 2026-12-02 sahip GO; Release `46956199591` 6/6, CI `46947639011`, DB Gates `46947639389`, l10n `46947342252`, web Legal Site `46964463215` (web_tag=v91, /app/ 1.0.91+91). İçerik: WP-951 web bildirimleri, WP-968 web simgeleri, WP-967 giriş aydınlatma paragrafı kalktı, WP-966 aylık rapor toplayıcı (0154). Önceki: v90 (`28bbda6f`, Release `46931620843`), v89 (`c61966ae`) |
 | v87 release koşumu | **35351214943** (stable) + **35351213314** (beta): ikisi de 6/6 | İlk deneme 35346868347 KIRMIZI (WP-846 satırı CI manifestinde); düzeltme `3ab99b46` |
-| Play | **production 90, completed (incelemede)** (play-upload `46935116028`, 2026-12-02) | Sahip "incelemeye sen gönder"; v88'den beri bekleyen tek toplu paket v90 ile gitti |
+| Play | **production 90, completed (incelemede)** (play-upload `46935116028`, 2026-12-02); **v91 yüklenmedi, bekliyor** | v90 onaylanınca v91 yüklenecek (tek paket kuralı) |
 | Veritabanı | Repo, staging ve production head **0145** (WP-922 yeni hesap hedefi 120 dk) | Staging dry-run `35934183562` (75 pgTAP / 1086 PASS), apply `35934465021`; production dry-run `35934772275`, apply `35935050810` (0145\|0145\|0145); kapılar yeniden kilitli |
 | Kapılar | staging deploy/release **false/false**; production deploy/release **false/true** | Kodda doğrulandı. Production release için ayrı somut GO gerekir; açık bayrak tek başına izin değildir |
 | Son yayımlanan Edge düzeltmesi | Yönetimde ad sıfırlamayı geri alma | Staging `34158924034`, production `34158977501`; önceki yayın kaydı, bu tur yeniden deploy yok |
