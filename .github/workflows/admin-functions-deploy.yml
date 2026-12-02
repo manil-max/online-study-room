@@ -114,10 +114,12 @@ jobs:
           set -euo pipefail
           supabase functions deploy admin-user-actions \
             --project-ref "$PROJECT_REF" \
-            --use-api
+            --use-api \
+            --yes
           supabase functions deploy admin-operations \
             --project-ref "$PROJECT_REF" \
-            --use-api
+            --use-api \
+            --yes
 
       # 🔴 "Deploy komutu 0 dondu" ile "fonksiyon ayakta ve yetki kapisi
       # calisiyor" ayni sey degildir. Taze rota isinirken kisa sure 503
