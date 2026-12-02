@@ -36,8 +36,14 @@ import 'reset_with_code_screen.dart';
 /// Ekran **silinmedi**, erişilemez yapıldı: özel SMTP (veya ücretli plan)
 /// bağlanıp şablona `{{ .Token }}` eklenince yol tek bayrakla geri açılır:
 /// `--dart-define=RESET_WITH_CODE_ENABLED=true`.
+///
+/// ✅ WP-959 (2026-12-02): production'a Gmail SMTP bağlandı, kurtarma şablonu
+/// kodu taşıyor (8 hane, `mailer_otp_length=8`) ve sahibin hesabına giden
+/// deneme postasında kod göründü. Varsayılan artık **açık**; bayrak yalnız
+/// acil geri dönüş için duruyor (`=false`).
 const bool kResetWithCodeEnabled = bool.fromEnvironment(
   'RESET_WITH_CODE_ENABLED',
+  defaultValue: true,
 );
 
 /// WP-867: "Google ile devam et" sistem tarayıcısında mı tamamlanıyor?
@@ -363,7 +369,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final email = _emailController.text.trim();
     // 🔴 WP-616: gönderimden ÖNCE. Masaüstünde istek sunucuya hiç gitmez;
     // gitseydi kullanıcı açılamayan bir bağlantı bekleyecekti.
-    if (!passwordResetLinkOpensHere()) {
+    // WP-959: kod yolu açıksa masaüstü/web de posta ister ve kullanıcıyı
+    // doğrudan kod ekranına götürür (bağlantı yerine postadaki kod).
+    final codeHere = !passwordResetLinkOpensHere() && kResetWithCodeEnabled;
+    if (!passwordResetLinkOpensHere() && !codeHere) {
       setState(() {
         _error = null;
         _info = null;
@@ -379,6 +388,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     });
     try {
       await ref.read(authRepositoryProvider).sendPasswordResetEmail(email);
+      if (codeHere) {
+        if (mounted) setState(() => _loading = false);
+        if (!mounted) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ResetWithCodeScreen(initialEmail: email),
+          ),
+        );
+        return;
+      }
       setState(() {
         _info = l10n.authSifreSifirlamaBaglantisiEpostana;
       });

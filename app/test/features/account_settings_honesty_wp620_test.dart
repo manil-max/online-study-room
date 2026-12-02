@@ -47,6 +47,7 @@ import 'package:online_study_room/data/models/account_deletion_status.dart';
 import 'package:online_study_room/data/providers/auth_providers.dart';
 import 'package:online_study_room/data/repositories/auth_repository.dart';
 import 'package:online_study_room/data/repositories/in_memory/in_memory_auth_repository.dart';
+import 'package:online_study_room/features/auth/reset_with_code_screen.dart';
 import 'package:online_study_room/features/profile/account_settings_screen.dart';
 import 'package:online_study_room/features/profile/profile_screen.dart';
 import 'package:online_study_room/l10n/app_localizations.dart';
@@ -553,35 +554,26 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Windows: e-posta GONDERILMEZ, calisan yol anlatilir', (
-      tester,
-    ) async {
+    // WP-959: Gmail SMTP baglandi, postada kod var. Masaustu artik posta
+    // ister ve kod ekranini acar; "telefondan yap" diyalogu yalniz
+    // RESET_WITH_CODE_ENABLED=false derlemesinde kalir.
+    testWidgets('Windows: posta gider ve KOD ekrani acilir', (tester) async {
       await onPlatform(TargetPlatform.windows, () async {
         final repo = await pumpAccount(tester);
         final l10n = l10nOf(tester, AccountSettingsScreen);
 
         await tapForgotPassword(tester);
 
-        expect(
-          repo.resetCalls,
-          0,
-          reason:
-              'olcum: eskiden 1 - masaustunde acilamayacak bir baglanti '
-              'gonderiliyordu',
-        );
+        expect(repo.resetCalls, 1);
+        expect(find.byType(ResetWithCodeScreen), findsOneWidget);
         expect(
           find.text(l10n.profileSifreSifirlamaGonderildi),
           findsNothing,
-          reason: '"gonderildi" cumlesi masaustunde yalandi',
+          reason: 'baglanti degil kod gidiyor; kullanici kod ekraninda',
         );
         expect(
           find.byKey(const Key('account-reset-desktop-unavailable')),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const Key('account-reset-desktop-body')),
-          findsOneWidget,
-          reason: 'kullaniciya CALISAN yol (telefondaki uygulama) soylenmeli',
+          findsNothing,
         );
       });
     });

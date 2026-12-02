@@ -10,8 +10,10 @@ import '../../data/models/account_deletion_status.dart';
 import '../../data/providers/auth_providers.dart';
 import '../../data/providers/study_providers.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../auth/auth_screen.dart' show kResetWithCodeEnabled;
 import '../auth/password_reset_platform.dart';
 import '../auth/password_rules.dart';
+import '../auth/reset_with_code_screen.dart';
 // WP-679: ortak masaustu olculeri (`ProfileDesktopBody`) Ayarlar'da durur.
 import 'settings_screen.dart';
 
@@ -152,7 +154,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     // dokümantasyonu — scheme kayıtlı değil, kod yolu free tier'da kapalı,
     // PKCE doğrulayıcısı başlatan cihazda kalıyor). Karar WP-616'nındır;
     // burada yalnız **kullanılır**, yeniden üretilmez.
-    if (!passwordResetLinkOpensHere()) {
+    // WP-959: kod yolu açıksa masaüstü/web posta ister ve kod ekranını açar.
+    final codeHere = !passwordResetLinkOpensHere() && kResetWithCodeEnabled;
+    if (!passwordResetLinkOpensHere() && !codeHere) {
       await _showDesktopResetUnavailable(l10n);
       return;
     }
@@ -171,6 +175,16 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     setState(() => _isLoading = true);
     try {
       await ref.read(authRepositoryProvider).sendPasswordResetEmail(email);
+      if (codeHere) {
+        if (mounted) setState(() => _isLoading = false);
+        if (!mounted) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ResetWithCodeScreen(initialEmail: email),
+          ),
+        );
+        return;
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.profileSifreSifirlamaGonderildi)),

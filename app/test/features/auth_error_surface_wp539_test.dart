@@ -373,8 +373,8 @@ void main() {
   // -------------------------------------------------------------------------
   // (3) ÇIKMAZ YOL — kod ile sıfırlama erişilemez
   // -------------------------------------------------------------------------
-  group('WP-539 cikmaz yol: kod ile sifirlama kapali', () {
-    testWidgets('kod yolu dugmesi cizilmez, calisan yol durur', (tester) async {
+  group('WP-539 -> WP-959: kod ile sifirlama yeniden acik', () {
+    testWidgets('kod yolu dugmesi cizilir, baglanti yolu da durur', (tester) async {
       _useTallPhone(tester);
       await tester.pumpWidget(
         _app(const AuthScreen(), [
@@ -383,18 +383,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Supabase ücretsiz plan kurtarma şablonunu kilitlediği için e-postada
-      // 6 haneli kod YOK (docs/SIFRE-SIFIRLAMA-PANEL-RUNBOOK.md:9-14). Düğme
-      // açık kaldığı sürece kullanıcı "kod geçersiz → yeni kod iste → yine
-      // gelmiyor" döngüsüne giriyordu.
-      expect(find.byKey(const Key('auth-reset-with-code')), findsNothing);
-      expect(find.text('Bunun yerine kodu gir'), findsNothing);
+      // WP-959: production'a Gmail SMTP baglandi; kurtarma postasi artik
+      // kodu tasiyor. WP-539'un kapattigi "kod hic gelmiyor" dongusu yok.
+      expect(find.byKey(const Key('auth-reset-with-code')), findsOneWidget);
       expect(
         kResetWithCodeEnabled,
-        isFalse,
-        reason: 'bayrak varsayılan olarak kapalı olmalı',
+        isTrue,
+        reason: 'bayrak varsayilan olarak acik olmali',
       );
-      // Çalışan yol açık kalmalı: kapatmak kullanıcıyı yine çıkışsız bırakırdı.
       expect(find.text('Şifremi unuttum'), findsOneWidget);
     });
 

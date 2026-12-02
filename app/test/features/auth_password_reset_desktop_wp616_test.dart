@@ -21,6 +21,7 @@ import 'package:online_study_room/data/repositories/auth_repository.dart';
 import 'package:online_study_room/data/repositories/in_memory/in_memory_auth_repository.dart';
 import 'package:online_study_room/features/auth/auth_screen.dart';
 import 'package:online_study_room/features/auth/password_reset_platform.dart';
+import 'package:online_study_room/features/auth/reset_with_code_screen.dart';
 import 'package:online_study_room/l10n/app_localizations.dart';
 
 const _forgotLabel = 'Şifremi unuttum';
@@ -125,60 +126,31 @@ void main() {
   // -------------------------------------------------------------------------
   // (1) MASAÜSTÜ — yalan biter: e-posta gönderilmez, gerçek yol söylenir
   // -------------------------------------------------------------------------
-  group('WP-616 masaustu: gonderildi denmez', () {
-    testWidgets('Windows: depoya hic gidilmez', (tester) async {
+  // WP-959: production'a Gmail SMTP baglandi ve kurtarma postasi kodu
+  // tasiyor. Masaustu/web artik posta ister ve kullaniciyi KOD ekranina
+  // goturur; "gonderildi, baglantiya dokun" yalani yine YOK (baglanti burada
+  // acilmiyor). "Telefondan yap" diyalogu yalniz RESET_WITH_CODE_ENABLED=false
+  // derlemesinde kalir.
+  group('WP-616 -> WP-959 masaustu: posta + kod ekrani', () {
+    testWidgets('Windows: posta istenir ve kod ekrani acilir', (tester) async {
       final repo = _CountingAuthRepository();
       await _onPlatform(TargetPlatform.windows, () async {
         await _pumpAuth(tester, repo);
         await _tapForgotPassword(tester);
       });
 
-      expect(
-        repo.passwordResetCalls,
-        0,
-        reason:
-            'açılamayacak bir bağlantı için e-posta göndermek kullanıcıyı '
-            'bekletmekten başka bir şey yapmıyor',
-      );
-    });
-
-    testWidgets('Windows: "gonderildi" metni cikmaz', (tester) async {
-      await _onPlatform(TargetPlatform.windows, () async {
-        await _pumpAuth(tester, _CountingAuthRepository());
-        await _tapForgotPassword(tester);
-      });
-
+      expect(repo.passwordResetCalls, 1);
+      expect(find.byType(ResetWithCodeScreen), findsOneWidget);
+      expect(find.byKey(_dialogKey), findsNothing);
       expect(
         find.text(_sentInfo),
         findsNothing,
-        reason: 'KANAMA-1 tam olarak bu cümleydi',
-      );
-    });
-
-    testWidgets('Windows: calisan yol (telefondaki uygulama) gosterilir', (
-      tester,
-    ) async {
-      await _onPlatform(TargetPlatform.windows, () async {
-        await _pumpAuth(tester, _CountingAuthRepository());
-        await _tapForgotPassword(tester);
-      });
-
-      expect(find.byKey(_dialogKey), findsOneWidget);
-      expect(find.text(_desktopTitle), findsOneWidget);
-
-      final body = tester.widget<Text>(
-        find.byKey(const Key('auth-reset-desktop-body')),
-      );
-      final text = body.data ?? '';
-      expect(
-        text,
-        contains('Android'),
-        reason: 'kullanıcıya nereye gideceği söylenmeli',
+        reason: 'baglanti bu bilgisayarda acilmaz; kullanici kod ekraninda',
       );
       expect(
-        text,
-        contains('Şifremi unuttum'),
-        reason: 'telefonda basacağı düğmenin adı verilmeli',
+        find.widgetWithText(TextFormField, 'ali@ornek.com'),
+        findsOneWidget,
+        reason: 'e-posta kod ekranina tasinir, yeniden yazdirilmaz',
       );
     });
 
@@ -189,8 +161,9 @@ void main() {
         await _tapForgotPassword(tester);
       });
 
-      expect(repo.passwordResetCalls, 0);
-      expect(find.byKey(_dialogKey), findsOneWidget);
+      expect(repo.passwordResetCalls, 1);
+      expect(find.byType(ResetWithCodeScreen), findsOneWidget);
+      expect(find.byKey(_dialogKey), findsNothing);
     });
   });
 

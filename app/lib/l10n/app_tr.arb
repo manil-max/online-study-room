@@ -169,7 +169,7 @@
   "authSifremiUnuttum": "Şifremi unuttum",
   "authKoduGir": "Bunun yerine kodu gir",
   "authKodIleSifirlaBaslik": "Kod ile sıfırla",
-  "authEpostadakiKoduVeYeniSifre": "E-postana gelen 6 haneli kodu ve yeni şifreni gir.",
+  "authEpostadakiKoduVeYeniSifre": "E-postana gelen kodu ve yeni şifreni gir.",
   "authSifreSifirlamaKodu": "Sıfırlama kodu",
   "authKoduDogrulaVeSifirla": "Doğrula ve Şifreyi Sıfırla",
   "authKoduGirUyari": "E-postadaki kodu gir",
