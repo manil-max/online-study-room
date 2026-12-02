@@ -77,6 +77,13 @@ jobs:
           ref: ${{ steps.tag.outputs.tag }}
           path: websrc
 
+      # WP-945: HTML kabugu (yukleme ekrani, ana ekran simgesi, manifest)
+      # main'den gelir; Dart kodu etiketten. Kabuk sunucu semasina dokunmaz.
+      - name: Overlay web shell from main
+        run: |
+          cp app/web/index.html app/web/manifest.json websrc/app/web/
+          cp app/web/icons/* websrc/app/web/icons/
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
