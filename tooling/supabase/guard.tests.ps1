@@ -215,7 +215,7 @@ Assert-Equal ([bool]$contract.staging.release_enabled) $true 'WP-844: GitHub kan
 # staging soak'unu atlamanin ~3 dakika kazandirdigi, 0126'nin tam bu sinif
 # yuzunden bir gece once uretime regresyon tasidigi (0128 ile onarildi)
 # kendisine soylendikten SONRA kararini yineledi.
-Assert-Equal $contract.production.migration_head '0150' 'production hedefi 0150: 0150 (WP-953) sahip GO ile dogrudan SQL ile uygulandi (2026-12-02)'
+Assert-Equal $contract.production.migration_head '0151' 'production hedefi 0151: 0151 (WP-958) sahip GO ile dogrudan SQL ile uygulandi (2026-12-02)'
 # 0135 production apply KOSTU (run 31724163402, post-check 0135|0135|0135,
 # canli backfill 8 kullanici) ve deploy kapisi yeniden kilitlendi.
 Assert-Equal ([bool]$contract.production.deploy_enabled) $false '0145 production apply KOSTU (run 35935050810, post-check 0145|0145|0145) ve kapi yeniden kilitlendi'
