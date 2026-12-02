@@ -4,6 +4,29 @@ Sürüm notlarının kullanıcıya görünen ana kaynağı burasıdır. Uygulama
 `app/assets/release_notes.json`, GitHub Release body ve Ayarlar > Güncelleme
 notları ekranı bu metinle aynı kararları yansıtmalıdır.
 
+## [v89 / 1.0.89+89] - 2026-12-02
+
+Beta kanalı kapandı; beta-v8801 ve beta-v8802 içeriği de bu sürümdedir.
+
+### Yenilikler
+
+- Davetle girilen gruplar 30 kişiye kadar büyüyebiliyor (okul sınıfı); açık gruplar 8 kişide kalıyor.
+- Kalabalık grupta kamp ateşi bölünüyor: yalnız çalışanlar ve moladakiler ateşe oturuyor, ateş başına en fazla 8 kişi, ateşler arasında kaydırarak ya da oklarla geçiliyor. Çalışmayanlar "çadırda" çipinde.
+- Sıralamada ilk 10'a giremezsen kendi sıran altta görünüyor.
+- Seans bitince kısa özet; istatistik ekranı sadeleşti.
+- Tanıtım kartları, tema önizlemeleri, sayaç kartından ders ve Pomodoro seçimi, yeni hesaplar 2 saatlik hedefle başlıyor.
+
+### Düzeltmeler
+
+- Dürtmeler seyreldi: aynı kişiye saatte bir, bir kişi saatte en fazla 5 dürtme gönderip 3 dürtme alabiliyor. Bildirim Merkezi'nde "Dürtmeleri seyrek göster" ile saatte tek bildirim.
+- Başka cihazdan durdurulan sayaç bu cihazda da duruyor.
+- Canlı bağlantı koparsa gruplar, kamp ateşi ve ana ekran hata vermiyor.
+- İstatistik grafikleri seçilen döneme uyuyor, yazılar üst üste binmiyor.
+
+### Gizlilik
+
+- Aydınlatma metni yenilendi, kayıtta yaş beyanı, kullanım verisi varsayılan kapalı, veri dışa aktarımı genişledi; eski kayıtlar beyan edilen sürelerde siliniyor.
+
 ## [beta-v8802 / 1.0.88-beta.2+8802] - 2026-10-07
 
 beta-v8801 derleme testinde durdu ve yayınlanmadı; içeriği bu sürümdedir.

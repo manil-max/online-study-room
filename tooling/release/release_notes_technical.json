@@ -3,6 +3,20 @@
   "source": "CHANGELOG.md + locale fields (titleEn/highlightsEn/…)",
   "releases": [
     {
+      "versionName": "1.0.89",
+      "buildNumber": 89,
+      "channel": "stable",
+      "date": "2026-12-02",
+      "title": "v89: WP-915..WP-949 (beta closed, WP-948)",
+      "highlights": [
+        "WP-946/947: group member_limit private 30 / public 8 (0147), multi-campfire split, nudge crowd limits (0149).",
+        "WP-942/944: KVKK retention sweep (0146), timer command retention (0148), remote owner stop.",
+        "WP-949: 0146-0149 applied to staging and production by owner-ordered direct SQL; contract head 0149."
+      ],
+      "fixes": [],
+      "notes": []
+    },
+    {
       "versionName": "1.0.88-beta.2",
       "buildNumber": 8802,
       "channel": "beta",

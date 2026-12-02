@@ -3,6 +3,44 @@
   "source": "Kullanıcıya gösterilen sürüm notları; iç değişiklik geçmişi tooling/release/release_notes_technical.json dosyasındadır.",
   "releases": [
     {
+      "versionName": "1.0.89",
+      "buildNumber": 89,
+      "channel": "stable",
+      "date": "2026-12-02",
+      "title": "1.0.89: 30 kişilik sınıflar, çoklu kamp ateşi ve seans özeti",
+      "highlights": [
+        "Davetle girilen gruplar artık 30 kişiye kadar; açık gruplar 8 kişi.",
+        "Kalabalık grupta kamp ateşi bölünüyor: çalışanlar 8'erli ateşlere oturuyor, ateşler arasında kaydırarak geziliyor.",
+        "Seans bitince kısa özet çıkıyor; istatistik ekranı sadeleşti.",
+        "Tanıtım kartları, tema önizlemeleri ve sayaç kartından ders/Pomodoro seçimi."
+      ],
+      "fixes": [
+        "Dürtmeler seyreldi: aynı kişiye saatte bir, kimse saatte 3'ten fazla dürtme almıyor; istersen saatte tek bildirim.",
+        "Başka cihazdan durdurulan sayaç bu cihazda da duruyor.",
+        "Canlı bağlantı koparsa gruplar hata vermiyor.",
+        "İstatistik grafikleri seçilen döneme uyuyor, yazılar üst üste binmiyor."
+      ],
+      "notes": [
+        "Gizlilik: aydınlatma metni yenilendi, kayıtta yaş beyanı var, kullanım verisi varsayılan olarak kapalı."
+      ],
+      "titleEn": "1.0.89: 30-person classes, multiple campfires and session summary",
+      "highlightsEn": [
+        "Invite-only groups now hold up to 30 people; public groups stay at 8.",
+        "In big groups the campfire splits: people studying sit at fires of 8 and you swipe between fires.",
+        "A short summary appears when a session ends; the stats screen is simpler.",
+        "Richer tour cards, theme previews and subject/Pomodoro picking from the timer card."
+      ],
+      "fixesEn": [
+        "Fewer nudges: once an hour per person, nobody receives more than 3 an hour; optionally one notification an hour.",
+        "A timer stopped from another device now stops on this one too.",
+        "Groups no longer error out when the live connection drops.",
+        "Stats charts follow the selected period and labels no longer overlap."
+      ],
+      "notesEn": [
+        "Privacy: new privacy notice, age declaration at sign-up, usage data off by default."
+      ]
+    },
+    {
       "versionName": "1.0.88-beta.2",
       "buildNumber": 8802,
       "channel": "beta",
