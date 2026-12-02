@@ -14,6 +14,7 @@ class NotificationPreferences {
     required this.quietEndMinutes,
     this.smartStreakReminderEnabled = false,
     this.smartWeeklySummaryEnabled = false,
+    this.nudgeHourlyLimitEnabled = false,
   });
 
   final bool nudgeNotificationsEnabled;
@@ -28,6 +29,11 @@ class NotificationPreferences {
 
   /// WP-153: haftalık özet (varsayılan kapalı). WP-923: seri koruma ile aynı.
   final bool smartWeeklySummaryEnabled;
+
+  /// WP-947: "dürtmeleri seyrek göster" — açıkken cihaz saatte en fazla bir
+  /// dürtme bildirimi gösterir; diğerleri Bildirim Merkezi'nde durur.
+  /// Varsayılan kapalı (sunucu zaten alıcı başına saatte 3 ile sınırlar).
+  final bool nudgeHourlyLimitEnabled;
 
   /// Gün içi dakika cinsinden (0–1439) sessiz saat başlangıcı ve bitişi.
   final int quietStartMinutes;
@@ -55,6 +61,7 @@ class NotificationPreferences {
     int? quietEndMinutes,
     bool? smartStreakReminderEnabled,
     bool? smartWeeklySummaryEnabled,
+    bool? nudgeHourlyLimitEnabled,
   }) {
     return NotificationPreferences(
       nudgeNotificationsEnabled:
@@ -68,6 +75,8 @@ class NotificationPreferences {
           smartStreakReminderEnabled ?? this.smartStreakReminderEnabled,
       smartWeeklySummaryEnabled:
           smartWeeklySummaryEnabled ?? this.smartWeeklySummaryEnabled,
+      nudgeHourlyLimitEnabled:
+          nudgeHourlyLimitEnabled ?? this.nudgeHourlyLimitEnabled,
     );
   }
 }
@@ -82,6 +91,7 @@ class NotificationPreferencesNotifier
   static const kQuietEnd = 'notification_quiet_end';
   static const kSmartStreak = 'notification_smart_streak_enabled';
   static const kSmartWeekly = 'notification_smart_weekly_enabled';
+  static const kNudgeHourlyLimit = 'notification_nudge_hourly_limit_enabled';
 
   static const _defaultQuietStart = 22 * 60; // 22:00
   static const _defaultQuietEnd = 7 * 60; // 07:00
@@ -99,31 +109,51 @@ class NotificationPreferencesNotifier
       // WP-153: opt-in only
       smartStreakReminderEnabled: prefs.getBool(kSmartStreak) ?? false,
       smartWeeklySummaryEnabled: prefs.getBool(kSmartWeekly) ?? false,
+      nudgeHourlyLimitEnabled: prefs.getBool(kNudgeHourlyLimit) ?? false,
     );
   }
 
-  Future<void> setNudgeNotificationsEnabled(bool value) =>
-      _setBool(kNudgeNotifications, value,
-          () => state = state.copyWith(nudgeNotificationsEnabled: value));
+  Future<void> setNudgeNotificationsEnabled(bool value) => _setBool(
+    kNudgeNotifications,
+    value,
+    () => state = state.copyWith(nudgeNotificationsEnabled: value),
+  );
+
+  Future<void> setNudgeHourlyLimitEnabled(bool value) => _setBool(
+    kNudgeHourlyLimit,
+    value,
+    () => state = state.copyWith(nudgeHourlyLimitEnabled: value),
+  );
 
   Future<void> setAnnouncementsEnabled(bool value) => _setBool(
-      kAnnouncements, value,
-      () => state = state.copyWith(announcementsEnabled: value));
+    kAnnouncements,
+    value,
+    () => state = state.copyWith(announcementsEnabled: value),
+  );
 
-  Future<void> setUpdatesEnabled(bool value) => _setBool(kUpdates, value,
-      () => state = state.copyWith(updatesEnabled: value));
+  Future<void> setUpdatesEnabled(bool value) => _setBool(
+    kUpdates,
+    value,
+    () => state = state.copyWith(updatesEnabled: value),
+  );
 
   Future<void> setQuietHoursEnabled(bool value) => _setBool(
-      kQuietEnabled, value,
-      () => state = state.copyWith(quietHoursEnabled: value));
+    kQuietEnabled,
+    value,
+    () => state = state.copyWith(quietHoursEnabled: value),
+  );
 
   Future<void> setSmartStreakReminderEnabled(bool value) => _setBool(
-      kSmartStreak, value,
-      () => state = state.copyWith(smartStreakReminderEnabled: value));
+    kSmartStreak,
+    value,
+    () => state = state.copyWith(smartStreakReminderEnabled: value),
+  );
 
   Future<void> setSmartWeeklySummaryEnabled(bool value) => _setBool(
-      kSmartWeekly, value,
-      () => state = state.copyWith(smartWeeklySummaryEnabled: value));
+    kSmartWeekly,
+    value,
+    () => state = state.copyWith(smartWeeklySummaryEnabled: value),
+  );
 
   /// WP-923: onboarding "İstersen günlük hatırlatma al" diyordu ama izin
   /// verildiğinde hiçbir hatırlatma açılmıyordu — seri koruma ve haftalık özet
@@ -148,7 +178,10 @@ class NotificationPreferencesNotifier
     state = next;
   }
 
-  Future<void> setQuietHours({required int startMinutes, required int endMinutes}) async {
+  Future<void> setQuietHours({
+    required int startMinutes,
+    required int endMinutes,
+  }) async {
     final prefs = ref.read(sharedPreferencesProvider);
     await prefs.setInt(kQuietStart, startMinutes);
     await prefs.setInt(kQuietEnd, endMinutes);

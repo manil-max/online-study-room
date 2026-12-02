@@ -46,7 +46,7 @@ void main() {
     test('sahibin gördüğü üç hata İngilizce arayüzde İngilizce', () {
       expect(
         const NudgeException(NudgeErrorCode.cooldown).localize(en),
-        'You can nudge the same person once every 20 minutes.',
+        'You can nudge the same person once every 60 minutes.',
       );
       expect(
         const NudgeException(NudgeErrorCode.recipientIsStudying).localize(en),

@@ -97,6 +97,7 @@ void main() {
     // Eslemenin her dali ayri sinaniyor; biri kayarsa yanlis metin gosterilir.
     for (final entry in const {
       'nudge_cooldown': NudgeErrorCode.cooldown,
+      'nudge_sender_limit': NudgeErrorCode.senderLimit,
       'recipient_is_studying': NudgeErrorCode.recipientIsStudying,
       'cannot_nudge_self': NudgeErrorCode.cannotNudgeSelf,
       'not_group_member': NudgeErrorCode.notGroupMember,

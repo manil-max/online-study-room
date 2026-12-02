@@ -499,6 +499,19 @@ class _TypesCard extends ConsumerWidget {
                   await notifier.setNudgeNotificationsEnabled(value);
                 },
         ),
+        // WP-947: kalabalık grupta dürtmeleri seyrekleştir. Masaüstünde
+        // dürtme bildirimi gösterilmediği için yalnız destekli cihazda.
+        if (deliverySupported)
+          SwitchListTile(
+            key: const Key('notification_nudge_hourly_limit_switch'),
+            secondary: const Icon(Icons.hourglass_bottom_outlined),
+            title: Text(l10n.notificationsNudgeHourlyLimit),
+            subtitle: Text(l10n.notificationsNudgeHourlyLimitBody),
+            value: prefs.nudgeHourlyLimitEnabled,
+            onChanged: !deliverySupported || !prefs.nudgeNotificationsEnabled
+                ? null
+                : notifier.setNudgeHourlyLimitEnabled,
+          ),
         const Divider(height: 1),
         SwitchListTile(
           key: const Key('notification_smart_streak_switch'),

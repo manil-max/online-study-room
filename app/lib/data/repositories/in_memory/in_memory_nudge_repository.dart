@@ -71,6 +71,24 @@ class InMemoryNudgeRepository implements NudgeRepository {
     if (recent) {
       throw const NudgeException(NudgeErrorCode.cooldown);
     }
+    // WP-947 (`0149` ile parite): gönderen saatlik sınırı.
+    const hour = Duration(hours: 1);
+    final sentLastHour = _attempts
+        .where(
+          (a) => a.senderId == sender.id && now.difference(a.createdAt) < hour,
+        )
+        .length;
+    if (sentLastHour >= kNudgeSenderHourlyLimit) {
+      throw const NudgeException(NudgeErrorCode.senderLimit);
+    }
+    // Alıcı saatlik sınırı: fazlası susturulmuş gibi sessizce düşer.
+    final receivedLastHour = _nudges
+        .where(
+          (n) =>
+              n.recipientId == recipient.id &&
+              now.difference(n.createdAt) < hour,
+        )
+        .length;
 
     final nudge = Nudge(
       id: _uuid.v4(),
@@ -93,7 +111,8 @@ class InMemoryNudgeRepository implements NudgeRepository {
 
     // WP-444: alıcı bu göndereni susturmuşsa satır yazılmaz ve akış tetiklenmez.
     // Gönderene dönen sonuç susturulmamış durumla birebir aynıdır.
-    if (_isMuted(recipientId: recipient.id, senderId: sender.id)) {
+    if (_isMuted(recipientId: recipient.id, senderId: sender.id) ||
+        receivedLastHour >= kNudgeRecipientHourlyLimit) {
       return nudge;
     }
 

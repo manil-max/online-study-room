@@ -78,10 +78,7 @@ class SupabaseNudgeRepository implements NudgeRepository {
     try {
       await _client.rpc('mark_nudge_read', params: {'p_nudge_id': nudgeId});
     } on PostgrestException catch (e) {
-      throw NudgeException(
-        NudgeErrorCode.markReadFailed,
-        detail: e.message,
-      );
+      throw NudgeException(NudgeErrorCode.markReadFailed, detail: e.message);
     }
   }
 
@@ -94,10 +91,7 @@ class SupabaseNudgeRepository implements NudgeRepository {
           .eq('user_id', _client.auth.currentUser?.id ?? '');
       return [for (final row in rows) row['muted_sender_id'] as String];
     } on PostgrestException catch (e) {
-      throw NudgeException(
-        NudgeErrorCode.mutesUnavailable,
-        detail: e.message,
-      );
+      throw NudgeException(NudgeErrorCode.mutesUnavailable, detail: e.message);
     }
   }
 
@@ -112,10 +106,7 @@ class SupabaseNudgeRepository implements NudgeRepository {
           NudgeMute.fromMap(Map<String, dynamic>.from(row as Map)),
       ];
     } on PostgrestException catch (e) {
-      throw NudgeException(
-        NudgeErrorCode.mutesUnavailable,
-        detail: e.message,
-      );
+      throw NudgeException(NudgeErrorCode.mutesUnavailable, detail: e.message);
     }
   }
 
@@ -165,6 +156,10 @@ class SupabaseNudgeRepository implements NudgeRepository {
   NudgeErrorCode _sendErrorCode(String message) {
     if (message.contains('nudge_cooldown')) {
       return NudgeErrorCode.cooldown;
+    }
+    // WP-947 (`0149`): gönderen saatlik sınırı.
+    if (message.contains('nudge_sender_limit')) {
+      return NudgeErrorCode.senderLimit;
     }
     // WP-476: çalışan kişi dürtülmez. Sunucu bu dalı engel kontrolünden SONRA
     // çalıştırır, yani engellenmiş biri bu hatadan karşı tarafın durumunu

@@ -12,6 +12,9 @@ extension NudgeErrorText on NudgeException {
     NudgeErrorCode.cooldown => l10n.nudgeErrorCooldown(
       kNudgeCooldown.inMinutes,
     ),
+    NudgeErrorCode.senderLimit => l10n.nudgeErrorSenderLimit(
+      kNudgeSenderHourlyLimit,
+    ),
     NudgeErrorCode.recipientIsStudying =>
       l10n.classroomStudyingNudgeUnavailable,
     NudgeErrorCode.cannotNudgeSelf => l10n.commonKendineDurtmeGonderemezsin,

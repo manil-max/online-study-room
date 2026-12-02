@@ -13,6 +13,7 @@ import '../config/firebase_push_config.dart';
 import '../l10n/system_localizations.dart';
 import 'flutter_test_host.dart';
 import 'notification_platform.dart';
+import 'notification_preferences.dart';
 import 'timer_sync_signal.dart';
 
 /// `initialize()`'ın kuracağı kanal türleri. `_channelFor` bu türleri kanal
@@ -47,6 +48,7 @@ const _lastPushTypeKey = 'push_last_type';
         : l10n.pushUpdateBody(version),
   );
 }
+
 const _lastPushReceivedAtKey = 'push_last_received_at';
 
 enum AppPushPermission { authorized, denied, notDetermined, unsupported }
@@ -267,6 +269,7 @@ class AppNotificationCoordinator {
     }
     final prefs = await SharedPreferences.getInstance();
     if (!await _markReceivedOnce(prefs, eventId: eventId, type: type)) return;
+    if (type == 'nudge' && !await nudgeHourlyLimitAllows(prefs)) return;
 
     var title =
         message.notification?.title ??
@@ -326,6 +329,7 @@ class AppNotificationCoordinator {
     if (!await _markReceivedOnce(prefs, eventId: eventId, type: 'nudge')) {
       return;
     }
+    if (!await nudgeHourlyLimitAllows(prefs)) return;
     await initialize();
     final l10n = await loadSystemLocalizations();
     final sender = (nudge.senderDisplayName?.trim().isNotEmpty ?? false)
@@ -601,6 +605,29 @@ String _eventId(Map<String, dynamic> data, {String? fallback}) {
       ? '$type:${DateTime.now().microsecondsSinceEpoch}'
       : '$type:$explicit';
 }
+
+/// WP-947: "dürtmeleri seyrek göster" açıksa saatte en fazla bir dürtme
+/// bildirimi gösterilir. Dürtme kaybolmaz; Bildirim Merkezi'nde listelenir.
+/// Arka plan isolate'inden de çağrıldığı için tercih diskten okunur.
+@visibleForTesting
+Future<bool> nudgeHourlyLimitAllows(
+  SharedPreferences prefs, {
+  DateTime? now,
+}) async {
+  if (prefs.getBool(NotificationPreferencesNotifier.kNudgeHourlyLimit) !=
+      true) {
+    return true;
+  }
+  final at = (now ?? DateTime.now()).toUtc();
+  final last = DateTime.tryParse(prefs.getString(_lastNudgeShownAtKey) ?? '');
+  if (last != null && at.difference(last) < const Duration(hours: 1)) {
+    return false;
+  }
+  await prefs.setString(_lastNudgeShownAtKey, at.toIso8601String());
+  return true;
+}
+
+const _lastNudgeShownAtKey = 'notification_last_nudge_shown_at';
 
 Future<bool> _markReceivedOnce(
   SharedPreferences prefs, {

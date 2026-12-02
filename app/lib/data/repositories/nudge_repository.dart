@@ -7,7 +7,16 @@ import '../models/profile.dart';
 ///
 /// 10 dakikaydı ve kullanıcılar "görev için 10 dk'da bir dürtüyorlar" dedi —
 /// pencere spam'in tam boyuydu, yani davranışı sistem üretiyordu.
-const Duration kNudgeCooldown = Duration(minutes: 20);
+///
+/// WP-947 (2026-12-02, `0149`): grup 30 kişiye çıkınca 20 → 60 dakika.
+const Duration kNudgeCooldown = Duration(minutes: 60);
+
+/// WP-947: bir gönderen saatte en fazla bu kadar dürtme yapar (`0149`).
+const int kNudgeSenderHourlyLimit = 5;
+
+/// WP-947: bir alıcı saatte en fazla bu kadar dürtme alır; fazlası susturulmuş
+/// gibi sessizce düşer (`0149`).
+const int kNudgeRecipientHourlyLimit = 3;
 
 const int kMaxNudgeMessageLength = 120;
 
@@ -23,6 +32,9 @@ enum NudgeErrorCode {
 
   /// Alıcı şu an çalışıyor; odağı bölünmesin diye sunucu reddetti.
   recipientIsStudying,
+
+  /// WP-947: gönderen bir saatte [kNudgeSenderHourlyLimit] dürtmeye ulaştı.
+  senderLimit,
   cannotNudgeSelf,
   notGroupMember,
   blocked,
