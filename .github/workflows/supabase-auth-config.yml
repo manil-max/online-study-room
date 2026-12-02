@@ -94,6 +94,18 @@ on:
         options:
           - keep
           - gmail
+      rate_limits:
+        description: >-
+          WP-955 IP basi auth hiz sinirlari. keep = dokunma (varsayilan) ·
+          school = okul Wi-Fi'i (tek IP) icin rate_limit_otp 300, rate_limit_verify
+          300, rate_limit_token_refresh 900 (5 dakika basina). E-posta siniri
+          burada degismez (smtp adimi). dry_run'da yalniz once/sonra gosterilir.
+        required: false
+        default: keep
+        type: choice
+        options:
+          - keep
+          - school
       google_ios_client:
         description: >-
           Google iOS istemcisi. keep = dokunma (varsayılan) · add = repo variable
@@ -131,6 +143,7 @@ jobs:
       GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
       APPLE_BUNDLE_ID: com.manilmax.focuscamp
       SMTP_MODE: ${{ inputs.smtp }}
+      RATE_LIMITS: ${{ inputs.rate_limits }}
     steps:
       - name: Verify target contract
         shell: bash
@@ -350,6 +363,38 @@ jobs:
             }
           rm -f "$RUNNER_TEMP/smtp.json"
           echo "Gmail SMTP patched on $TARGET (rate_limit_email_sent=60)."
+
+      # WP-955: ayri adim, ayri kapi — yalniz `keep` DISINDA calisir. Once
+      # mevcut degerleri basar; dry_run'da hedef degerleri gosterip cikar,
+      # aksi halde yazar ve okunan degerle dogrular.
+      - name: Patch auth rate limits (only when explicitly requested)
+        if: ${{ inputs.rate_limits != 'keep' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RATE_LIMITS" != "school" ]]; then
+            echo "::error::Beklenmeyen rate_limits degeri: $RATE_LIMITS"; exit 1
+          fi
+          read_limits() {
+            curl --fail-with-body --silent --show-error               "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"               -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN"               | jq '{rate_limit_otp, rate_limit_verify, rate_limit_token_refresh,
+                     rate_limit_email_sent}'
+          }
+          echo "Once ($TARGET):"; read_limits | tee "$RUNNER_TEMP/limits-before.json"
+          jq -n             --argjson rate_limit_otp 300             --argjson rate_limit_verify 300             --argjson rate_limit_token_refresh 900             '$ARGS.named' > "$RUNNER_TEMP/limits.json"
+          echo "Hedef:"; cat "$RUNNER_TEMP/limits.json"
+          if [[ "$DRY_RUN" == "true" ]]; then
+            echo "dry_run: hiz sinirlari YAZILMADI."; exit 0
+          fi
+          curl --fail-with-body --silent --show-error             -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN"             -H 'Content-Type: application/json'             --data @"$RUNNER_TEMP/limits.json"             --output "$RUNNER_TEMP/limits-response.json" || {
+              echo "Management API rejected the rate limit patch:"
+              jq -r '.message // .' "$RUNNER_TEMP/limits-response.json" 2>/dev/null || true
+              exit 1
+            }
+          echo "Sonra ($TARGET):"; read_limits | tee "$RUNNER_TEMP/limits-after.json"
+          jq -e '.rate_limit_otp == 300 and .rate_limit_verify == 300
+                 and .rate_limit_token_refresh == 900'             "$RUNNER_TEMP/limits-after.json" > /dev/null || {
+              echo "::error::Hiz sinirlari yazildi gorundu ama okunan deger hedefle uyusmuyor."; exit 1; }
+          echo "Auth rate limits patched on $TARGET (school)."
 
       - name: Patch recovery email template (needs paid plan or custom SMTP)
         if: ${{ inputs.dry_run == false }}
