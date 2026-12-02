@@ -307,8 +307,12 @@ Future<StudyGroup?> _promptCreateGroup(BuildContext context, WidgetRef ref) {
                             contentPadding: EdgeInsets.zero,
                             value: GroupVisibility.private,
                             title: Text(l10n.groupDiscoveryPrivate),
+                            // WP-957: sınır seçim anında görünür (okul testi:
+                            // öğretmen 30 kişilik sınıfı kurarken sınırı
+                            // bilmiyordu).
                             subtitle: Text(
-                              l10n.groupDiscoveryPrivateDescription,
+                              '${l10n.groupDiscoveryPrivateDescription}\n'
+                              '${l10n.groupMemberLimitHint(maxGroupMemberLimitFor(GroupVisibility.private))}',
                             ),
                           ),
                           RadioListTile<GroupVisibility>(
@@ -316,7 +320,8 @@ Future<StudyGroup?> _promptCreateGroup(BuildContext context, WidgetRef ref) {
                             value: GroupVisibility.public,
                             title: Text(l10n.groupDiscoveryPublic),
                             subtitle: Text(
-                              l10n.groupDiscoveryPublicDescription,
+                              '${l10n.groupDiscoveryPublicDescription}\n'
+                              '${l10n.groupMemberLimitHint(maxGroupMemberLimitFor(GroupVisibility.public))}',
                             ),
                           ),
                         ],

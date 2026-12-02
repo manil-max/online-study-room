@@ -76,9 +76,16 @@ class TourController extends Notifier<TourState> {
 
   /// "Atla" — turu bitirir ve **bir daha açılmaz** (bitirmekle aynı sonuç:
   /// kullanıcı "görmek istemiyorum" demiştir).
+  ///
+  /// WP-957: diğer sekmelerin turları da kapanır ([markAllToursSkipped]);
+  /// "Tanıtım turlarını sıfırla" hepsini geri getirir.
   Future<void> skip() async {
     final def = state.definition;
     if (def == null) return;
+    final userId = _userId;
+    if (userId != null) {
+      await markAllToursSkipped(_prefs, userId: userId);
+    }
     await _finish(def);
   }
 

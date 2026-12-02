@@ -77,6 +77,38 @@ int campfireIndexOf<T>(CampfireSplit<T> split, bool Function(T) isViewer) {
   return 0;
 }
 
+/// WP-957: ad sıralaması "doğal" — içindeki sayılar sayı olarak karşılaştırılır,
+/// yani "Öğrenci 4" "Öğrenci 10"dan önce gelir. Düz metin karşılaştırması
+/// okul testinde "Öğrenci 1, 10, 11, …, 2" sırası üretiyordu.
+///
+/// Harf kısımları büyük/küçük harf duyarsız karşılaştırılır; her şey eşitse
+/// ham metin karar verir ki sıra kararlı olsun.
+int naturalNameCompare(String a, String b) {
+  final ta = _naturalTokens(a.toLowerCase());
+  final tb = _naturalTokens(b.toLowerCase());
+  final n = math.min(ta.length, tb.length);
+  for (var i = 0; i < n; i++) {
+    final x = ta[i];
+    final y = tb[i];
+    final xn = BigInt.tryParse(x);
+    final yn = BigInt.tryParse(y);
+    final int c;
+    if (xn != null && yn != null) {
+      c = xn != yn ? xn.compareTo(yn) : x.length.compareTo(y.length);
+    } else {
+      c = x.compareTo(y);
+    }
+    if (c != 0) return c;
+  }
+  if (ta.length != tb.length) return ta.length.compareTo(tb.length);
+  return a.compareTo(b);
+}
+
+final _naturalTokenPattern = RegExp(r'\d+|\D+');
+
+List<String> _naturalTokens(String s) =>
+    _naturalTokenPattern.allMatches(s).map((m) => m.group(0)!).toList();
+
 /// Sayfa sayısı sınırı yalnız güvenlik içindir (30 / 8 → en fazla 4).
 int clampFireIndex(int index, int fireCount) =>
     math.max(0, math.min(index, fireCount - 1));

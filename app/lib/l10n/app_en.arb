@@ -7686,5 +7686,26 @@
   "notificationsNudgeHourlyLimitBody": "At most one nudge notification per hour; the rest stay in the Notification Center.",
   "@notificationsNudgeHourlyLimitBody": {
     "description": "WP-947 user-facing text. Source: Saatte en fazla bir dürtme bildirimi gelir; diğerleri Bildirim Merkezi'nde durur."
+  },
+  "groupMemberLimitHint": "Up to {count} people",
+  "@groupMemberLimitHint": {
+    "description": "WP-957: member limit shown under the private/public choice. Source: En fazla {count} kişi",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomUyelerSayac": "Members · {count}/{limit}",
+  "@classroomUyelerSayac": {
+    "description": "WP-957: members header with count and group limit. Source: Üyeler · {count}/{limit}",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
   }
 }

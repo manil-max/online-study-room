@@ -16,11 +16,39 @@ const kTourKeyPrefix = 'tour.';
 String tourSeenKey({required String storageId, required String userId}) =>
     '$kTourKeyPrefix$storageId.$userId';
 
+/// WP-957: "Atla" bir kez basıldığında TÜM turlar kapanır.
+///
+/// Okul testinde yeni öğrenci her sekmede ayrı bir tura denk gelip beş kez
+/// "Atla"ya basmak zorunda kaldı. "Atla" diyen kullanıcı turları görmek
+/// istemediğini söylemiştir; tek tek sormak yerine bu bayrak hepsini kapatır.
+///
+/// Anahtar da `tour.` ile başlar ve kullanıcı kimliğiyle biter: bu yüzden
+/// "Tanıtım turlarını sıfırla" ([resetToursForUser]) onu da siler ve turlar
+/// geri gelir. Kullanıcıya özeldir (aynı cihazdaki başka hesabı etkilemez).
+const kAllToursSkippedStorageId = 'all-skipped';
+
 bool tourSeen(
   SharedPreferences prefs, {
   required String storageId,
   required String userId,
-}) => prefs.getBool(tourSeenKey(storageId: storageId, userId: userId)) ?? false;
+}) =>
+    (prefs.getBool(tourSeenKey(storageId: storageId, userId: userId)) ??
+        false) ||
+    allToursSkipped(prefs, userId: userId);
+
+bool allToursSkipped(SharedPreferences prefs, {required String userId}) =>
+    prefs.getBool(
+      tourSeenKey(storageId: kAllToursSkippedStorageId, userId: userId),
+    ) ??
+    false;
+
+Future<void> markAllToursSkipped(
+  SharedPreferences prefs, {
+  required String userId,
+}) => prefs.setBool(
+  tourSeenKey(storageId: kAllToursSkippedStorageId, userId: userId),
+  true,
+);
 
 Future<void> markTourSeen(
   SharedPreferences prefs, {

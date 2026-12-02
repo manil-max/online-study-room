@@ -158,10 +158,11 @@ class _CampfireSceneState extends ConsumerState<CampfireScene> {
               isBlocked: blocked.contains(m.id),
             ),
         ];
+        // WP-957: doğal sıra — "Öğrenci 4", "Öğrenci 10"dan önce. Ateşler ve
+        // çadır listesi bu sırayı korur (`splitCampfires`).
         campers.sort(
-          (a, b) => a.member.displayName.toLowerCase().compareTo(
-            b.member.displayName.toLowerCase(),
-          ),
+          (a, b) =>
+              naturalNameCompare(a.member.displayName, b.member.displayName),
         );
 
         final studyingCount = campers.where((c) => c.studying).length;

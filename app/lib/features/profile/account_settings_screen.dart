@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:online_study_room/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/widgets/safe_screen_padding.dart';
 import '../../data/models/account_deletion_status.dart';
@@ -12,6 +13,14 @@ import '../auth/password_reset_platform.dart';
 import '../auth/password_rules.dart';
 // WP-679: ortak masaustu olculeri (`ProfileDesktopBody`) Ayarlar'da durur.
 import 'settings_screen.dart';
+
+/// WP-957: hesap silme son tarihi kullanıcının dilinde, yerel saatle
+/// ("16 Aralık 2026 17:33"). Eskiden ham `DateTime.toString()` görünüyordu:
+/// "2026-12-16 17:33:13.073". Tarih yoksa boş metin.
+String formatDeletionDeadline(DateTime? purgeAfter, String localeName) {
+  if (purgeAfter == null) return '';
+  return DateFormat.yMMMMd(localeName).add_Hm().format(purgeAfter.toLocal());
+}
 
 class AccountSettingsScreen extends ConsumerStatefulWidget {
   const AccountSettingsScreen({super.key});
@@ -319,7 +328,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           .read(authRepositoryProvider)
           .requestAccountDeletion();
       if (!mounted) return;
-      final until = status.purgeAfter?.toLocal().toString() ?? '';
+      final until = formatDeletionDeadline(status.purgeAfter, l10n.localeName);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.accountSilmePlanlandiTarih(until))),
       );
@@ -625,7 +634,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                               subtitle: Text(
                                 active
                                     ? l10n.accountSilmeSonTarih(
-                                        '${snap.data?.purgeAfter?.toLocal()}',
+                                        formatDeletionDeadline(
+                                          snap.data?.purgeAfter,
+                                          l10n.localeName,
+                                        ),
                                       )
                                     : l10n.accountSilmeGeriAlmaPenceresi,
                               ),
