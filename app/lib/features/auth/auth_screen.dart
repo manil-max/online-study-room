@@ -648,17 +648,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ),
           ),
       ],
-      // WP-942: KVKK m.10 aydınlatması veri toplanırken yapılır, yani hesap
-      // açmadan ÖNCE görünür olmalı. "Kabul ediyorum" kutusu bilerek yok:
-      // Kurul'un 2026/347 sayılı ilke kararına göre aydınlatmada rıza istenmez.
+      // WP-942: aydınlatma metni hesap açmadan ÖNCE erişilebilir olmalı.
+      // "Kabul ediyorum" kutusu bilerek yok (Kurul 2026/347). WP-967: sahip
+      // isteğiyle açıklama paragrafı kaldırıldı; iki bağlantı kalır.
       const SizedBox(height: 12),
-      Text(
-        l10n.authLegalNotice,
-        key: const Key('auth-legal-notice'),
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
       Wrap(
         alignment: WrapAlignment.center,
         children: [

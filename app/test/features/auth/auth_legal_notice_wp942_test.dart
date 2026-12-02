@@ -43,12 +43,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('aydınlatma notu ve bağlantılar giriş ekranında görünür', (
+  testWidgets('WP-967: açıklama paragrafı yok, bağlantılar giriş ekranında görünür', (
     tester,
   ) async {
     await pumpAuth(tester);
 
-    expect(find.byKey(const Key('auth-legal-notice')), findsOneWidget);
+    expect(find.byKey(const Key('auth-legal-notice')), findsNothing);
+    expect(find.textContaining('yurt dışındaki'), findsNothing);
     expect(find.byKey(const Key('auth-privacy-link')), findsOneWidget);
     expect(find.byKey(const Key('auth-terms-link')), findsOneWidget);
     expect(find.byKey(const Key('auth-age-declaration')), findsNothing);
