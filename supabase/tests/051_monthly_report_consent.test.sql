@@ -102,9 +102,10 @@ select ok(
   or exists (
     select 1 from cron.job
      where jobname = 'monthly-report-collector'
-       and command like '%collect-reports%'
+       and (command like '%collect-reports%'
+            or command = 'select public._request_scheduled_collect_reports()')
   ),
-  'is hala kurulu ve hala collect-reports cagiriyor (govde temizligi isi silmedi)'
+  'is hala kurulu ve hala collect-reports cagiriyor (0154: sarmalayici fonksiyon uzerinden)'
 );
 
 select * from finish();

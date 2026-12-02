@@ -39,6 +39,41 @@ serve(async (req) => {
     )
 
     const body = await req.json().catch(() => ({}))
+
+    // WP-966: zamanlayici aktivasyonu. `0154`teki
+    // `_request_scheduled_collect_reports()` bu satiri okur; satir yoksa
+    // sessizce cikar. Secret istek govdesinde TASINMAZ, fonksiyon kendi
+    // ortamindan okur (purge-accounts `configure_purge` ile ayni desen).
+    if (body.action === 'configure_collector') {
+      const secret = Deno.env.get('CRON_SECRET') ?? ''
+      if (!secret) {
+        return new Response(
+          JSON.stringify({ error: 'cron_secret_missing' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        )
+      }
+      const { error } = await supabaseAdmin
+        .from('report_collector_runtime_config')
+        .upsert({
+          singleton: true,
+          functions_base_url: Deno.env.get('SUPABASE_URL') ?? '',
+          cron_secret: secret,
+          updated_at: new Date().toISOString(),
+        })
+      if (error) {
+        // Secret hicbir hata mesajina yazilmaz.
+        console.error('configure_collector failed', error.message)
+        return new Response(
+          JSON.stringify({ error: 'configure_collector_failed' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        )
+      }
+      return new Response(
+        JSON.stringify({ configured: true }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      )
+    }
+
     let targetMonth = body.month
     if (!targetMonth) {
       const d = new Date()
