@@ -149,6 +149,17 @@ async function start() {
   renderShell();
 }
 
+// Giriş hatalarını Türkçeye çevirir (öğretmen paneliyle aynı eşleme);
+// tanınmayan mesaj olduğu gibi gösterilir.
+function loginErrText(e) {
+  const msg = (e && (e.message || e.error)) || String(e || '');
+  if (/invalid login credentials|invalid/i.test(msg)) return 'E-posta veya şifre hatalı.';
+  if (/email not confirmed/i.test(msg)) return 'E-posta adresi henüz doğrulanmamış.';
+  if (/rate limit|too many/i.test(msg)) return 'Çok fazla deneme. Birkaç dakika sonra tekrar dene.';
+  if (/failed to fetch|network/i.test(msg)) return 'Bağlantı kurulamadı. İnterneti kontrol et.';
+  return msg || 'Bilinmeyen hata';
+}
+
 function renderLogin(message) {
   const email = h('input', { type: 'email', autocomplete: 'username', required: true });
   const pass = h('input', { type: 'password', autocomplete: 'current-password', required: true });
@@ -160,7 +171,7 @@ function renderLogin(message) {
     btn.disabled = true;
     const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
     btn.disabled = false;
-    if (error) { err.textContent = error.message.includes('Invalid') ? 'E-posta veya şifre hatalı.' : error.message; return; }
+    if (error) { err.textContent = loginErrText(error); return; }
     start();
   } },
   h('h1', {}, 'Odak Kampı · Yönetim'),
