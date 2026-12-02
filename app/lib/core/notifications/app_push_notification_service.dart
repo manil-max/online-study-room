@@ -15,6 +15,7 @@ import 'flutter_test_host.dart';
 import 'notification_platform.dart';
 import 'notification_preferences.dart';
 import 'timer_sync_signal.dart';
+import 'web_push_support.dart';
 
 /// `initialize()`'ın kuracağı kanal türleri. `_channelFor` bu türleri kanal
 /// kimliği + görünen ad/açıklamaya çevirir; liste ile eşleme tek yerde durur.
@@ -433,14 +434,23 @@ class AppPushNotificationService {
   /// WP-901: iOS da desteklenir; iOS değerleri eksikse
   /// [FirebasePushConfig.isConfigured] false döner ve push Android'deki gibi
   /// fail-closed kapanır.
-  bool get isSupported =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+  ///
+  /// WP-949: web'de tarayıcı Web Push destekliyorsa (iPhone'da yalnız ana
+  /// ekrana eklenmiş uygulama) desteklenir.
+  bool get isSupported => kIsWeb
+      ? webPushAvailable()
+      : (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
   bool get isInitialized => _initialized;
 
   Stream<String> get tokenRefresh =>
       _messaging?.onTokenRefresh ?? const Stream<String>.empty();
+
+  /// WP-949: web'de token'ı alan service worker (`app/web/push/sw.js`).
+  /// Kapsamı `push/` olur; Flutter'ın kendi worker'ıyla çakışmaz. Bildirimi
+  /// uygulama açık olsa da kapalı olsa da bu worker gösterir.
+  @visibleForTesting
+  static const webServiceWorkerPath = 'push/sw.js';
 
   Future<void> bootstrap(SharedPreferences prefs) async {
     _prefs = prefs;
@@ -452,6 +462,14 @@ class AppPushNotificationService {
         await Firebase.initializeApp(
           options: FirebasePushConfig.currentPlatformOptions,
         );
+      }
+      if (kIsWeb) {
+        // WP-949: web'de arka plan isolate'i, yerel kanal ve açılış mesajı
+        // yok; bildirimi service worker çizer. Yalnız izin + token gerekir.
+        _messaging = FirebaseMessaging.instance;
+        _initialized = true;
+        _errorCode = null;
+        return;
       }
       FirebaseMessaging.onBackgroundMessage(firebasePushBackgroundHandler);
       _messaging = FirebaseMessaging.instance;
@@ -476,7 +494,9 @@ class AppPushNotificationService {
       return AppPushPermission.unsupported;
     }
     try {
-      await _notificationCoordinator.requestPermission();
+      // WP-949: web'de tarayıcı penceresi yalnız kullanıcı dokunuşunun
+      // içinden açılır (Safari); bu yüzden ilk `await` doğrudan izin isteğidir.
+      if (!kIsWeb) await _notificationCoordinator.requestPermission();
       final settings = await _messaging!.requestPermission(
         alert: true,
         badge: true,
@@ -492,6 +512,13 @@ class AppPushNotificationService {
   Future<String?> token() async {
     if (!_initialized || _messaging == null) return null;
     try {
+      if (kIsWeb) {
+        final vapid = FirebasePushConfig.webVapidKey.trim();
+        return await _messaging!.getToken(
+          vapidKey: vapid.isEmpty ? null : vapid,
+          serviceWorkerScriptPath: webServiceWorkerPath,
+        );
+      }
       return await _messaging!.getToken();
     } catch (_) {
       _errorCode = 'fcm_token_failed';
@@ -538,11 +565,17 @@ class AppPushNotificationService {
     }
     final rawReceived = prefs?.getString(_lastPushReceivedAtKey);
     var notificationsEnabled = false;
-    try {
-      notificationsEnabled = await _notificationCoordinator
-          .notificationsEnabled();
-    } catch (_) {
-      _errorCode ??= 'local_notification_status_failed';
+    if (kIsWeb) {
+      // WP-949: web'de ayrı bir "yerel bildirim" anahtarı yok; tarayıcı izni
+      // tek kaynaktır.
+      notificationsEnabled = permission == AppPushPermission.authorized;
+    } else {
+      try {
+        notificationsEnabled = await _notificationCoordinator
+            .notificationsEnabled();
+      } catch (_) {
+        _errorCode ??= 'local_notification_status_failed';
+      }
     }
     return AppPushSnapshot(
       supported: true,

@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/notifications/app_push_notification_service.dart';
 import '../../core/desktop/desktop_layout.dart';
 import '../../core/desktop/desktop_window.dart';
 import '../../core/notifications/notification_preferences.dart';
@@ -265,15 +267,17 @@ class _PushHealthCard extends ConsumerWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                OutlinedButton.icon(
-                  onPressed: health.syncing
-                      ? null
-                      : () => ref
-                            .read(pushHealthProvider.notifier)
-                            .runLocalTest(),
-                  icon: const Icon(Icons.phone_android),
-                  label: Text(l10n.notificationsLocalTest),
-                ),
+                // WP-949: web'de yerel bildirim kanalı yok; test yalnız uzaktan.
+                if (!kIsWeb)
+                  OutlinedButton.icon(
+                    onPressed: health.syncing
+                        ? null
+                        : () => ref
+                              .read(pushHealthProvider.notifier)
+                              .runLocalTest(),
+                    icon: const Icon(Icons.phone_android),
+                    label: Text(l10n.notificationsLocalTest),
+                  ),
                 FilledButton.tonalIcon(
                   onPressed: ready && !health.syncing
                       ? () => ref
@@ -376,6 +380,7 @@ class _PermissionCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (kIsWeb) return const WebPushPermissionCard();
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     // 🔴 WP-611: masaüstünde kontrol edilecek bir izin YOK — düğmeyi
@@ -431,6 +436,98 @@ class _PermissionCard extends ConsumerWidget {
                   icon: const Icon(Icons.chevron_right),
                   label: Text(l10n.notificationsBildirimIzniniKontrolEt),
                 ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// WP-949: web'de cihaz izni kartı. Tarayıcı izni yalnız dokunuşla istenir
+/// (Safari), bu yüzden düğme doğrudan izin isteğini başlatır.
+///
+/// iPhone'da Safari sekmesinde Push API yoktur; kullanıcıya ana ekrana ekleme
+/// yolu gösterilir.
+@visibleForTesting
+class WebPushPermissionCard extends ConsumerWidget {
+  const WebPushPermissionCard({super.key, this.isIosOverride});
+
+  /// Yalnız test: iPhone/iPad kararını ezmek için.
+  final bool? isIosOverride;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final health = ref.watch(pushHealthProvider);
+    final isIos = isIosOverride ?? defaultTargetPlatform == TargetPlatform.iOS;
+    final supported = health.readiness != PushHealthReadiness.unsupported;
+    final configured =
+        health.readiness != PushHealthReadiness.notConfigured &&
+        health.readiness != PushHealthReadiness.incompleteConfiguration;
+    final permission = health.snapshot.permission;
+    final granted = permission == AppPushPermission.authorized;
+    final denied = permission == AppPushPermission.denied;
+    final canAsk = supported && configured && !granted && !denied;
+    final note = !supported
+        ? (isIos
+              ? l10n.notificationsWebAddToHomeScreen
+              : l10n.notificationsWebUnsupported)
+        : !configured
+        ? l10n.notificationsRemoteNotConfigured
+        : granted
+        ? l10n.notificationsWebEnabled
+        : denied
+        ? l10n.notificationsWebDenied
+        : l10n.notificationsBildirimlerCihazIznineBaglidir;
+    final warn = !supported || !configured || denied;
+    return Card(
+      color: theme.colorScheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isIos && !supported
+                      ? Icons.add_to_home_screen
+                      : Icons.notifications_active_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.notificationsCihazIzinleri,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              note,
+              key: const Key('web_push_permission_note'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: warn
+                    ? theme.colorScheme.error
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (canAsk) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('web-push-enable'),
+                onPressed: health.syncing
+                    ? null
+                    : () => ref
+                          .read(pushHealthProvider.notifier)
+                          .requestPermissionAndSync(),
+                icon: const Icon(Icons.notifications_active_outlined),
+                label: Text(l10n.onboardingAllowNotifications),
               ),
             ],
           ],

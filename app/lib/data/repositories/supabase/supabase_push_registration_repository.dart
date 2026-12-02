@@ -10,8 +10,13 @@ import '../push_registration_repository.dart';
 /// gider (0144 oncesi davranis, eski surumler de parametresiz 'android' yazar).
 /// Dispatcher bu degere bakip iOS mesajina `apns` blogu ekler; yanlis platform
 /// iOS'ta uygulama kapaliyken bildirimin hic gorunmemesi demektir.
-String pushPlatformName(TargetPlatform platform) =>
-    platform == TargetPlatform.iOS ? 'ios' : 'android';
+///
+/// WP-949: web (iPhone'da ana ekrana eklenmis uygulama dahil) `android`
+/// yazilir. Web token'i FCM'de Android gibi data-only mesaj alir ve bildirimi
+/// service worker cizer; `ios` yazilsaydi dispatcher anlamsiz bir `apns`
+/// blogu eklerdi. Sunucu henuz yalniz `android`/`ios` kabul eder.
+String pushPlatformName(TargetPlatform platform, {bool isWeb = kIsWeb}) =>
+    !isWeb && platform == TargetPlatform.iOS ? 'ios' : 'android';
 
 class SupabasePushRegistrationRepository implements PushRegistrationRepository {
   SupabasePushRegistrationRepository(

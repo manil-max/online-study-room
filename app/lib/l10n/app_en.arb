@@ -5532,6 +5532,22 @@
   "@notificationsOsPermission": {
     "description": "Notification health OS permission row"
   },
+  "notificationsWebAddToHomeScreen": "To get notifications on iPhone: tap Share in Safari, choose \"Add to Home Screen\", then open Focus Camp from the home screen icon.",
+  "@notificationsWebAddToHomeScreen": {
+    "description": "WP-949: iPhone Safari only allows web push for home screen apps"
+  },
+  "notificationsWebUnsupported": "This browser does not support notifications. Try an up-to-date Chrome, Edge or Safari.",
+  "@notificationsWebUnsupported": {
+    "description": "WP-949: browser has no Push API"
+  },
+  "notificationsWebEnabled": "Notifications are on for this device. They arrive even when the app is closed.",
+  "@notificationsWebEnabled": {
+    "description": "WP-949: web push permission granted"
+  },
+  "notificationsWebDenied": "Notification permission is off. Allow notifications for Focus Camp in your browser or phone settings.",
+  "@notificationsWebDenied": {
+    "description": "WP-949: web push permission denied"
+  },
   "notificationsPhoneRegistration": "Phone registration",
   "@notificationsPhoneRegistration": {
     "description": "Notification health device registration row"

@@ -29,10 +29,23 @@ class FirebasePushConfig {
     defaultValue: 'com.manilmax.focuscamp',
   );
 
-  /// Çalışan platformun durumu: iOS'ta iOS değerleri, diğer her yerde
-  /// (Android dahil) bugünkü Android değerleri — Android davranışı aynıdır.
-  static FirebasePushConfigStatus get status =>
-      statusFor(isIos: _isIos, android: _android, ios: _ios);
+  /// WP-949: web istemci tanımlayıcıları (Firebase konsolunda ayrı "web
+  /// uygulaması"). Proje ve gönderici kimliği ortaktır. VAPID anahtarı
+  /// boşsa Firebase JS SDK'sının varsayılan anahtarı kullanılır.
+  static const webApiKey = String.fromEnvironment('FIREBASE_WEB_API_KEY');
+  static const webAppId = String.fromEnvironment('FIREBASE_WEB_APP_ID');
+  static const webVapidKey = String.fromEnvironment('FIREBASE_WEB_VAPID_KEY');
+
+  /// Çalışan platformun durumu: iOS'ta iOS değerleri, web'de web değerleri,
+  /// diğer her yerde (Android dahil) bugünkü Android değerleri — Android
+  /// davranışı aynıdır.
+  static FirebasePushConfigStatus get status => statusFor(
+    isIos: _isIos,
+    android: _android,
+    ios: _ios,
+    isWeb: kIsWeb,
+    web: _web,
+  );
 
   static bool get isConfigured => status == FirebasePushConfigStatus.configured;
 
@@ -54,17 +67,56 @@ class FirebasePushConfig {
     iosBundleId: iosBundleId,
   );
 
+  static const _web = FirebasePlatformValues(
+    projectId: projectId,
+    apiKey: webApiKey,
+    appId: webAppId,
+    messagingSenderId: messagingSenderId,
+  );
+
   /// Çalışan platformun `FirebaseOptions`ı; eksikse [StateError].
-  static FirebaseOptions get currentPlatformOptions =>
-      optionsFor(isIos: _isIos, android: _android, ios: _ios);
+  static FirebaseOptions get currentPlatformOptions => optionsFor(
+    isIos: _isIos,
+    android: _android,
+    ios: _ios,
+    isWeb: kIsWeb,
+    web: _web,
+  );
+
+  static FirebasePlatformValues _select({
+    required bool isIos,
+    required FirebasePlatformValues android,
+    required FirebasePlatformValues ios,
+    required bool isWeb,
+    FirebasePlatformValues? web,
+  }) {
+    if (isWeb) {
+      return web ??
+          const FirebasePlatformValues(
+            projectId: '',
+            apiKey: '',
+            appId: '',
+            messagingSenderId: '',
+          );
+    }
+    return isIos ? ios : android;
+  }
 
   /// Saf seçici — birim test için.
   static FirebasePushConfigStatus statusFor({
     required bool isIos,
     required FirebasePlatformValues android,
     required FirebasePlatformValues ios,
+    bool isWeb = false,
+    FirebasePlatformValues? web,
   }) {
-    final v = isIos ? ios : android;
+    final v = _select(
+      isIos: isIos,
+      android: android,
+      ios: ios,
+      isWeb: isWeb,
+      web: web,
+    );
     return resolveStatus(
       projectId: v.projectId,
       apiKey: v.apiKey,
@@ -78,18 +130,35 @@ class FirebasePushConfig {
     required bool isIos,
     required FirebasePlatformValues android,
     required FirebasePlatformValues ios,
+    bool isWeb = false,
+    FirebasePlatformValues? web,
   }) {
-    if (statusFor(isIos: isIos, android: android, ios: ios) !=
+    if (statusFor(
+          isIos: isIos,
+          android: android,
+          ios: ios,
+          isWeb: isWeb,
+          web: web,
+        ) !=
         FirebasePushConfigStatus.configured) {
       throw StateError('firebase_push_not_configured');
     }
-    final v = isIos ? ios : android;
+    final v = _select(
+      isIos: isIos,
+      android: android,
+      ios: ios,
+      isWeb: isWeb,
+      web: web,
+    );
     return FirebaseOptions(
       apiKey: v.apiKey,
       appId: v.appId,
       messagingSenderId: v.messagingSenderId,
       projectId: v.projectId,
-      iosBundleId: isIos ? v.iosBundleId : null,
+      // Web SDK'sı authDomain olmadan da kurulur; varsayılan alan verilir ki
+      // Firebase konsolundaki web yapılandırmasıyla birebir olsun.
+      authDomain: isWeb ? '${v.projectId}.firebaseapp.com' : null,
+      iosBundleId: !isWeb && isIos ? v.iosBundleId : null,
     );
   }
 
