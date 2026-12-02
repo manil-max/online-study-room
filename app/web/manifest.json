@@ -3,10 +3,10 @@
     "short_name": "Odak Kampı",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Odak Kampı çalışma odası.",
-    "orientation": "portrait-primary",
+    "background_color": "#F4F7FB",
+    "theme_color": "#3186E9",
+    "description": "Arkadaşlarınla birlikte odaklan, çalışma süreni takip et.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
@@ -31,5 +31,7 @@
             "type": "image/png",
             "purpose": "maskable"
         }
-    ]
+    ],
+    "id": "odak-kampi",
+    "lang": "tr"
 }

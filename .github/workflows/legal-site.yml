@@ -37,6 +37,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -152,14 +153,37 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # Sozlesme once: uretim yesil olsa bile uygulamanin istedigi bir yol
       # eksikse yayinlamak 404'u canliya tasimak olur.
+      #
+      # WP-944: main'deki yasal metinde doldurulmamis yer tutucu varsa (--strict
+      # kirmizi) o metin YAYINLANMAZ; ama web uygulamasi da bu yuzden
+      # bekletilmez: yasal kisim, bu is akisinin son BASARILI yayinindaki
+      # commit'ten (yani su an canlida olan metinden) yeniden uretilir.
+      # Canli yasal sayfalar degismez, /app/ guncellenir.
       - name: Verify legal site contract
-        run: python3 scripts/build_legal_site.py --check --strict
+        id: legal
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python3 scripts/build_legal_site.py --check --strict; then
+            echo "src=." >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sha="$(gh run list --repo '${{ github.repository }}' --workflow legal-site.yml --status success --limit 1 --json headSha --jq '.[0].headSha')"
+          if [ -z "$sha" ]; then echo "::error::Strict kirmizi ve onceki basarili yayin yok."; exit 1; fi
+          echo "::warning::main'deki yasal metin yayina hazir degil; canlidaki metin ($sha) korunuyor."
+          git worktree add -q ../legal-live "$sha"
+          (cd ../legal-live && python3 scripts/build_legal_site.py --check)
+          echo "src=../legal-live" >> "$GITHUB_OUTPUT"
 
       - name: Build
-        run: python3 scripts/build_legal_site.py --out build/legal-site
+        working-directory: ${{ steps.legal.outputs.src }}
+        run: python3 scripts/build_legal_site.py --out "$GITHUB_WORKSPACE/build/legal-site"
 
       - uses: actions/download-artifact@v4
         with:
