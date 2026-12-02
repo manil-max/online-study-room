@@ -55,7 +55,7 @@ select lives_ok(
 reset role;
 delete from public.nudges where sender_id = :'alpha' and recipient_id = :'beta';
 insert into public.nudges (group_id, sender_id, recipient_id, created_at)
-values (:'grp', :'alpha', :'beta', now() - interval '15 minutes');
+values (:'grp', :'alpha', :'beta', now() - interval '45 minutes');
 set local role authenticated;
 select set_config('request.jwt.claim.sub', :'alpha', true);
 select throws_ok(
@@ -64,12 +64,12 @@ select throws_ok(
       '10000000-0000-0000-0000-000000000002', null
     )$$,
   'nudge_cooldown',
-  '15 dakika önceki dürtme 20 dakikalık pencerede reddedilir'
+  '45 dakika önceki dürtme 60 dakikalık pencerede reddedilir (WP-947)'
 );
 
 reset role;
 update public.nudges
-set created_at = now() - interval '21 minutes'
+set created_at = now() - interval '61 minutes'
 where sender_id = :'alpha' and recipient_id = :'beta';
 set local role authenticated;
 select set_config('request.jwt.claim.sub', :'alpha', true);
@@ -78,7 +78,7 @@ select lives_ok(
       '20000000-0000-0000-0000-000000000001',
       '10000000-0000-0000-0000-000000000002', null
     )$$,
-  '20 dakika dolunca aynı kişiye yeniden dürtme kabul edilir'
+  '60 dakika dolunca aynı kişiye yeniden dürtme kabul edilir (WP-947)'
 );
 
 -- İlham metriği: yalnız dürtmeden sonraki 20 dakikada başlayan çalışma sayılır.
