@@ -17,7 +17,7 @@
 | Kapılar | staging deploy/release **false/false**; production deploy/release **false/true** | Kodda doğrulandı. Production release için ayrı somut GO gerekir; açık bayrak tek başına izin değildir |
 | Son yayımlanan Edge düzeltmesi | Yönetimde ad sıfırlamayı geri alma | Staging `34158924034`, production `34158977501`; önceki yayın kaydı, bu tur yeniden deploy yok |
 | Çalışma modeli | Tek lider + atanan ayrık dosyalarda alt ajan | Tek dal `main`; 2026-09-14 sahip emriyle push, DB deploy ve v84 yayını yapıldı |
-| Son ayrılan WP | **WP-943** | beta-v8802 (v8801 CI'da WP-929 Roboto yüzünden düştü). Play: v88 production'da; v89 = tek paket (sahip onayı bekleniyor) |
+| Son ayrılan WP | **WP-944** | beta-v8802 (v8801 CI'da WP-929 Roboto yüzünden düştü). Play: v88 production'da; v89 = tek paket (sahip onayı bekleniyor) |
 | iOS bloğu (ayrı oturum) | **WP-900…WP-919** | 2026-09-22 App Store hazırlığı paralel oturumda; bu aralık yalnız iOS işlerine ayrıldı (numara çakışmasın). Genel sayaç WP-875'ten devam eder |
 
 **Kanıt sınırı:** Kod/test/yayın başarısı cihaz kabulü değildir. Bu tur başlarken
@@ -56,6 +56,7 @@ Sahip: "her şeyi hazırla, sadece gönderip test kalsın". Mac yok; derleme Git
 | WP-941 | Play'de 5. ≥20 dk seanstan sonra in_app_review (120 gün, en fazla 3) | `d4133ada` |
 | WP-942 | KVKK uyumu: aydınlatma metni yeniden yazıldı, girişte bildirim + kayıtta 13 yaş beyanı, telemetri varsayılan kapalı ve kapatınca SDK durur, dışa aktarım genişledi, `0146` saklama temizliği, `docs/kvkk/`. Kod tamamlandı: `0146` ve `purge-accounts` uygulanmadı, pgTAP koşmadı (Docker kapalı), yasal site adres doldurulana kadar yayınlanmaz. Sahip adımları: `docs/kvkk/SAHIP-KONTROL-LISTESI.md` | bu commit |
 | WP-943 | 6 kırmızı test: sabit tarihler 90 günlük sıcak pencereden düşmüştü. `InMemoryStudyRepository` verilen saati pencerede de kullanıyor, testler takvime bağımlı değil | bu commit |
+| WP-944 | `global_timer_commands` hiç silinmiyordu (14 kişide 4 ayda 16.5k satır). `0148`: 30 günden eski komutları her gece 03:30 UTC'de silen cron. Sahip emriyle staging ve production'a SQL ile doğrudan kuruldu (migration kaydı yok; `0148` tekrar-çalıştırılabilir, zincirle gelince sorunsuz geçer). Production ilk koşum 13.928 satır sildi, 2.653 kaldı. Staging'de geri alınan denemeyle doğrulandı; pgTAP `073` Docker kapalı olduğu için koşmadı | bu commit |
 
 Açık (sahip): Apple Developer üyeliği + yol haritası adımları; destek sayfasına iletişim e-postası kararı. Açık (lider): değerler gelince repo değişkenleri/secret'lar, `supabase-auth-config.yml` Apple+Google iOS apply, TestFlight yüklemesi, demo hesap. iOS ana ekran widget'ı v1 dışı.
 
