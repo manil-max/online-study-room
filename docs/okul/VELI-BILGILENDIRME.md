@@ -2,7 +2,7 @@
 
 Sayın veli,
 
-Çocuğunuzun sınıfı, birlikte ders çalışmak için **Odak Kampı** uygulamasını kullanacak. Bu sayfa uygulamanın ne yaptığını, hangi bilgileri tuttuğunu ve bu bilgileri nasıl sildirebileceğinizi kısaca anlatır. Tam metin uygulamada **Profil → Gizlilik politikası** bölümündedir.
+Çocuğunuzun sınıfı, birlikte ders çalışmak için **Odak Kampı** uygulamasını kullanacak. Bu sayfa uygulamanın ne yaptığını, hangi bilgileri tuttuğunu ve bu bilgileri nasıl sildirebileceğinizi kısaca anlatır. Tam metin uygulamada giriş ekranındaki **"Aydınlatma metni"** bağlantısındadır (giriş yaptıktan sonra: Profil → Ayarlar → Hakkında ve güncellemeler → Gizlilik ve yasal).
 
 ## Uygulama ne yapar?
 
@@ -42,10 +42,10 @@ Sayın veli,
 
 ## Hesap nasıl silinir?
 
-- **Uygulamadan:** Profil → Hesabım → **Hesabı sil**. Şifre yeniden sorulur. 14 gün içinde tekrar giriş yapılırsa silme iptal olur; 14 gün sonunda hesap ve kişisel veriler sunucudan kalıcı olarak silinir.
+- **Uygulamadan:** Profil → Ayarlar → Hesabımı Yönet → **Hesabı sil**. Şifre yeniden sorulur. 14 gün içinde tekrar giriş yapılırsa silme iptal olur; 14 gün sonunda hesap ve kişisel veriler sunucudan kalıcı olarak silinir.
 - **Uygulamaya girilemiyorsa:** aşağıdaki e-posta adresine yazın. Hesabın e-posta adresini doğrulamamız gerekir.
 - **Silindikten sonra kalanlar:** güvenlik için tutulan şikâyet ve yönetim kayıtları kimlikten ayrılmış hâlde belirli bir süre kalır (yönetim kayıtları en fazla 2 yıl).
-- **Verileri görmek:** Ayarlar → **Verilerimi dışa aktar** ile hesaptaki veriler dosya olarak indirilebilir.
+- **Verileri görmek:** Profil → Ayarlar → **Verilerimi dışa aktar** ile hesaptaki veriler dosya olarak indirilebilir.
 
 Veliler de çocuklarının hesabıyla ilgili talepte bulunabilir (bilgi alma, düzeltme, silme).
 
