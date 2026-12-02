@@ -63,8 +63,11 @@ jobs:
       - name: Resolve stable tag
         id: tag
         shell: bash
+        # Elle girilen deger koda gomulmez, env ile gecer (WP-666 kapisi).
+        env:
+          WEB_TAG: ${{ inputs.web_tag }}
         run: |
-          tag='${{ inputs.web_tag }}'
+          tag="$WEB_TAG"
           if [ -z "$tag" ]; then
             tag="$(git tag --list 'v[0-9]*' | grep -E '^v[0-9]+$' | sort -V | tail -1)"
           fi
