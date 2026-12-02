@@ -369,6 +369,7 @@ jobs:
             --arg smtp_admin_email "$from" \
             --arg smtp_sender_name 'Odak Kampı' \
             --argjson rate_limit_email_sent 60 \
+            --arg mailer_subjects_recovery 'Şifre sıfırlama kodun' \
             '$ARGS.named' > "$RUNNER_TEMP/smtp.json"
           status="$(curl --silent --show-error \
             -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
@@ -394,9 +395,10 @@ jobs:
             got="$(curl --fail-with-body --silent --show-error \
               "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
               -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-              | jq -c '{smtp_host_set: ((.smtp_host // "") != ""), rate_limit_email_sent}')"
+              | jq -c '{smtp_host_set: ((.smtp_host // "") != ""), rate_limit_email_sent, mailer_subjects_recovery}')"
             echo "okuma $attempt: $got"
-            if printf '%s' "$got" | jq -e '.smtp_host_set and .rate_limit_email_sent == 60' > /dev/null; then
+            if printf '%s' "$got" | jq -e '.smtp_host_set and .rate_limit_email_sent == 60
+                and .mailer_subjects_recovery == "Şifre sıfırlama kodun"' > /dev/null; then
               echo "Gmail SMTP patched on $TARGET (rate_limit_email_sent=60)."
               exit 0
             fi
@@ -514,6 +516,9 @@ jobs:
             printf '%s' "$after" | jq -e '(.smtp_host // "") == "smtp.gmail.com"' > /dev/null || {
               echo "::error::Gmail SMTP yazilmadi."; exit 1; }
             echo "Verified: custom SMTP (Gmail) is configured."
+            printf '%s' "$after" | jq -e '.mailer_subjects_recovery == "Şifre sıfırlama kodun"' > /dev/null || {
+              echo "::error::Kurtarma postasinin konu satiri yazilmadi."; exit 1; }
+            echo "Verified: recovery subject is Turkish."
           fi
 
           # WP-903: istenen iOS sağlayıcı değerleri GERÇEKTEN yazıldı mı?
