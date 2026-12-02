@@ -63,8 +63,10 @@ serve(async (req) => {
       if (error) {
         // Secret hicbir hata mesajina yazilmaz.
         console.error('configure_collector failed', error.message)
+        // Yalniz PostgREST/Postgres hata KODU doner (ornek PGRST303, 42P01);
+        // `message`/`details` satir degerlerini tasiyabilir, donmez.
         return new Response(
-          JSON.stringify({ error: 'configure_collector_failed' }),
+          JSON.stringify({ error: 'configure_collector_failed', code: error.code ?? null }),
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         )
       }

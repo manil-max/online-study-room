@@ -153,13 +153,16 @@ jobs:
               -H 'Content-Type: application/json' \
               -H "x-cron-secret: $REPORT_CRON_SECRET" \
               --data '{"action":"configure_collector"}' || true)"
-            echo "configure_collector response (attempt $attempt/12): $(printf '%s' "$last" | jq -c '{configured, error}' 2>/dev/null || echo 'non-json')"
+            echo "configure_collector response (attempt $attempt/12): $(printf '%s' "$last" | jq -c '{configured, error, code}' 2>/dev/null || echo 'non-json')"
             if printf '%s' "$last" | jq -e '.configured == true' >/dev/null 2>&1; then
               configured=true
               break
             fi
-            # Kalici hatalar yeniden denenmez.
-            if printf '%s' "$last" | jq -e '.error == "cron_secret_missing" or .error == "configure_collector_failed"' >/dev/null 2>&1; then
+            # Yalniz eksik secret kalicidir. `configure_collector_failed`
+            # yeniden denenir: staging kosusu 46932635731'de taze deploy edilen
+            # fonksiyonun ilk PostgREST cagrisi "JWT issued at future" (saat
+            # kaymasi, PGRST303) ile 401 aldi; bu gecicidir.
+            if printf '%s' "$last" | jq -e '.error == "cron_secret_missing"' >/dev/null 2>&1; then
               break
             fi
             sleep 5
@@ -168,7 +171,7 @@ jobs:
             echo "RESULT: configured"
           else
             echo "RESULT: $(printf '%s' "$last" | jq -r '.error // "not_configured"' 2>/dev/null || echo not_configured)"
-            echo "configure_collector_failed => 0154 bu veritabanina uygulanmamis olabilir."
+            echo "configure_collector_failed 12 denemede surduyse: code PGRST205/42P01 => 0154 uygulanmamis; PGRST303 => JWT/saat sorunu."
             exit 1
           fi
 
