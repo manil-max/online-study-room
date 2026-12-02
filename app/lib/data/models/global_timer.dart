@@ -146,6 +146,21 @@ enum GlobalTimerForegroundDirectiveKind {
   ownerStop,
 }
 
+/// WP-944: kira tazeleme turunun sonucu.
+enum GlobalTimerHeartbeatResult {
+  /// Koşul yok (sahip koşu yok, oturum yok, özellik kapalı) — ağa çıkılmadı.
+  skipped,
+
+  /// Sunucu koşuyu çalışır gördü; canlılık damgası yazıldı.
+  alive,
+
+  /// Sunucu bu koşuyu artık çalışır görmüyor: başka cihaz durdurdu.
+  runNotActive,
+
+  /// Ağ/yetki hatası; bir şey bilinmiyor.
+  failed,
+}
+
 class GlobalTimerForegroundDirective {
   const GlobalTimerForegroundDirective({
     required this.kind,

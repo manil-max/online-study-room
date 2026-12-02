@@ -1158,7 +1158,16 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
     }
     final active = _globalTimerHeartbeatInFlight;
     if (active != null) return active;
-    final operation = ref.read(globalTimerCoordinatorProvider).heartbeat();
+    final operation = ref.read(globalTimerCoordinatorProvider).heartbeat().then(
+      (result) async {
+        // WP-944: sunucu bu koşuyu artık çalışır görmüyor → başka cihaz
+        // durdurdu. Ekran kapalıyken de dakikada bir gelen tek kesin işaret
+        // budur; snapshot turu `ownerStop` ile sayacı kapatır.
+        if (result == GlobalTimerHeartbeatResult.runNotActive && !_disposed) {
+          await _reconcileGlobalTimerForeground();
+        }
+      },
+    );
     _globalTimerHeartbeatInFlight = operation;
     return operation.whenComplete(() {
       if (identical(_globalTimerHeartbeatInFlight, operation)) {
@@ -1394,23 +1403,74 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
       stateVersion: signal.stateVersion,
       elapsedSeconds: _visibleElapsedSeconds,
     );
+    await _finishRemotelyStoppedOwnRun(
+      directive,
+      runId: signal.runId,
+      runRevision: signal.runRevision,
+    );
+    return true;
+  }
+
+  /// WP-944: başka cihazın durdurduğu, bu cihaza ait koşuyu kapatır.
+  ///
+  /// İki eski kusur birlikte kapanır:
+  ///  * Sayaç ancak FCM sinyali gelirse duruyordu (tablette çoğu zaman gelmez).
+  ///  * Durunca oturum HİÇ yazılmıyordu: ayna cihaz yazmaz, sahip cihaz
+  ///    `_finish` → STOP_SILENT ile sessiz kapanırdı. Kullanıcı tableti
+  ///    bildirimden elle durdurunca da gerçek 4 dk yerine 88 dk yazılıyordu.
+  ///
+  /// Oturumun sonu: şimdi, ama en fazla son canlılık kanıtı + bir heartbeat
+  /// aralığı. Kanıt yoksa başlangıç + bir aralık. Sahte süre yazılmaz.
+  Future<void> _finishRemotelyStoppedOwnRun(
+    GlobalTimerForegroundDirective directive, {
+    required String? runId,
+    int? runRevision,
+  }) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final startedAt = state.startedAt;
+    final subjectId = state.subjectId;
+    final wasWork = state.phase == TimerPhase.work;
+    final aliveAt = GlobalTimerCoordinator.lastAliveAt(prefs, runId);
     // `_finish()` native stop'a da gider. Bu koşu sunucuda zaten durduğu için
     // kimliği önce kaldırırız; aksi halde ikinci, zehirli bir stop zarfı doğar.
     await prefs.remove(TimerV2CommandEnvelope.runIdKey);
     await prefs.remove(TimerV2CommandEnvelope.runRevisionKey);
-    if (_disposed || !state.isRunning || state.isGlobalTimerMirror) return true;
-    _finish(
-      globalTimerStoppedRemotelyAt: directive.snapshot.serverTime.toLocal(),
-    );
+    await prefs.remove(GlobalTimerCoordinator.lastAliveKey);
+    if (_disposed ||
+        _stopInFlight ||
+        !state.isRunning ||
+        state.isGlobalTimerMirror ||
+        state.startedAt != startedAt) {
+      return;
+    }
+    _stopInFlight = true;
+    try {
+      if (wasWork && startedAt != null) {
+        final cap = (aliveAt ?? startedAt).add(kGlobalTimerHeartbeatInterval);
+        final now = DateTime.now();
+        final end = cap.isBefore(now) ? cap : now;
+        if (end.isAfter(startedAt)) {
+          await _recordSession(startedAt, end, subjectId);
+        }
+      }
+    } catch (_) {
+      // Oturum yazılamasa da sayaç DURMALI (WP-246 D4 ile aynı kural).
+    } finally {
+      _stopInFlight = false;
+      if (!_disposed && state.isRunning && state.startedAt == startedAt) {
+        _finish(
+          globalTimerStoppedRemotelyAt: directive.snapshot.serverTime.toLocal(),
+        );
+      }
+    }
     await ref
         .read(globalTimerCoordinatorProvider)
         .acknowledgeForeground(
           directive,
           status: 'native_applied',
-          runId: signal.runId,
-          runRevision: signal.runRevision,
+          runId: runId,
+          runRevision: runRevision,
         );
-    return true;
   }
 
   Future<void> _applyGlobalTimerForegroundDirective(
@@ -1568,10 +1628,9 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
             );
             return;
           }
-          final prefs = ref.read(sharedPreferencesProvider);
-          final stoppedRunId = prefs.getString(
-            TimerV2CommandEnvelope.runIdKey,
-          );
+          final stoppedRunId = ref
+              .read(sharedPreferencesProvider)
+              .getString(TimerV2CommandEnvelope.runIdKey);
           _journalTransition(
             event: TimerJournalEvents.syncSignal,
             reason: TimerJournalReasons.remoteSnapshot,
@@ -1580,22 +1639,7 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
             stateVersion: directive.snapshot.stateVersion,
             elapsedSeconds: _visibleElapsedSeconds,
           );
-          // Koşu sunucuda zaten durdu: kimliği önce sil, yoksa `_finish`'in
-          // native stop'u ölü koşuya ikinci bir stop zarfı üretir.
-          await prefs.remove(TimerV2CommandEnvelope.runIdKey);
-          await prefs.remove(TimerV2CommandEnvelope.runRevisionKey);
-          if (_disposed || !state.isRunning || state.isGlobalTimerMirror) {
-            return;
-          }
-          _finish(
-            globalTimerStoppedRemotelyAt: directive.snapshot.serverTime
-                .toLocal(),
-          );
-          await coordinator.acknowledgeForeground(
-            directive,
-            status: 'native_applied',
-            runId: stoppedRunId,
-          );
+          await _finishRemotelyStoppedOwnRun(directive, runId: stoppedRunId);
         case GlobalTimerForegroundDirectiveKind.deferred:
           await coordinator.acknowledgeForeground(
             directive,
@@ -3246,9 +3290,9 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
     // (`StudyWidgetProviders.kt`). Buraya snapshot yazmak her basla/durdur/
     // faz gecisinde 17 ayri platform kanali turuydu ve hicbir yerde
     // okunmuyordu. Geriye yalniz yeniden cizim yayini kalir.
-    await ref.read(androidWidgetServiceProvider).refresh(
-      widgets: const [StudyHomeWidget.timer],
-    );
+    await ref
+        .read(androidWidgetServiceProvider)
+        .refresh(widgets: const [StudyHomeWidget.timer]);
   }
 }
 

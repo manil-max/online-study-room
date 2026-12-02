@@ -46,8 +46,9 @@ class _RecordingCoordinator extends GlobalTimerCoordinator {
   }
 
   @override
-  Future<void> heartbeat() async {
+  Future<GlobalTimerHeartbeatResult> heartbeat() async {
     heartbeatCount++;
+    return GlobalTimerHeartbeatResult.alive;
   }
 
   @override

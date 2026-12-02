@@ -47,7 +47,8 @@ class _NoopGlobalTimerCoordinator extends GlobalTimerCoordinator {
   Future<void> flushShadow() async {}
 
   @override
-  Future<void> heartbeat() async {}
+  Future<GlobalTimerHeartbeatResult> heartbeat() async =>
+      GlobalTimerHeartbeatResult.skipped;
 
   @override
   Future<GlobalTimerForegroundDirective?> reconcileForeground({

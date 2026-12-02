@@ -558,10 +558,25 @@ class GlobalTimerCoordinator {
   ///
   /// Yalnız koşunun SAHİBİ cihaz çağırır; ayna cihazın kira üzerinde söz hakkı
   /// yoktur ([TimerV2CommandEnvelope.runIdKey] onda yazılı değildir).
-  Future<void> heartbeat() async {
+  /// WP-944: son başarılı heartbeat'in damgası (`<runId>|<iso-utc>`). Uzaktan
+  /// durdurulan sahip koşunun oturumu bu andan en fazla bir heartbeat aralığı
+  /// sonrasına kadar yazılır — sahte süre yazılmaz, gerçek süre kaybolmaz.
+  static const lastAliveKey = 'timer_v2_last_alive_at';
+
+  /// [runId] koşusunun sunucuda en son canlı görüldüğü an; bilinmiyorsa null.
+  static DateTime? lastAliveAt(SharedPreferences prefs, String? runId) {
+    if (runId == null || runId.isEmpty) return null;
+    final raw = prefs.getString(lastAliveKey);
+    if (raw == null) return null;
+    final sep = raw.indexOf('|');
+    if (sep <= 0 || raw.substring(0, sep) != runId) return null;
+    return DateTime.tryParse(raw.substring(sep + 1))?.toLocal();
+  }
+
+  Future<GlobalTimerHeartbeatResult> heartbeat() async {
     if (_ref.read(globalTimerModeProvider) !=
         GlobalTimerMode.foregroundMirror) {
-      return;
+      return GlobalTimerHeartbeatResult.skipped;
     }
     final prefs = _ref.read(sharedPreferencesProvider);
     final deviceId = prefs.getString(globalTimerDeviceIdKey)?.trim();
@@ -572,7 +587,7 @@ class GlobalTimerCoordinator {
         deviceId.isEmpty ||
         runId == null ||
         runId.isEmpty) {
-      return;
+      return GlobalTimerHeartbeatResult.skipped;
     }
     try {
       final snapshot = await _ref
@@ -597,7 +612,15 @@ class GlobalTimerCoordinator {
         runRevision: snapshot.run?.revision,
         stateVersion: snapshot.stateVersion,
       );
-    } catch (_) {
+      if (snapshot.run?.id == runId && snapshot.run?.status == 'running') {
+        await prefs.setString(
+          lastAliveKey,
+          '$runId|${snapshot.serverTime.toUtc().toIso8601String()}',
+        );
+        return GlobalTimerHeartbeatResult.alive;
+      }
+      return GlobalTimerHeartbeatResult.failed;
+    } catch (error) {
       await _journal.record(
         event: TimerJournalEvents.leaseHeartbeat,
         reason: TimerJournalReasons.periodicPoll,
@@ -606,8 +629,15 @@ class GlobalTimerCoordinator {
         runId: runId,
         deviceId: deviceId,
       );
-      // Koşu sunucuda kapanmışsa `global_timer_run_not_active` gelir; kira
-      // yenilemek zaten anlamsızdır ve sıradaki reconcile durumu düzeltir.
+      // WP-944: koşu sunucuda kapanmışsa `global_timer_run_not_active` gelir.
+      // Bu, uygulama arka plandayken de dakikada bir çalışan TEK kesin "başka
+      // cihaz durdurdu" işaretidir; çağıran taraf snapshot turunu tetikler.
+      // (Eski not "sıradaki reconcile düzeltir" diyordu; reconcile ise sahip
+      // cihazda bu durumu `deferred` geçiyordu — tablet akmaya devam ediyordu.)
+      if (error.toString().contains('global_timer_run_not_active')) {
+        return GlobalTimerHeartbeatResult.runNotActive;
+      }
+      return GlobalTimerHeartbeatResult.failed;
     }
   }
 
