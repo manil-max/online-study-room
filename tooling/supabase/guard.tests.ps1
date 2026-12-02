@@ -137,7 +137,7 @@ Assert-Equal (Get-LocalMigrationHead -RepoRoot $repoRoot) $contract.local_migrat
 # 🔴 pgTAP YERELDE KOSMADI: Docker motoru bu hostta kalkmiyor. tests/055 ve
 # 056 yazildi ama kosturulmadi; bu OLCEMEDIM'dir, yesil degildir. Ilk gercek
 # replay CI database-gates icindedir.
-Assert-Equal $contract.staging.migration_head '0153' 'staging hedefi 0153: 0152 (WP-962) + 0153 (WP-963a) dogrudan SQL ile uygulandi (2026-12-02)'
+Assert-Equal $contract.staging.migration_head '0154' 'staging hedefi 0154: 0154 (WP-966) dogrudan SQL ile uygulandi (2026-12-02); configure_collector staging JWT sorunu yuzunden eksik'
 # 2026-08-19: sahip yayin emrini verdi ("gonder sen"); staging apply kapisi
 # 0136 icin ACIK. Apply post-check okunur okunmaz yeniden kilitlenir ve bu
 # iddia $false'a doner. Tarihsel: 0135 staging apply run 31717110232,
@@ -215,7 +215,7 @@ Assert-Equal ([bool]$contract.staging.release_enabled) $true 'WP-844: GitHub kan
 # staging soak'unu atlamanin ~3 dakika kazandirdigi, 0126'nin tam bu sinif
 # yuzunden bir gece once uretime regresyon tasidigi (0128 ile onarildi)
 # kendisine soylendikten SONRA kararini yineledi.
-Assert-Equal $contract.production.migration_head '0153' 'production hedefi 0153: 0152 (WP-962) + 0153 (WP-963a) sahip GO ile dogrudan SQL ile uygulandi (2026-12-02)'
+Assert-Equal $contract.production.migration_head '0154' 'production hedefi 0154: 0154 (WP-966) sahip GO ile dogrudan SQL ile uygulandi ve aktive edildi (2026-12-02)'
 # 0135 production apply KOSTU (run 31724163402, post-check 0135|0135|0135,
 # canli backfill 8 kullanici) ve deploy kapisi yeniden kilitlendi.
 Assert-Equal ([bool]$contract.production.deploy_enabled) $false '0145 production apply KOSTU (run 35935050810, post-check 0145|0145|0145) ve kapi yeniden kilitlendi'
