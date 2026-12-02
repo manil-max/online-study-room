@@ -13,6 +13,7 @@ notları ekranı bu metinle aynı kararları yansıtmalıdır.
 
 ### Düzeltmeler
 
+- Kodla şifre sıfırlamada ikinci "yeni şifre" ekranı açılmıyor ve tekrar denemede "kodun süresi doldu" hatası çıkmıyor.
 - Aynı cihazda hesap değişince önceki hesabın sayacı ve "bugün" süresi yeni hesaba taşınmıyor; çıkışta çalışan sayaç önceki hesaba kaydedilip duruyor.
 - Kamp ateşi ve çadır listesinde adlar doğal sırada ("Öğrenci 4", "Öğrenci 10"dan önce).
 - Hesap silme tarihi senin dilinde, okunur tarih ve saat olarak görünüyor.

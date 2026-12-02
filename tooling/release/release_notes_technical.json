@@ -10,7 +10,7 @@
       "title": "v90: WP-953..WP-963",
       "highlights": [
         "WP-953/962/963: presence heartbeat quiet (0150), fan-out horizon 300 s (0152), admin last-seen canonical (0153); client default tier projection (WP-963b).",
-        "WP-956: sign-out saves/stops the running timer and resets settling state; WP-959: reset-with-code default on desktop/web; WP-961: new password min 8 (sign-in stays 6).",
+        "WP-956: sign-out saves/stops the running timer and resets settling state; WP-959: reset-with-code default on desktop/web; WP-961: new password min 8 (sign-in stays 6); WP-964: own verifyOTP recovery event swallowed (no double RecoveryScreen, no re-verify on retry).",
         "WP-957: natural name sort, localized deletion date, single Skip closes all tours. WP-958: teacher overview page (0151). Staging and production at 0153 by owner-ordered direct SQL."
       ],
       "fixes": [],
