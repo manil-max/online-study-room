@@ -124,19 +124,33 @@ class OfflineCacheStore {
     await _addToStringList(_presenceGroupsKey, groupId);
   }
 
-  Future<void> upsertCachedPresence(Presence presence) async {
-    final groupId = presence.groupId;
-    if (groupId == null) return;
+  /// Kullanıcının kendi satırını yerel cache'e iyimser yazar; dokunduğu
+  /// grupları döndürür.
+  ///
+  /// WP-965: projection kipinde (WP-963b) yazım groupId'siz gider, sunucu
+  /// satırı kişinin bütün gruplarına kendisi yayar. Yerelde de aynısı yapılır:
+  /// önbellekteki her gruptaki kendi satırı güncellenir. Eskiden groupId'siz
+  /// yazım hiç yazılmıyordu; çevrimdışı durdurulan sayaçta kendi koltuğu eski
+  /// sunucu lease'i dolana kadar "çalışıyor" kalıyordu.
+  Future<List<String>> upsertCachedPresence(Presence presence) async {
     // WP-104: yerel yazımda updatedAt boş kalmasın → applyPresenceStaleness
     // null satırları bayatlatamazdı; çökme sonrası "hâlâ çalışıyor" kilitlenirdi.
     final stamped = _stampPresenceUpdatedAt(presence);
-    final current = await readGroupPresence(groupId) ?? const [];
-    final next = [
-      for (final item in current)
-        if (item.userId != stamped.userId) item,
-      stamped,
-    ];
-    await saveGroupPresence(groupId, next);
+    final groupId = presence.groupId;
+    final targets = groupId != null
+        ? [groupId]
+        : List<String>.of(_prefs.getStringList(_presenceGroupsKey) ?? const []);
+    for (final target in targets) {
+      final row = groupId != null ? stamped : stamped.copyWith(groupId: target);
+      final current = await readGroupPresence(target) ?? const [];
+      final next = [
+        for (final item in current)
+          if (item.userId != row.userId) item,
+        row,
+      ];
+      await saveGroupPresence(target, next);
+    }
+    return targets;
   }
 
   Future<List<OfflineStudyMutation>> readPendingStudyMutations() async {

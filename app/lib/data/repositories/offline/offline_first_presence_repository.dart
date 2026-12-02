@@ -45,9 +45,9 @@ class OfflineFirstPresenceRepository implements PresenceRepository {
 
   @override
   Future<void> setPresence(Presence presence) async {
-    await _cache.upsertCachedPresence(presence);
-    final groupId = presence.groupId;
-    if (groupId != null) {
+    // WP-965: projection'da groupId yok; cache dokunduğu grupları söyler.
+    final touched = await _cache.upsertCachedPresence(presence);
+    for (final groupId in touched) {
       await _publishLocalGroupPresence(groupId);
     }
     try {
