@@ -63,11 +63,17 @@ select is(
   'heartbeat renewal never adds or drops a projection row'
 );
 
-select is(
-  (select count(distinct lease_expires_at)::integer from public.group_live_presence
+-- WP-953 (`0150`): fan-out ufku kanonik lease'ten uzundur (200 sn vs 100 sn)
+-- ki her heartbeat yayınlanmasın. Sözleşme: projeksiyon kanonikten erken
+-- bitmez ve bütün fan-out satırları aynı değeri taşır.
+select ok(
+  (select count(distinct lease_expires_at) = 1
+          and min(lease_expires_at) >= (select lease_expires_at
+            from public.user_live_presence_state
+            where user_id = '10000000-0000-0000-0000-000000000001')
+     from public.group_live_presence
     where user_id = '10000000-0000-0000-0000-000000000001'),
-  1,
-  'every projection row carries the same renewed lease as the canonical state'
+  'every projection row carries one renewed lease that outlives the canonical state'
 );
 
 -- Davranış koruması: çevrimdışı kullanıcıda heartbeat hâlâ reddedilir; aksi

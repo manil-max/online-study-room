@@ -33,12 +33,19 @@ SupabaseClient? _supabaseClientOrNull() {
 
 /// Heartbeat aralığı: yerel kullanıcı çalışırken presence satırı bu sıklıkta
 /// yeniden yazılır (sunucu `updated_at`'i tazelenir). Bkz. [presence_lifecycle].
-const Duration kPresenceHeartbeatInterval = Duration(seconds: 20);
+///
+/// WP-953: 20 → 45 sn. Heartbeat artık realtime'a yayınlanmıyor (`0150`):
+/// kanonik lease `now + 100 sn`, fan-out satırı ufku daralınca `now + 200 sn`.
+/// 45 sn, eski v88 okuyucularının 70 sn'lik eşiğinin altında kalır; projeksiyonu
+/// olmayan eski akışta legacy `updated_at` onlar için de taze görünür.
+const Duration kPresenceHeartbeatInterval = Duration(seconds: 45);
 
 /// Bir presence satırının "canlı" sayılması için son yazımdan bu yana geçebilecek
-/// azami süre. Heartbeat aralığının katı (+ pay); uygulama öldürülünce/çökünce
-/// heartbeat durur, satır bu süre sonra bayatlar ve çevrimdışı gösterilir.
-const Duration kPresenceStaleThreshold = Duration(seconds: 70);
+/// azami süre. Heartbeat aralığının iki katı + pay (sunucudaki kanonik lease ile
+/// aynı, `0150`); uygulama öldürülünce/çökünce heartbeat durur, satır bu süre
+/// sonra bayatlar ve çevrimdışı gösterilir. Lease'li (projeksiyon) satırlarda
+/// karar `lease_expires_at`'tedir; bu eşik yalnız lease'siz legacy satırlar için.
+const Duration kPresenceStaleThreshold = Duration(seconds: 100);
 
 /// Aktif PresenceRepository. Remote katman Supabase veya bellek-içi olabilir;
 /// ikisinin üstüne offline-first cache sarılır.
