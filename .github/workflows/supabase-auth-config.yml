@@ -83,6 +83,17 @@ on:
         options:
           - keep
           - enable
+      smtp:
+        description: >-
+          WP-950 e-posta servisi. keep = dokunma (varsayilan) · gmail = Gmail
+          SMTP'yi bagla (ortam sirlari SMTP_USER + SMTP_PASS gerekir; saatlik
+          posta siniri 60'a cikar).
+        required: false
+        default: keep
+        type: choice
+        options:
+          - keep
+          - gmail
       google_ios_client:
         description: >-
           Google iOS istemcisi. keep = dokunma (varsayılan) · add = repo variable
@@ -119,6 +130,7 @@ jobs:
       GOOGLE_IOS_CLIENT: ${{ inputs.google_ios_client }}
       GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
       APPLE_BUNDLE_ID: com.manilmax.focuscamp
+      SMTP_MODE: ${{ inputs.smtp }}
     steps:
       - name: Verify target contract
         shell: bash
@@ -302,6 +314,37 @@ jobs:
             }
           echo "iOS native sign-in providers patched on $TARGET."
 
+      # WP-950: yerlesik saglayici yalniz proje ekibine ve saatte 2 posta
+      # gonderiyor; gercek kullanicilar sifre sifirlama postasi ALAMIYOR.
+      # Gmail uygulama sifresiyle SMTP baglanir. Sir degerleri log'a yazilmaz;
+      # yalniz "kurulu mu" okunur. Bu adim sablon adimindan ONCE calisir,
+      # cunku ozel SMTP yoksa Supabase sablon degisikligini reddediyor.
+      - name: Patch custom SMTP (only when explicitly requested)
+        if: ${{ inputs.dry_run == false && inputs.smtp != 'keep' }}
+        shell: bash
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: |
+          set -euo pipefail
+          if [[ "$SMTP_MODE" != "gmail" ]]; then
+            echo "::error::Beklenmeyen smtp degeri: $SMTP_MODE"; exit 1
+          fi
+          [[ -n "$SMTP_USER" && -n "$SMTP_PASS" ]] || {
+            echo "::error::$TARGET ortaminda SMTP_USER ve SMTP_PASS sirlari yok."; exit 1; }
+          [[ "$SMTP_USER" == *@* ]] || { echo "::error::SMTP_USER bir e-posta adresi olmali."; exit 1; }
+          # Gmail uygulama sifresi 16 harftir; arada bosluk birakilmissa temizlenir.
+          pass="${SMTP_PASS// /}"
+          jq -n             --arg smtp_host 'smtp.gmail.com'             --arg smtp_port '465'             --arg smtp_user "$SMTP_USER"             --arg smtp_pass "$pass"             --arg smtp_admin_email "$SMTP_USER"             --arg smtp_sender_name 'Odak Kampı'             --argjson rate_limit_email_sent 60             '$ARGS.named' > "$RUNNER_TEMP/smtp.json"
+          curl --fail-with-body --silent --show-error             -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN"             -H 'Content-Type: application/json'             --data @"$RUNNER_TEMP/smtp.json"             --output "$RUNNER_TEMP/smtp-response.json" || {
+              echo "Management API rejected the SMTP patch:"
+              jq -r '.message // .' "$RUNNER_TEMP/smtp-response.json" 2>/dev/null || true
+              rm -f "$RUNNER_TEMP/smtp.json"
+              exit 1
+            }
+          rm -f "$RUNNER_TEMP/smtp.json"
+          echo "Gmail SMTP patched on $TARGET (rate_limit_email_sent=60)."
+
       - name: Patch recovery email template (needs paid plan or custom SMTP)
         if: ${{ inputs.dry_run == false }}
         shell: bash
@@ -373,6 +416,12 @@ jobs:
                 exit 1
               }
             echo "Verified: mailer_autoconfirm istenen degerde ($MAILER_AUTOCONFIRM)."
+          fi
+
+          if [[ "$SMTP_MODE" == "gmail" ]]; then
+            printf '%s' "$after" | jq -e '(.smtp_host // "") == "smtp.gmail.com"' > /dev/null || {
+              echo "::error::Gmail SMTP yazilmadi."; exit 1; }
+            echo "Verified: custom SMTP (Gmail) is configured."
           fi
 
           # WP-903: istenen iOS sağlayıcı değerleri GERÇEKTEN yazıldı mı?

@@ -22,6 +22,7 @@ on:
       - 'scripts/build_legal_site.py'
       - '.github/workflows/legal-site.yml'
       - 'app/web/**'
+      - 'admin-web/**'
   workflow_dispatch:
     inputs:
       web_tag:
@@ -157,6 +158,29 @@ jobs:
           path: websrc/app/build/web
           retention-days: 7
 
+      # WP-950: ayrı yönetim paneli (admin-web/) /admin/ altında yayınlanır.
+      # config.js yalnız production URL'i ve herkese açık anon anahtarı taşır
+      # (aynı anahtar web uygulamasının main.dart.js'inde de var). Yetki
+      # sunucuda `is_super_admin()` ile denetlenir.
+      - name: Write admin panel config
+        shell: bash
+        env:
+          PRODUCTION_SUPABASE_URL: ${{ secrets.PRODUCTION_SUPABASE_URL }}
+          PRODUCTION_SUPABASE_ANON_KEY: ${{ secrets.PRODUCTION_SUPABASE_ANON_KEY }}
+        run: |
+          mkdir -p admin-config
+          python3 - <<'PY'
+          import json, os
+          cfg = {'url': os.environ['PRODUCTION_SUPABASE_URL'], 'anonKey': os.environ['PRODUCTION_SUPABASE_ANON_KEY']}
+          print('window.ADMIN_CONFIG = ' + json.dumps(cfg) + ';', file=open('admin-config/config.js', 'w'))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adminconfig
+          path: admin-config
+          retention-days: 7
+
   build:
     name: Build legal site
     needs: webapp
@@ -201,6 +225,16 @@ jobs:
           name: webapp
           path: build/legal-site/app
 
+      - name: Add admin panel
+        run: |
+          mkdir -p build/legal-site/admin
+          cp admin-web/index.html admin-web/app.js admin-web/style.css build/legal-site/admin/
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: adminconfig
+          path: build/legal-site/admin
+
       # `enablement: true` KULLANILMIYOR: Actions token'i Pages sitesini
       # kuramiyor ("Resource not accessible by integration") ve is o adimda
       # olur. Site bir kez repo yoneticisi tarafindan `build_type=workflow`
@@ -236,7 +270,7 @@ jobs:
             echo "::error::Pages deploy did not report a page_url."
             exit 1
           fi
-          for path in legal/privacy-tr.html legal/privacy-en.html legal/data-deletion-tr.html legal/data-deletion-en.html app/ app/main.dart.js; do
+          for path in legal/privacy-tr.html legal/privacy-en.html legal/data-deletion-tr.html legal/data-deletion-en.html app/ app/main.dart.js admin/ admin/app.js admin/config.js; do
             ok=false
             for attempt in 1 2 3 4 5 6 7 8 9 10; do
               code="$(curl -s -o /dev/null -w '%{http_code}' "$base/$path" || true)"

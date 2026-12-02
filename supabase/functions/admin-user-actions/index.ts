@@ -266,35 +266,78 @@ serve(async (req) => {
 
     switch (action) {
       case 'list_users': {
-        const page = options?.page ?? 1
-        const limit = options?.limit ?? 100
-        
-        const { data, error } = await supabaseAdmin.auth.admin.listUsers({
-          page: page,
-          perPage: limit,
-        })
-        if (error) throw error
-        
-        // Kullanıcıların ban durumu "banned_until" gibi auth alanlarında saklanıyor.
-        result = data.users.map(u => ({
-          id: u.id,
-          email: u.email,
-          createdAt: u.created_at,
-          lastSignInAt: u.last_sign_in_at,
-          bannedUntil: u.banned_until,
-          deleted: u.user_metadata?.deleted === true,
-        }))
+        // WP-950: eskiden yalnız ilk 100 hesap dönüyordu; okul kullanımında
+        // yüzlerce hesap olacak. Sayfalar sonuna kadar gezilir (üst sınır
+        // 50 sayfa = 10.000 hesap) ve profildeki görünen ad eklenir.
+        const perPage = 200
+        const users: Array<Record<string, unknown>> = []
+        for (let page = 1; page <= 50; page++) {
+          const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage })
+          if (error) throw error
+          users.push(...data.users.map(u => ({
+            id: u.id,
+            email: u.email,
+            createdAt: u.created_at,
+            lastSignInAt: u.last_sign_in_at,
+            bannedUntil: u.banned_until,
+            deleted: u.user_metadata?.deleted === true,
+            provider: u.app_metadata?.provider ?? null,
+          })))
+          if (data.users.length < perPage) break
+        }
+        const names = new Map<string, string>()
+        const ids = users.map(u => u.id as string)
+        for (let i = 0; i < ids.length; i += 500) {
+          const { data: profiles, error: profileError } = await supabaseAdmin
+            .from('profiles')
+            .select('id, display_name')
+            .in('id', ids.slice(i, i + 500))
+          if (profileError) throw profileError
+          for (const p of profiles ?? []) names.set(p.id, p.display_name)
+        }
+        result = users.map(u => ({ ...u, displayName: names.get(u.id as string) ?? null }))
         break
       }
-      
+
       case 'send_password_reset': {
+        // WP-950: eskiden `generateLink` çağrılıyordu. O çağrı posta
+        // GÖNDERMEZ, yalnız bağlantı üretir; bağlantı da atılıyordu. Admin
+        // "gönderildi" görüyor, kullanıcıya hiçbir şey gitmiyordu.
         if (!targetUserEmail) throw new Error('Kullanıcı e-postası bulunamadı.')
-        const { error } = await supabaseAdmin.auth.admin.generateLink({
-          type: 'recovery',
-          email: targetUserEmail,
+        const { error } = await supabaseAdmin.auth.resetPasswordForEmail(targetUserEmail, {
+          redirectTo: 'com.manilmax.onlinestudyroom://login-callback',
+        })
+        if (error) {
+          const code = (error as { code?: string }).code ?? ''
+          if (code === 'email_address_not_authorized' || /not authorized/i.test(error.message)) {
+            throw new Error('E-posta servisi henüz bağlı değil, posta gönderilemedi. Bunun yerine "Geçici şifre ver"i kullan.')
+          }
+          if (code === 'over_email_send_rate_limit' || /rate limit/i.test(error.message)) {
+            throw new Error('Saatlik e-posta sınırı doldu. Biraz sonra dene ya da "Geçici şifre ver"i kullan.')
+          }
+          throw error
+        }
+        result = { success: true }
+        break
+      }
+
+      case 'set_temp_password': {
+        // WP-950: e-postaya hiç bağlı olmayan kurtarma yolu. Sunucu rastgele
+        // 10 karakterlik bir şifre üretir, hesaba yazar ve YALNIZ bu yanıtta
+        // admine bir kez döner. Şifre hiçbir yere (denetim kaydı dahil)
+        // yazılmaz. Kullanıcı girişten sonra Hesabım > Şifre değiştir'den
+        // kendi şifresini koyar.
+        // 32 harf: 256'yı tam böler (modulo sapması yok). i/l/o/0 yok,
+        // kâğıda yazılıp okunurken karışmasın.
+        const alphabet = 'abcdefghjkmnpqrstuvwxyz123456789'
+        const bytes = new Uint8Array(10)
+        crypto.getRandomValues(bytes)
+        const tempPassword = Array.from(bytes, b => alphabet[b % alphabet.length]).join('')
+        const { error } = await supabaseAdmin.auth.admin.updateUserById(targetUserId, {
+          password: tempPassword,
         })
         if (error) throw error
-        result = { success: true }
+        result = { success: true, tempPassword }
         break
       }
 
