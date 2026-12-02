@@ -933,12 +933,19 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
         );
       }
     });
-    ref.listen(authStateProvider, (_, next) {
+    ref.listen(authStateProvider, (prev, next) {
       if (next.value == null) {
         unawaited(TimerSyncSignal.clear());
         // WP-431: A hesabından çıkıp B'ye girince A'nın sayacı restore olmaz.
         unawaited(_clearAccountScopedTimerState());
-        if (state.subjectId != null) {
+        // WP-956: A'nın "bugün" süresi (settling*) ve çalışan koşusu B'ye
+        // taşınıyordu. Çıkışta sayaç durumu tümüyle sıfırlanır — ama YALNIZ
+        // gerçek çıkışta (önce bir kullanıcı vardı). Soğuk açılışta auth
+        // henüz yüklenmemişken gelen geçici `null`, prefs'ten geri yüklenen
+        // meşru koşuyu öldürmemeli (bkz. `_awaitAuthRetryWindow`).
+        if (prev?.value != null) {
+          _resetForSignedOut();
+        } else if (state.subjectId != null) {
           state = state.copyWith(clearSubject: true);
         }
       }
@@ -2659,6 +2666,78 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
     } finally {
       _stopInFlight = false;
     }
+  }
+
+  /// WP-956: çıkış düğmesi bunu `signOut`'tan ÖNCE çağırır. Çalışan koşu
+  /// hâlâ bu hesabın oturumu açıkken kaydedilip durdurulur; böylece süre
+  /// kaybolmaz ve bir sonraki hesaba taşınmaz.
+  ///
+  /// Ayna koşu (sahibi başka cihaz) DURDURULMAZ: kullanıcı ortak bir
+  /// tabletten çıkıyor diye telefonundaki sayacı kapatmak yanlış olurdu.
+  /// O durumda yalnız bu cihazdaki projeksiyon düşer.
+  Future<void> stopBeforeSignOut() async {
+    if (!state.isRunning) return;
+    if (state.isGlobalTimerMirror) {
+      _resetForSignedOut();
+      return;
+    }
+    try {
+      // Çıkış düğmesi kullanıcının parmağıdır (WP-599 kaynak sözleşmesi).
+      await stop(trigger: TimerJournalTriggers.userButton);
+    } catch (_) {
+      // Kayıt yazılamasa da çıkış sürmeli; sıfırlama dinleyicide yapılır.
+    }
+  }
+
+  /// WP-956: oturum kapandı — bu hesaba ait sayaç izi bırakılmaz.
+  ///
+  /// Kullanıcı ayarları (mod, pomodoro süreleri) cihaza aittir, korunur.
+  /// Çalışan bir koşu buraya kadar gelmişse ([stopBeforeSignOut] çağrılmadan,
+  /// ör. oturum süresi doldu) oturum yazılamaz (kullanıcı yok); koşu yerelde
+  /// ve native tarafta düşürülür, sunucudaki koşuyu kira süpürücüsü kapatır.
+  void _resetForSignedOut() {
+    final wasRunning = state.isRunning;
+    final startedAt = state.startedAt;
+    _tick?.cancel();
+    _tick = null;
+    if (wasRunning) {
+      _stoppedStartedAtMs = startedAt?.millisecondsSinceEpoch;
+      _journalTransition(
+        event: TimerJournalEvents.runTerminal,
+        reason: TimerJournalReasons.userAction,
+        outcome: state.isGlobalTimerMirror
+            ? TimerJournalOutcomes.localOnly
+            : TimerJournalOutcomes.ghostNoSession,
+        origin: state.isGlobalTimerMirror
+            ? TimerJournalOrigins.mirror
+            : TimerJournalOrigins.app,
+        elapsedSeconds: _visibleElapsedSeconds,
+      );
+    }
+    _lastRunEndedAt = null;
+    _restartConfirmationArmed = false;
+    state = state.copyWith(
+      isRunning: false,
+      isStopping: false,
+      clearStartedAt: true,
+      clearSubject: true,
+      phase: TimerPhase.work,
+      cycle: 1,
+      accumulatedSeconds: 0,
+      clearLiveRun: true,
+      clearGlobalTimerMirror: true,
+      clearGlobalTimerStoppedRemotelyAt: true,
+      verification: TimerVerification.idle,
+      clearSettling: true,
+    );
+    if (!wasRunning) return;
+    _clearActiveTimer();
+    ref
+        .read(sharedPreferencesProvider)
+        .setString(TimerForegroundService.fgModeKey, 'idle');
+    unawaited(TimerForegroundService.discardProjection());
+    unawaited(ref.read(timerNotificationServiceProvider).cancel());
+    unawaited(_syncTimerWidget());
   }
 
   /// WP-379: Aynadaki Durdur, yerel kapatma değil global koşu komutudur.

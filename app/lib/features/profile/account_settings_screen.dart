@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../core/widgets/safe_screen_padding.dart';
 import '../../data/models/account_deletion_status.dart';
 import '../../data/providers/auth_providers.dart';
+import '../../data/providers/study_providers.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../auth/password_reset_platform.dart';
 import '../auth/password_rules.dart';
@@ -264,6 +265,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     // Doğrusu: çıkışı **olmuş say** (yereldeki oturum gitti), ama sessizce
     // "her şey yolunda" da deme — kapatılamayan şey diğer cihazlardaki
     // oturumdur ve kullanıcı bunu bilmeli.
+    // WP-956: çalışan sayaç çıkıştan ÖNCE bu hesaba kaydedilip durdurulur.
+    await ref.read(studyTimerProvider.notifier).stopBeforeSignOut();
     var serverNotified = true;
     try {
       await ref.read(authRepositoryProvider).signOut();

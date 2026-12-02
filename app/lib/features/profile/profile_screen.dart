@@ -11,6 +11,7 @@ import '../../core/widgets/app_pull_to_refresh.dart';
 import '../../core/widgets/crowned_avatar.dart';
 import '../../core/widgets/safe_screen_padding.dart';
 import '../../data/providers/auth_providers.dart';
+import '../../data/providers/study_providers.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../core/tour/tour_host.dart';
 import '../desktop/desktop_page_scaffold.dart';
@@ -57,6 +58,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _signOut() async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
+    // WP-956: çalışan sayaç çıkıştan ÖNCE bu hesaba kaydedilip durdurulur.
+    await ref.read(studyTimerProvider.notifier).stopBeforeSignOut();
     var serverNotified = true;
     try {
       await ref.read(authRepositoryProvider).signOut();
