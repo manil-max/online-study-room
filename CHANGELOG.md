@@ -4,6 +4,17 @@ Sürüm notlarının kullanıcıya görünen ana kaynağı burasıdır. Uygulama
 `app/assets/release_notes.json`, GitHub Release body ve Ayarlar > Güncelleme
 notları ekranı bu metinle aynı kararları yansıtmalıdır.
 
+## [v91 / 1.0.91+91] - 2026-12-02
+
+### Yenilikler
+
+- Web uygulamasında bildirimler açıldı (iPhone'da ana ekrana eklenen uygulama dahil).
+- Web uygulaması, öğretmen ve yönetim sayfaları uygulamanın kamp ateşi logosunu kullanıyor.
+
+### Düzeltmeler
+
+- Giriş ve kayıt ekranı sadeleşti: uzun aydınlatma paragrafı kalktı; "Aydınlatma metni" ve "Kullanım koşulları" bağlantıları ile yaş beyanı yerinde.
+
 ## [v90 / 1.0.90+90] - 2026-12-02
 
 ### Yenilikler

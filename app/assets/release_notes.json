@@ -3,6 +3,30 @@
   "source": "Kullanıcıya gösterilen sürüm notları; iç değişiklik geçmişi tooling/release/release_notes_technical.json dosyasındadır.",
   "releases": [
     {
+      "versionName": "1.0.91",
+      "buildNumber": 91,
+      "channel": "stable",
+      "date": "2026-12-02",
+      "title": "1.0.91: Web bildirimleri ve yeni simgeler",
+      "highlights": [
+        "Web uygulamasında bildirimler açıldı (iPhone ana ekran uygulaması dahil).",
+        "Web sayfaları uygulamanın kamp ateşi logosunu kullanıyor."
+      ],
+      "fixes": [
+        "Giriş ve kayıt ekranı sadeleşti; aydınlatma metni ve kullanım koşulları bağlantıları yerinde."
+      ],
+      "notes": [],
+      "titleEn": "1.0.91: Web notifications and new icons",
+      "highlightsEn": [
+        "Notifications now work in the web app (including the iPhone home screen app).",
+        "Web pages now use the app's campfire logo."
+      ],
+      "fixesEn": [
+        "Simpler sign-in and sign-up screen; privacy notice and terms links are still there."
+      ],
+      "notesEn": []
+    },
+    {
       "versionName": "1.0.90",
       "buildNumber": 90,
       "channel": "stable",

@@ -3,6 +3,19 @@
   "source": "CHANGELOG.md + locale fields (titleEn/highlightsEn/…)",
   "releases": [
     {
+      "versionName": "1.0.91",
+      "buildNumber": 91,
+      "channel": "stable",
+      "date": "2026-12-02",
+      "title": "v91: WP-951, WP-966..WP-968",
+      "highlights": [
+        "WP-951: web push enabled. WP-968: web/ogretmen/admin icons from store_logo. WP-967: authLegalNotice paragraph removed (links + age checkbox kept).",
+        "WP-966: monthly report collector (collect-reports) via activation workflow, cron 0154; staging and production at 0154."
+      ],
+      "fixes": [],
+      "notes": []
+    },
+    {
       "versionName": "1.0.90",
       "buildNumber": 90,
       "channel": "stable",
