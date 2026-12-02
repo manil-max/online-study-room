@@ -22,7 +22,7 @@ import '../../data/repositories/presence_repository.dart';
 /// `--dart-define=ROLLOUT_PRESENCE_MODE=legacy|shadow|projection`
 const String _presenceModeName = String.fromEnvironment(
   'ROLLOUT_PRESENCE_MODE',
-  defaultValue: 'shadow',
+  defaultValue: 'projection',
 );
 
 /// Build zamanı override:
@@ -39,12 +39,16 @@ const GlobalTimerMode kSafeGlobalTimerMode = GlobalTimerMode.disabled;
 abstract final class RolloutConfig {
   /// Presence okuma/yazma kademesi.
   ///
-  /// Varsayılan **`shadow`**, bilerek `projection` değil: shadow hem legacy
-  /// `presence` tablosuna hem server-derived projeksiyona yazar ve ikisini
-  /// birleştirerek okur. Doğrudan `projection`'a geçmek, **eski sürümde kalan
-  /// kullanıcıların** (yalnız legacy tabloyu okurlar) yeni sürümdekileri
-  /// görememesine yol açardı. Filo tek sürüme geçtiğinde `projection`'a
-  /// yükseltilebilir.
+  /// Varsayılan **`projection`** (WP-963, 2026-12-02). Shadow v51'den beri
+  /// varsayılandı: legacy `presence` + server-derived projeksiyona yazıp ikisini
+  /// birleştirerek okur. Sahadaki her sürüm (≥v51) projeksiyonu okuduğu ve
+  /// legacy'ye tercih ettiği için projection yazarı eski sürümlerden de görünür;
+  /// shadow yazarlar projeksiyona da yazdığı için projection okuyucu onları
+  /// görür. Kazanç: legacy stream ve yazım kalkar, presence realtime mesajları
+  /// ve grup başına kanal sayısı yarıya iner (okul yükü, WP-953/962).
+  /// Kalan tek risk v51 öncesi (yalnız legacy okuyan) istemcidir; 2026-12-02
+  /// itibarıyla son 30 günde böyle istemci yok. Geri dönüş: `shadow` ile yeni
+  /// sürüm ya da `--dart-define=ROLLOUT_PRESENCE_MODE=shadow`.
   static PresenceProjectionMode get presenceMode =>
       _parsePresenceMode(_presenceModeName);
 

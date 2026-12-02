@@ -13,10 +13,11 @@ import 'package:online_study_room/data/repositories/presence_repository.dart';
 /// olduğunu, hem de yanlış yazılmış bir değerin sessizce açık kalmadığını
 /// kilitler.
 void main() {
-  test('varsayılan presence kademesi shadow — eski sürümdekiler kör kalmasın', () {
-    // projection'a doğrudan geçmek, legacy tabloyu okuyan eski istemcileri
-    // görünmez yapardı. shadow ikisine de yazar, ikisinden de okur.
-    expect(RolloutConfig.presenceMode, PresenceProjectionMode.shadow);
+  test('varsayılan presence kademesi projection — legacy yayın yükü kalktı', () {
+    // WP-963: sahadaki her sürüm (≥v51, shadow) projeksiyonu okuyup legacy'ye
+    // tercih ediyor; projection yazarı eski sürümlerden de görünür. Legacy
+    // stream/yazım kalkınca presence realtime mesajları yarıya iner.
+    expect(RolloutConfig.presenceMode, PresenceProjectionMode.projection);
   });
 
   test('varsayılan global timer kademesi foregroundMirror — gerçekten aynalar', () {
