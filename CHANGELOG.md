@@ -4,6 +4,21 @@ Sürüm notlarının kullanıcıya görünen ana kaynağı burasıdır. Uygulama
 `app/assets/release_notes.json`, GitHub Release body ve Ayarlar > Güncelleme
 notları ekranı bu metinle aynı kararları yansıtmalıdır.
 
+## [v90 / 1.0.90+90] - 2026-12-02
+
+### Yenilikler
+
+- Bilgisayarda ve web'de "Şifremi unuttum" artık e-postaya gelen kodla çalışıyor; kod ekranı e-posta dolu açılıyor.
+- Yeni şifreler en az 8 karakter (kayıt, şifre değiştirme, sıfırlama). Mevcut 6-7 karakterli şifrelerle giriş sürüyor.
+
+### Düzeltmeler
+
+- Aynı cihazda hesap değişince önceki hesabın sayacı ve "bugün" süresi yeni hesaba taşınmıyor; çıkışta çalışan sayaç önceki hesaba kaydedilip duruyor.
+- Kamp ateşi ve çadır listesinde adlar doğal sırada ("Öğrenci 4", "Öğrenci 10"dan önce).
+- Hesap silme tarihi senin dilinde, okunur tarih ve saat olarak görünüyor.
+- Tanıtım turunda ilk "Atla" tüm turları kapatıyor.
+- Canlı durum daha az veriyle güncelleniyor; kalabalık sınıflarda bağlantı daha hafif.
+
 ## [v89 / 1.0.89+89] - 2026-12-02
 
 Beta kanalı kapandı; beta-v8801 ve beta-v8802 içeriği de bu sürümdedir.

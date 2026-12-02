@@ -3,6 +3,36 @@
   "source": "Kullanıcıya gösterilen sürüm notları; iç değişiklik geçmişi tooling/release/release_notes_technical.json dosyasındadır.",
   "releases": [
     {
+      "versionName": "1.0.90",
+      "buildNumber": 90,
+      "channel": "stable",
+      "date": "2026-12-02",
+      "title": "1.0.90: Bilgisayarda kodla şifre sıfırlama ve hesap değişimi düzeltmesi",
+      "highlights": [
+        "Bilgisayarda ve web'de \"Şifremi unuttum\" e-postaya gelen kodla çalışıyor.",
+        "Yeni şifreler en az 8 karakter; mevcut şifrelerle giriş sürüyor."
+      ],
+      "fixes": [
+        "Aynı cihazda hesap değişince önceki hesabın sayacı ve günlük süresi yeni hesaba geçmiyor.",
+        "Kamp ateşinde adlar doğal sırada; hesap silme tarihi okunur biçimde.",
+        "Tanıtım turunda ilk \"Atla\" tüm turları kapatıyor.",
+        "Canlı durum daha az veriyle güncelleniyor; kalabalık sınıflarda bağlantı daha hafif."
+      ],
+      "notes": [],
+      "titleEn": "1.0.90: Password reset by code on desktop and account switch fix",
+      "highlightsEn": [
+        "\"Forgot password\" on desktop and web now works with a code sent by email.",
+        "New passwords need at least 8 characters; existing passwords still sign in."
+      ],
+      "fixesEn": [
+        "Switching accounts on the same device no longer carries the previous account's timer and daily total over.",
+        "Names at the campfire sort naturally; the account deletion date is shown in a readable format.",
+        "The first \"Skip\" in the app tour now turns off all tours.",
+        "Live status uses less data; the connection is lighter in big classes."
+      ],
+      "notesEn": []
+    },
+    {
       "versionName": "1.0.89",
       "buildNumber": 89,
       "channel": "stable",
