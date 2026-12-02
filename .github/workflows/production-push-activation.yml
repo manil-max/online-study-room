@@ -89,7 +89,8 @@ jobs:
           trap 'rm -f "$secret_file"' EXIT
           supabase secrets set \
             --project-ref "$PRODUCTION_SUPABASE_PROJECT_REF" \
-            --env-file "$secret_file"
+            --env-file "$secret_file" \
+            --yes
 
       - name: Deploy production dispatcher
         shell: bash
@@ -98,7 +99,8 @@ jobs:
           supabase functions deploy dispatch-push \
             --project-ref "$PRODUCTION_SUPABASE_PROJECT_REF" \
             --use-api \
-            --no-verify-jwt
+            --no-verify-jwt \
+            --yes
 
       - name: Configure private dispatcher runtime
         shell: bash

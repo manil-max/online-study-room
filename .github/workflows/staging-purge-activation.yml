@@ -100,7 +100,8 @@ jobs:
           trap 'rm -f "$secret_file"' EXIT
           supabase secrets set \
             --project-ref "$STAGING_SUPABASE_PROJECT_REF" \
-            --env-file "$secret_file"
+            --env-file "$secret_file" \
+            --yes
           printf 'PURGE_CRON_SECRET=%s\n' "$secret" >> "$GITHUB_ENV"
 
       - name: Deploy staging purge worker
@@ -110,7 +111,8 @@ jobs:
           supabase functions deploy purge-accounts \
             --project-ref "$STAGING_SUPABASE_PROJECT_REF" \
             --use-api \
-            --no-verify-jwt
+            --no-verify-jwt \
+            --yes
 
       # 🔴 WP-625: Admin panelinin SUNUCU tarafi hicbir is akisinda deploy
       # edilmiyordu; ayrintili gerekce production ikizinde. Staging'de de
@@ -125,10 +127,12 @@ jobs:
           set -euo pipefail
           supabase functions deploy admin-user-actions \
             --project-ref "$STAGING_SUPABASE_PROJECT_REF" \
-            --use-api
+            --use-api \
+            --yes
           supabase functions deploy admin-operations \
             --project-ref "$STAGING_SUPABASE_PROJECT_REF" \
-            --use-api
+            --use-api \
+            --yes
 
       - name: Configure private purge runtime
         shell: bash
