@@ -1,0 +1,188 @@
+name: Report Collector Activation
+
+# 🔴 Bu is akisinin varlik sebebi (WP-966): `monthly-report-collector` cron'u
+# 2026-10/11/12 kosularinda `url` null ile patladi. URL ve anahtari
+# `app.settings.*` GUC'larindan okuyordu; bunlar hicbir ortamda tanimli degil.
+# `0154` isi push/purge ile ayni desene tasidi: cron
+# `_request_scheduled_collect_reports()` cagirir, o da
+# `report_collector_runtime_config` satirini okur ve satir yoksa SESSIZCE
+# cikar. Bu is akisi zincirin kalan halkalarini baglar:
+#   1. `CRON_SECRET` Edge secret'ini bu kosumda uretir ve yazar,
+#   2. `collect-reports`'u deploy eder,
+#   3. `{"action":"configure_collector"}` ile runtime config satirini yazdirir.
+#
+# `CRON_SECRET`'i yalniz `collect-reports` ve `send-report` okur. `0154`
+# oncesi hicbir cagiran bu degeri gercekten gondermiyordu (GUC tanimsizdi),
+# yani dondurmek calisan hicbir seyi kirmaz. Purge kendi
+# `PURGE_CRON_SECRET`'ini kullanir; ona dokunulmaz.
+#
+# ⚠️ ON SART: `0154` hedef veritabanina uygulanmis olmali. Uygulanmamissa
+# yapilandirma adimi `configure_collector_failed` basar ve is akisi kirmizi
+# biter; secret yine de Edge'e yazilmis olur (zararsiz, tekrar kosturulabilir).
+#
+# ⚠️ Bu is akisi HICBIR rapor toplamaz ve HICBIR e-posta kuyruga yazmaz.
+# Ilk gercek toplama ayin 2'si 06:00 UTC cron kosusudur.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Hangi Supabase projesi aktive edilecek.
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+      expected_git_sha:
+        description: Aktive edilecek tam main commit SHA'si.
+        required: true
+        type: string
+      confirm_production:
+        description: >-
+          Yalniz target=production icin: tam olarak PRODUCTION yaz.
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: report-collector-activation-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  activate:
+    name: Activate ${{ inputs.target }} monthly report collector
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.target }}
+    # Elle girilen hicbir deger kabuk kaynak koduna gomulmez; hepsi `env:` ile gecer.
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      TARGET: ${{ inputs.target }}
+      EXPECTED_GIT_SHA: ${{ inputs.expected_git_sha }}
+      CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+      PROJECT_REF: ${{ inputs.target == 'production' && vars.PRODUCTION_SUPABASE_PROJECT_REF || vars.STAGING_SUPABASE_PROJECT_REF }}
+      SUPABASE_URL: ${{ inputs.target == 'production' && secrets.PRODUCTION_SUPABASE_URL || secrets.STAGING_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ inputs.target == 'production' && secrets.PRODUCTION_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify activation contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET" = "production" && "$CONFIRM_PRODUCTION" != "PRODUCTION" ]]; then
+            echo "Production activation needs confirm_production=PRODUCTION."
+            exit 1
+          fi
+          [[ "$EXPECTED_GIT_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "expected_git_sha must be a full SHA"
+            exit 1
+          }
+          [[ "$GITHUB_SHA" = "$EXPECTED_GIT_SHA" ]] || {
+            echo "The checked-out commit does not match expected_git_sha"
+            exit 1
+          }
+          for value in SUPABASE_ACCESS_TOKEN PROJECT_REF SUPABASE_URL SUPABASE_ANON_KEY; do
+            [[ -n "${!value}" ]] || { echo "Missing required configuration: $value"; exit 1; }
+          done
+          [[ "$PROJECT_REF" =~ ^[a-z0-9]{20}$ ]] || { echo "Invalid project ref"; exit 1; }
+          [[ "$SUPABASE_URL" = "https://$PROJECT_REF.supabase.co" ]] || {
+            echo "URL/project ref mismatch for $TARGET"
+            exit 1
+          }
+          [[ -f supabase/migrations/0154_report_collector_runtime_config.sql ]] || {
+            echo "This commit does not carry 0154; activation needs it."
+            exit 1
+          }
+          echo "Report collector activation contract verified: $TARGET ($PROJECT_REF)."
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # Secret bu kosumda uretilir ve iki yere yazilir: Edge ortami (burada)
+      # ve `0154` runtime config (configure_collector ile, fonksiyon kendi
+      # ortamindan okur). Baska hicbir yerde saklanmaz, loga yazilmaz.
+      - name: Generate and set the report cron Edge secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          secret="$(openssl rand -base64 48 | tr -d '\n=+/' | cut -c1-56)"
+          echo "::add-mask::$secret"
+          secret_file="$RUNNER_TEMP/odak-kampi-report-cron.env"
+          printf 'CRON_SECRET=%s\n' "$secret" > "$secret_file"
+          trap 'rm -f "$secret_file"' EXIT
+          supabase secrets set \
+            --project-ref "$PROJECT_REF" \
+            --env-file "$secret_file" \
+            --yes
+          printf 'REPORT_CRON_SECRET=%s\n' "$secret" >> "$GITHUB_ENV"
+
+      # `--no-verify-jwt`: cron `pg_net` ile yalniz `x-cron-secret` gonderir,
+      # JWT tasimaz. Fonksiyonun kendi `authorizeCron` kapisi secret ya da
+      # service_role ister; son adim kapinin kapali oldugunu dogrular.
+      - name: Deploy collect-reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase functions deploy collect-reports \
+            --project-ref "$PROJECT_REF" \
+            --use-api \
+            --no-verify-jwt \
+            --yes
+
+      - name: Configure report collector runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Taze deploy rota isinirken kisa sure 503 donebilir; yalniz bu
+          # idempotent yapilandirma cagrisi yeniden denenir.
+          configured=false
+          last=''
+          for attempt in {1..12}; do
+            last="$(curl --silent --show-error \
+              -X POST "$SUPABASE_URL/functions/v1/collect-reports" \
+              -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              -H 'Content-Type: application/json' \
+              -H "x-cron-secret: $REPORT_CRON_SECRET" \
+              --data '{"action":"configure_collector"}' || true)"
+            echo "configure_collector response (attempt $attempt/12): $(printf '%s' "$last" | jq -c '{configured, error}' 2>/dev/null || echo 'non-json')"
+            if printf '%s' "$last" | jq -e '.configured == true' >/dev/null 2>&1; then
+              configured=true
+              break
+            fi
+            # Kalici hatalar yeniden denenmez.
+            if printf '%s' "$last" | jq -e '.error == "cron_secret_missing" or .error == "configure_collector_failed"' >/dev/null 2>&1; then
+              break
+            fi
+            sleep 5
+          done
+          if [[ "$configured" = true ]]; then
+            echo "RESULT: configured"
+          else
+            echo "RESULT: $(printf '%s' "$last" | jq -r '.error // "not_configured"' 2>/dev/null || echo not_configured)"
+            echo "configure_collector_failed => 0154 bu veritabanina uygulanmamis olabilir."
+            exit 1
+          fi
+
+      - name: Verify the cron gate stays closed without the secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            -X POST "$SUPABASE_URL/functions/v1/collect-reports" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H 'Content-Type: application/json' \
+            --data '{"action":"configure_collector"}')"
+          [[ "$code" = "401" ]] || {
+            echo "Expected 401 without x-cron-secret, got $code: the gate is open."
+            exit 1
+          }
+          echo "collect-reports gate closed without secret (401). Activation verified for $TARGET."
