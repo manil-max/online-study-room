@@ -21,6 +21,7 @@ on:
       - 'docs/legal/**'
       - 'scripts/build_legal_site.py'
       - '.github/workflows/legal-site.yml'
+      - 'app/web/**'
   workflow_dispatch:
     inputs:
       web_tag:
