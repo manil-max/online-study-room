@@ -1,0 +1,26 @@
+# DURUM — online-study-room
+Son güncelleme: 2026-12-03
+
+## Açık işler
+- Yayın: v91 (1.0.91+91, etiket 8362c48b) Release 6/6 + web (/app, /admin, /ogretmen) yeşil. Play: 2026-12-02 22:52 sohbetine göre v90 iptal sayıldı, v91 production'a yüklendi, Google incelemesinde (1-3 gün). `progress.md` Play satırı hâlâ "v90 incelemede, v91 bekliyor" diyor → bayat, güncellenmeli.
+- 0155 (iç XP yardımcılarının anon/authenticated erişimi kapatma) commit'lendi (857c825, 2026-12-03); staging/production'a uygulandığı ve push edildiği (belirsiz). progress.md'de DB head hâlâ 0145 yazıyor (bayat); sohbetlerde 0154'e kadar uygulandı (production aktive, staging configure eksik).
+- WP-966 aylık rapor toplayıcı: staging'de "configure" adımı eksik (f5f737e).
+- WP-951 web bildirimleri açıldı ama gerçek cihazda (iPhone/Chrome) bildirim gelişi hiç denenmedi.
+- iOS/App Store bloğu (WP-900…919): hazırlık yapıldı, sahibin Apple hesabı adımları bekliyor; geçici çözüm olarak iPhone'lular web uygulamasını kullanıyor.
+- Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
+- Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
+- Staging Supabase JWT/API anahtar sorunu (PGRST303) çözülmedi (belirsiz).
+## Çalışan alt ajanlar
+- (yok)
+## Bekleyen onaylar
+- Play'de v91 incelemesinin sonucu (Google; sahip izler).
+- Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
+- 0155'in production'a uygulanması ve push: sahibin açık "uygula/gönder" sözü gerekir (belirsiz: verilmiş mi).
+## Son kararlar
+- 2026-12-02 — Uygulamada öğretmene özel özellik yok; öğretmen yalnız salt-okunur /ogretmen/ izleme sayfasını kullanır; grup kapasite UI'ı yok.
+- 2026-12-02 — "Gmail/SMTP şifresi" ve "yazılı onay" konularını bir daha açma (sahip sert uyardı, hafızaya yazıldı). Parola/anahtar asla ajan tarafından alanlara girilmez.
+- 2026-12-02 — v90'u bekleme, doğrudan v91'i Play'e yükle (yapıldı).
+- 2026-12-02 — Giriş/kayıt ekranındaki aydınlatma paragrafı kaldırıldı (WP-967); eski ikon yerine kamp ateşi logosu web simgesi (WP-968).
+- 2026-12-02 — Web sürümü iPhone'lu öğrenciler için geçici yol; web bildirimleri yapıldı (WP-951).
+- 2026-12-02 — Sahip kısa, sade Türkçe ister; soru sorulmasından hoşlanmaz; "sürümleri çıkar" denince sormadan çıkar. Prod değişikliği için doğrudan sahip onayı şart (başka oturumdan aktarılan onay geçmez).
+- Kural: tek dal main, her WP tek commit, yalnız SAHİP yolları stage'lenir (.agents/AGENTS.md).
