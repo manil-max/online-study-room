@@ -1,6 +1,6 @@
 # progress.md — Canlı Durum
 
-> Son güncelleme: **2026-09-18** · Saat dilimi: **Europe/Istanbul**
+> Son güncelleme: **2026-12-03** · Saat dilimi: **Europe/Istanbul**
 > Güncel durum, aktif iş ve kabul kuyruğunun tek kaynağı bu dosyadır.
 > Kurallar: [.agents/AGENTS.md](.agents/AGENTS.md) + [Kalite Programı](docs/KALITE-PROGRAMI.md).
 > Önceki WP kartları, kanıtlar ve yayın kayıtları kayıpsız [tarihçede](progress-history-2026-09-11.md).
@@ -12,12 +12,12 @@
 |---|---|---|
 | Son kayıtlı yayın | **v91 · 1.0.91+91**, etiket commit'i `8362c48b` | 2026-12-02 sahip GO; Release `46956199591` 6/6, CI `46947639011`, DB Gates `46947639389`, l10n `46947342252`, web Legal Site `46964463215` (web_tag=v91, /app/ 1.0.91+91). İçerik: WP-951 web bildirimleri, WP-968 web simgeleri, WP-967 giriş aydınlatma paragrafı kalktı, WP-966 aylık rapor toplayıcı (0154). Önceki: v90 (`28bbda6f`, Release `46931620843`), v89 (`c61966ae`) |
 | v87 release koşumu | **35351214943** (stable) + **35351213314** (beta): ikisi de 6/6 | İlk deneme 35346868347 KIRMIZI (WP-846 satırı CI manifestinde); düzeltme `3ab99b46` |
-| Play | **production 90, completed (incelemede)** (play-upload `46935116028`, 2026-12-02); **v91 yüklenmedi, bekliyor** | v90 onaylanınca v91 yüklenecek (tek paket kuralı) |
-| Veritabanı | Repo, staging ve production head **0145** (WP-922 yeni hesap hedefi 120 dk) | Staging dry-run `35934183562` (75 pgTAP / 1086 PASS), apply `35934465021`; production dry-run `35934772275`, apply `35935050810` (0145\|0145\|0145); kapılar yeniden kilitli |
+| Play | **production 91 (1.0.91+91), Google incelemesinde** (2026-12-02 yüklendi) | v90 iptal sayıldı (sahip kararı 2026-12-02: v90'ı bekleme, doğrudan v91). Önceki: v90 play-upload `46935116028` |
+| Veritabanı | Repo head **0155**; production **0155** (2026-12-03 sahip onayıyla uygulandı ve doğrulandı); staging **0155'e getiriliyor (2026-12-03)** | 0146–0155 doğrudan SQL ile uygulandı (schema_migrations kaydı yok): 0149 `ac915a7`, 0150 `c3a7933`, 0151 `7f2224b`/`63cd0d6`, 0153 `c58a811`, 0154 `f5f737e` (staging configure eksik, PGRST303), 0155 `857c825`. Son workflow'lu apply 0145 (production `35935050810`) |
 | Kapılar | staging deploy/release **false/false**; production deploy/release **false/true** | Kodda doğrulandı. Production release için ayrı somut GO gerekir; açık bayrak tek başına izin değildir |
 | Son yayımlanan Edge düzeltmesi | Yönetimde ad sıfırlamayı geri alma | Staging `34158924034`, production `34158977501`; önceki yayın kaydı, bu tur yeniden deploy yok |
 | Çalışma modeli | Tek lider + atanan ayrık dosyalarda alt ajan | Tek dal `main`; 2026-09-14 sahip emriyle push, DB deploy ve v84 yayını yapıldı |
-| Son ayrılan WP | **WP-952** (949–950, 952 başka oturumda) | beta-v8802 (v8801 CI'da WP-929 Roboto yüzünden düştü). Play: v88 production'da; v89 = tek paket (sahip onayı bekleniyor) |
+| Son ayrılan WP | **WP-968** | git log: `ed1023c` (WP-968 web simgeleri); WP-964…967 v90/v91 içinde |
 | iOS bloğu (ayrı oturum) | **WP-900…WP-919** | 2026-09-22 App Store hazırlığı paralel oturumda; bu aralık yalnız iOS işlerine ayrıldı (numara çakışmasın). Genel sayaç WP-875'ten devam eder |
 
 **Kanıt sınırı:** Kod/test/yayın başarısı cihaz kabulü değildir. Bu tur başlarken
