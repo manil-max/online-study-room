@@ -16,6 +16,7 @@ Son güncelleme: 2026-12-03
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
 ## Son kararlar
+- 2026-12-03 — Bulutta açılmış eski "Rakip uygulamaları analiz etme" sohbeti kapatıldı; çıktısı depoda: docs/RAKIPANALIZI.md ve docs/RAKIPANALIZI-DEGERLENDIRME.md (Tem–Ağu 2026). Rakip konusu sorulursa önce bunları okut.
 - 2026-12-02 — Uygulamada öğretmene özel özellik yok; öğretmen yalnız salt-okunur /ogretmen/ izleme sayfasını kullanır; grup kapasite UI'ı yok.
 - 2026-12-02 — "Gmail/SMTP şifresi" ve "yazılı onay" konularını bir daha açma (sahip sert uyardı, hafızaya yazıldı). Parola/anahtar asla ajan tarafından alanlara girilmez.
 - 2026-12-02 — v90'u bekleme, doğrudan v91'i Play'e yükle (yapıldı).
