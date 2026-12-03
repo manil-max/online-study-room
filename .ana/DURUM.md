@@ -18,6 +18,9 @@ Son güncelleme: 2026-12-03
 ## Çalışan alt ajanlar
 - (yok)
 ## Bekleyen onaylar
+- yks_okuyucu rolü: DOKUNMA. Baş Ana Denetçi, Bir Kuşun Rotası projesine soruyor; doğrulanınca prod'daki haliyle birebir belge-migration olarak repoya eklenecek.
+- Staging restart: sahip bilgisayar başındayken yapacak (acil değil). Sonra WP-966 staging configure çalıştırılacak. Geçici legacy JWT çözümü istenmiyor.
+- Play v91: beklemede.
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
 ## Son kararlar
