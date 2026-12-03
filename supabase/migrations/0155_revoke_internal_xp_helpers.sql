@@ -1,4 +1,5 @@
--- 0155: İç XP/başarım yardımcıları istemciden çağrılamasın.
+-- 0155_revoke_internal_xp_helpers.sql
+-- İç XP/başarım yardımcıları istemciden çağrılamasın.
 --
 -- Sorun: Bu SECURITY DEFINER fonksiyonlar kimlik kontrolü yapmıyor ve
 -- varsayılan PUBLIC yetkisiyle anon/authenticated tarafından
