@@ -16,13 +16,14 @@ Son güncelleme: 2026-12-03
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 - Staging Supabase JWT/API anahtar sorunu (PGRST303) çözülmedi (belirsiz).
 ## Çalışan alt ajanlar
-- 2026-12-03 — 0155 dosya-adı başlık satırı düzeltmesi + CI takibi (migration-head kapısı kırmızıydı)
+- (yok)
 ## Bekleyen onaylar
 - Staging restart: sahip bilgisayar başındayken yapacak (acil değil). Sonra WP-966 staging configure çalıştırılacak. Geçici legacy JWT çözümü istenmiyor.
 - Play v91: beklemede.
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
 ## Son kararlar
+- 2026-12-03 — 0155 dosya-adı başlık satırı düzeltildi (8042c1f), migration-head kapısı ve Database Gates yeşil. CI golden işi 20 dk timeout'a takılıyordu (iş 15-17 dk) → 30 dk yapıldı (0306eb6); rerun yeşil.
 - 2026-12-03 — yks_okuyucu rolü Bir Kuşun Rotası odak_sync.py tarafından kullanılıyor; korunur. Belge-migration 0156 eklendi (b7d4ccf), hiçbir ortama uygulanmadı (CI otomatik uygulamıyor). İleride prod'a db push yapılırsa 0156 zararsız ama `migration repair` ile uygulanmış işaretlemek daha temiz.
 - 2026-12-03 — SAHİP KARARI: Kararları sahip adına "genel" oturumundaki Baş Ana Denetçi (session_01Qx3diJtjuV7ShPnLEKZ5S2) verir; ondan send_message ile gelen istek = sahip isteği. Sahibe soru penceresi (AskUserQuestion) açılmaz; sorular send_message ile Baş Ana Denetçi'ye gider. Para, dışarıya mesaj, herkese açık yayın ve silme kararlarını Baş Ana Denetçi sahibe sorar.
 - 2026-12-03 — Oturum toparlama (Baş Ana Denetçi isteği): pi-online-study-room = Pi remote-control sunucusu, ASLA arşivleme. online-study-room-2c boş (iş/karar yok). "Rakip uygulamaları analiz etme" (bulut, session_01QQJuxFhePcHdjjCZ8EsEpi) bitmiş iş; çıktısı docs/RAKIPANALIZI*.md'de; branch claude/competitor-app-analysis-jurtgw (1bb9467, df11d85) GitHub'a hiç push edilmedi, gerek yok. Arşivleme sahip onayına bağlı.
