@@ -2,6 +2,9 @@
 Son güncelleme: 2026-12-03
 
 ## Açık işler
+- 2026-12-03 — Staging 0155'e getirildi (0146–0154 zaten uygulanmıştı, 0155 execute_sql ile uygulandı, doğrulandı). schema_migrations hem staging hem prod'da 0145'te kalmış (kayıt eksik, şema tamam).
+- WP-966 staging configure BLOKLU: staging'de Edge'e verilen secret key PostgREST'te 401 PGRST303; push dispatcher her dakika claim_failed. Çözüm sahipte: staging API key/JWT secret düzeltilsin, sonra report-collector-activation.yml target=staging çalıştırılsın.
+- Takılı GitHub run 46932732559 (~24 saat queued) iptal edilebilir — Baş Ana Denetçi onayı bekliyor.
 - Yayın: v91 (1.0.91+91, etiket 8362c48b) Release 6/6 + web (/app, /admin, /ogretmen) yeşil. Play: 2026-12-02 22:52 sohbetine göre v90 iptal sayıldı, v91 production'a yüklendi, Google incelemesinde (1-3 gün). `progress.md` Play satırı hâlâ "v90 incelemede, v91 bekliyor" diyor → bayat, güncellenmeli.
 - 0155 (iç XP yardımcılarının anon/authenticated erişimi kapatma): commit 857c825 push edildi; 2026-12-03 sahibin GO'suyla PRODUCTION'a uygulandı ve doğrulandı (anon/authenticated execute yok, service_role var). schema_migrations'a kaydı yok. Staging'e uygulanmadı (staging 0146-0155 geride). progress.md'de DB head hâlâ 0145 yazıyor (bayat); sohbetlerde 0154'e kadar uygulandı (production aktive, staging configure eksik).
 - WP-966 aylık rapor toplayıcı: staging'de "configure" adımı eksik (f5f737e).
@@ -11,8 +14,7 @@ Son güncelleme: 2026-12-03
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 - Staging Supabase JWT/API anahtar sorunu (PGRST303) çözülmedi (belirsiz).
 ## Çalışan alt ajanlar
-- 2026-12-03 — staging'i 0155'e getirme + WP-966 staging configure (yalnız staging)
-- 2026-12-03 — progress.md eskimiş satır temizliği + Play v91 durum okuma
+- (yok)
 ## Bekleyen onaylar
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
