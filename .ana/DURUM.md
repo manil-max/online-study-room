@@ -3,7 +3,7 @@ Son güncelleme: 2026-12-03
 
 ## Açık işler
 - Yayın: v91 (1.0.91+91, etiket 8362c48b) Release 6/6 + web (/app, /admin, /ogretmen) yeşil. Play: 2026-12-02 22:52 sohbetine göre v90 iptal sayıldı, v91 production'a yüklendi, Google incelemesinde (1-3 gün). `progress.md` Play satırı hâlâ "v90 incelemede, v91 bekliyor" diyor → bayat, güncellenmeli.
-- 0155 (iç XP yardımcılarının anon/authenticated erişimi kapatma): commit 857c825 push edildi; 2026-12-03 sahibin GOsuyla PRODUCTIONa uygulandı ve doğrulandı (anon/authenticated execute yok, service_role var). schema_migrationsa kaydı yok. Staginge uygulanmadı (staging 0146-0155 geride). progress.md'de DB head hâlâ 0145 yazıyor (bayat); sohbetlerde 0154'e kadar uygulandı (production aktive, staging configure eksik).
+- 0155 (iç XP yardımcılarının anon/authenticated erişimi kapatma): commit 857c825 push edildi; 2026-12-03 sahibin GO'suyla PRODUCTION'a uygulandı ve doğrulandı (anon/authenticated execute yok, service_role var). schema_migrations'a kaydı yok. Staging'e uygulanmadı (staging 0146-0155 geride). progress.md'de DB head hâlâ 0145 yazıyor (bayat); sohbetlerde 0154'e kadar uygulandı (production aktive, staging configure eksik).
 - WP-966 aylık rapor toplayıcı: staging'de "configure" adımı eksik (f5f737e).
 - WP-951 web bildirimleri açıldı ama gerçek cihazda (iPhone/Chrome) bildirim gelişi hiç denenmedi.
 - iOS/App Store bloğu (WP-900…919): hazırlık yapıldı, sahibin Apple hesabı adımları bekliyor; geçici çözüm olarak iPhone'lular web uygulamasını kullanıyor.
