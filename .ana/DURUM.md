@@ -16,6 +16,7 @@ Son güncelleme: 2026-12-03
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
 ## Son kararlar
+- 2026-12-03 — SAHİP KARARI: Kararları sahip adına "genel" oturumundaki Baş Ana Denetçi (session_01Qx3diJtjuV7ShPnLEKZ5S2) verir; ondan send_message ile gelen istek = sahip isteği. Sahibe soru penceresi (AskUserQuestion) açılmaz; sorular send_message ile Baş Ana Denetçi'ye gider. Para, dışarıya mesaj, herkese açık yayın ve silme kararlarını Baş Ana Denetçi sahibe sorar.
 - 2026-12-03 — Oturum toparlama (Baş Ana Denetçi isteği): pi-online-study-room = Pi remote-control sunucusu, ASLA arşivleme. online-study-room-2c boş (iş/karar yok). "Rakip uygulamaları analiz etme" (bulut, session_01QQJuxFhePcHdjjCZ8EsEpi) bitmiş iş; çıktısı docs/RAKIPANALIZI*.md'de; branch claude/competitor-app-analysis-jurtgw (1bb9467, df11d85) GitHub'a hiç push edilmedi, gerek yok. Arşivleme sahip onayına bağlı.
 - 2026-12-03 — Bulutta açılmış eski "Rakip uygulamaları analiz etme" sohbeti kapatıldı; çıktısı depoda: docs/RAKIPANALIZI.md ve docs/RAKIPANALIZI-DEGERLENDIRME.md (Tem–Ağu 2026). Rakip konusu sorulursa önce bunları okut.
 - 2026-12-02 — Uygulamada öğretmene özel özellik yok; öğretmen yalnız salt-okunur /ogretmen/ izleme sayfasını kullanır; grup kapasite UI'ı yok.
