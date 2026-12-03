@@ -11,7 +11,8 @@ Son güncelleme: 2026-12-03
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 - Staging Supabase JWT/API anahtar sorunu (PGRST303) çözülmedi (belirsiz).
 ## Çalışan alt ajanlar
-- (yok)
+- 2026-12-03 — staging'i 0155'e getirme + WP-966 staging configure (yalnız staging)
+- 2026-12-03 — progress.md eskimiş satır temizliği + Play v91 durum okuma
 ## Bekleyen onaylar
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
