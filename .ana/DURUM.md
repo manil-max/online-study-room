@@ -18,6 +18,7 @@ Son güncelleme: 2026-12-03
 ## Çalışan alt ajanlar
 - (yok)
 ## Bekleyen onaylar
+- BEKLEME MODU: haftalık Claude limiti uyarıda; 2026-12-06 ~05:00'e kadar yeni iş açılmaz (Baş Ana Denetçi kararı).
 - Staging restart: sahip bilgisayar başındayken yapacak (acil değil). Sonra WP-966 staging configure çalıştırılacak. Geçici legacy JWT çözümü istenmiyor.
 - Play v91: beklemede.
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
