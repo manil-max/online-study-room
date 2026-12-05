@@ -1,0 +1,80 @@
+name: Staging Restart
+
+# Tek amacli: YALNIZ staging Supabase projesini yeniden baslatir
+# (Management API: POST /v1/projects/{ref}/restart, govde yok).
+# Ref kod icinde sabittir; girdi olarak alinmaz. Pause/restore/reset ya da
+# veritabani islemi YAPMAZ. Token hicbir zaman ekrana basilmaz.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-restart
+  cancel-in-progress: false
+
+jobs:
+  restart:
+    name: Restart staging Supabase project
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: rskiuyjabyzelqododpa
+      EXPECTED_NAME: online-study-room-staging
+      API: https://api.supabase.com/v1
+    steps:
+      - name: Ref ve adin staging oldugunu dogrula
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "SUPABASE_ACCESS_TOKEN yok"; exit 1; }
+          code=$(curl -sS -o /tmp/project.json -w "%{http_code}" "$API/projects/$REF" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          [ "$code" = "200" ] || { echo "GET project HTTP $code"; exit 1; }
+          got_ref=$(jq -r '.ref // .id // empty' /tmp/project.json)
+          got_name=$(jq -r '.name // empty' /tmp/project.json)
+          got_status=$(jq -r '.status // empty' /tmp/project.json)
+          echo "ref=$got_ref name=$got_name status=$got_status"
+          [ "$got_ref" = "$REF" ] || { echo "Ref eslesmiyor"; exit 1; }
+          [ "$got_name" = "$EXPECTED_NAME" ] || { echo "Ad staging degil"; exit 1; }
+          case "$got_name" in *staging*) ;; *) echo "Ad staging icermiyor"; exit 1;; esac
+
+      - name: Restart cagir
+        shell: bash
+        run: |
+          set -euo pipefail
+          date -u +"restart istegi: %Y-%m-%dT%H:%M:%SZ"
+          code=$(curl -sS -X POST -o /tmp/restart.json -w "%{http_code}" \
+            "$API/projects/$REF/restart" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          echo "restart HTTP $code"
+          case "$code" in 2??) ;; *) head -c 300 /tmp/restart.json; echo; exit 1;; esac
+
+      - name: ACTIVE_HEALTHY olana kadar bekle (en fazla ~10 dk)
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          seen_other=false
+          while :; do
+            now=$(date +%s); elapsed=$((now - start))
+            status=$(curl -sS "$API/projects/$REF" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" | jq -r '.status // "bilinmiyor"')
+            echo "t=${elapsed}s status=$status"
+            if [ "$status" != "ACTIVE_HEALTHY" ]; then
+              seen_other=true
+            elif [ "$seen_other" = true ] || [ "$elapsed" -ge 90 ]; then
+              date -u +"ACTIVE_HEALTHY: %Y-%m-%dT%H:%M:%SZ"
+              exit 0
+            fi
+            if [ "$elapsed" -ge 600 ]; then
+              echo "10 dk icinde ACTIVE_HEALTHY olmadi (son: $status)"
+              exit 1
+            fi
+            sleep 15
+          done
