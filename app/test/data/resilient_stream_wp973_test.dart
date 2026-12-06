@@ -158,7 +158,10 @@ void main() {
       expect(fetches, 2);
       expect(seen, [1, 2]);
 
-      await sub.cancel();
+      // Iptal future'i beklenmez (sahte saat icinde root zone'a bagli
+      // olabilir); temizlik `cancel()` cagrisinda senkron yapilir.
+      unawaited(sub.cancel());
+      await tester.pump();
       binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump(const Duration(seconds: 1));
