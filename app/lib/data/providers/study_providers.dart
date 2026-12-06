@@ -162,7 +162,21 @@ final timerBackgroundHintNoticeProvider =
 /// FCM anlık sinyaldir, teslim garantisi değildir. Uygulama foreground'dayken
 /// bu düşük frekanslı snapshot turu iki açık cihazın FCM kaçırması durumunda da
 /// server-authoritative timer state'inde birleşmesini sağlar.
-const kGlobalTimerForegroundReconcileInterval = Duration(seconds: 5);
+///
+/// WP-969: 5 sn → 30 sn (sunucu yükü 720 → 120 istek/saat/açık cihaz). Uzun
+/// aralığın açtığı "iki cihaz farklı görünür" penceresini, kritik anlarda
+/// beklemeden atılan tur kapatır: uygulama öne gelince (`_onAppResumed`),
+/// kullanıcının kendi Başlat/Durdur'unun yayınından sonra
+/// (`_publishGlobalTimerCommands`), aynadaki Durdur'dan sonra
+/// (`stopMirroredRun`) ve FCM sinyalinde (`TimerSyncSignal`).
+const kGlobalTimerForegroundReconcileInterval = Duration(seconds: 30);
+
+/// WP-969: periyodik turun aralığı. Üretimde daima
+/// [kGlobalTimerForegroundReconcileInterval]; testler 30 sn beklememek için
+/// kısa bir değerle ezer.
+final globalTimerForegroundReconcileIntervalProvider = Provider<Duration>(
+  (ref) => kGlobalTimerForegroundReconcileInterval,
+);
 
 /// WP-373: controller tazelik kirası sunucuda 150 sn'dir; 60 sn'lik tur normal
 /// foreground çalışmada geniş pay bırakır.
@@ -170,7 +184,7 @@ const kGlobalTimerForegroundReconcileInterval = Duration(seconds: 5);
 /// Snapshot turunun aksine bu tur lifecycle'da iptal edilmez; yine de Android
 /// Dart isolate'ini askıya alabilir. `0119` recovery grace bu platform gerçeğini
 /// güvenli biçimde karşılar. Maliyeti saatte 60 istek —
-/// 5 sn'lik snapshot turunun (720/saat) on ikide biri.
+/// 30 sn'lik snapshot turunun (120/saat) yarısı (WP-969 öncesi 5 sn / 720).
 const kGlobalTimerHeartbeatInterval = Duration(seconds: 60);
 
 /// Aktif StudyRepository. Remote katman Supabase veya bellek-içi olabilir;
@@ -1132,7 +1146,7 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
     }
     _globalTimerForegroundRefresh?.cancel();
     _globalTimerForegroundRefresh = Timer.periodic(
-      kGlobalTimerForegroundReconcileInterval,
+      ref.read(globalTimerForegroundReconcileIntervalProvider),
       (_) => unawaited(_reconcileGlobalTimerForeground()),
     );
   }
@@ -1294,6 +1308,9 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
     } catch (_) {
       // Bilinçli yutma: yayın sayacın çalışmasının ön koşulu değildir.
     }
+    // WP-969: periyodik tur 30 sn'ye çıktı; kullanıcının kendi aksiyonundan
+    // sonra sunucu gerçeğini bir sonraki turu beklemeden oku.
+    await _reconcileGlobalTimerForeground();
   }
 
   /// WP-245 (D1): boş/whitespace token'ı `null` sayar. Native FGS, verified
@@ -2781,6 +2798,8 @@ class StudyTimerNotifier extends Notifier<StudyTimerState> {
       if (!_disposed && state.isGlobalTimerMirror && state.isStopping) {
         state = state.copyWith(isStopping: false, clearSettling: true);
       }
+      // WP-969: kabul de ret de olsa sunucu gerçeğini 30 sn beklemeden oku.
+      unawaited(_reconcileGlobalTimerForeground());
     }
   }
 

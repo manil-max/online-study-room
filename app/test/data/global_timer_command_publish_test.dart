@@ -124,14 +124,19 @@ Future<void> _waitUntil(bool Function() condition) async {
 Future<void> _quietWindow() =>
     Future<void>.delayed(const Duration(milliseconds: 120));
 
+/// WP-969: üretim aralığı 30 sn; periyodik davranış testleri 30 sn beklemesin
+/// diye tur aralığı bu kısa değerle ezilir. Üretim değeri ayrıca sabitlenir.
+const _testReconcileInterval = Duration(milliseconds: 400);
+
 void main() {
   // studyTimerProvider.build() bir AppLifecycleListener kurar → binding şart.
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<ProviderContainer> buildContainer(
     GlobalTimerCoordinator Function(Ref ref, SharedPreferences prefs)
-    coordinator,
-  ) async {
+    coordinator, {
+    Duration reconcileInterval = _testReconcileInterval,
+  }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
@@ -147,6 +152,9 @@ void main() {
         globalTimerCoordinatorProvider.overrideWith(
           (ref) => coordinator(ref, prefs),
         ),
+        globalTimerForegroundReconcileIntervalProvider.overrideWithValue(
+          reconcileInterval,
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -161,12 +169,17 @@ void main() {
   }
 
   Future<({ProviderContainer container, _RecordingCoordinator coordinator})>
-  buildRecordingHarness() async {
+  buildRecordingHarness({
+    Duration reconcileInterval = _testReconcileInterval,
+  }) async {
     late _RecordingCoordinator recorder;
-    final container = await buildContainer((ref, prefs) {
-      recorder = _RecordingCoordinator(ref, prefs);
-      return recorder;
-    });
+    final container = await buildContainer(
+      (ref, prefs) {
+        recorder = _RecordingCoordinator(ref, prefs);
+        return recorder;
+      },
+      reconcileInterval: reconcileInterval,
+    );
     recorder.boundAccountAtFlush.clear();
     return (container: container, coordinator: recorder);
   }
@@ -244,13 +257,26 @@ void main() {
       expect(container.read(studyTimerProvider).isRunning, isTrue);
     });
 
+    test('WP-969: periyodik snapshot turu üretimde 30 sn', () async {
+      expect(
+        kGlobalTimerForegroundReconcileInterval,
+        const Duration(seconds: 30),
+      );
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(
+        container.read(globalTimerForegroundReconcileIntervalProvider),
+        kGlobalTimerForegroundReconcileInterval,
+        reason: 'üretim provider değeri sabitten ayrışmamalı',
+      );
+    });
+
     test('açık cihaz snapshot reconcile için yalnız FCM beklemez', () async {
       final harness = await buildRecordingHarness();
       final before = harness.coordinator.foregroundReconcileCount;
 
       await Future<void>.delayed(
-        kGlobalTimerForegroundReconcileInterval +
-            const Duration(milliseconds: 750),
+        _testReconcileInterval + const Duration(milliseconds: 750),
       );
 
       expect(
@@ -276,8 +302,7 @@ void main() {
       final afterPause = harness.coordinator.foregroundReconcileCount;
 
       await Future<void>.delayed(
-        kGlobalTimerForegroundReconcileInterval +
-            const Duration(milliseconds: 750),
+        _testReconcileInterval + const Duration(milliseconds: 750),
       );
       expect(
         harness.coordinator.foregroundReconcileCount,
@@ -297,13 +322,67 @@ void main() {
       final afterResume = harness.coordinator.foregroundReconcileCount;
 
       await Future<void>.delayed(
-        kGlobalTimerForegroundReconcileInterval +
-            const Duration(milliseconds: 750),
+        _testReconcileInterval + const Duration(milliseconds: 750),
       );
       expect(
         harness.coordinator.foregroundReconcileCount,
         greaterThan(afterResume),
         reason: 'öne dönen uygulamada periyodik tur yeniden başlamalı',
+      );
+    });
+
+    /// WP-969: aralık 30 sn olduğu için kritik anlarda tur beklenmez.
+    test('resume periyodik turu beklemeden anında uzlaştırır', () async {
+      // Periyodik tur bu testte hiç dönmez (üretim 30 sn): ölçülen artış
+      // yalnız resume'un kendi turundan gelebilir.
+      final harness = await buildRecordingHarness(
+        reconcileInterval: kGlobalTimerForegroundReconcileInterval,
+      );
+      final binding = TestWidgetsFlutterBinding.ensureInitialized();
+
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await _quietWindow();
+      final before = harness.coordinator.foregroundReconcileCount;
+
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _waitUntil(
+        () => harness.coordinator.foregroundReconcileCount > before,
+      );
+
+      expect(harness.coordinator.foregroundReconcileCount, greaterThan(before));
+    });
+
+    test('Başlat ve Durdur yayından sonra anında uzlaştırır', () async {
+      final harness = await buildRecordingHarness(
+        reconcileInterval: kGlobalTimerForegroundReconcileInterval,
+      );
+      final notifier = harness.container.read(studyTimerProvider.notifier);
+      final beforeStart = harness.coordinator.foregroundReconcileCount;
+
+      notifier.start();
+      await _waitUntil(
+        () => harness.coordinator.foregroundReconcileCount > beforeStart,
+      );
+      expect(
+        harness.coordinator.foregroundReconcileCount,
+        greaterThan(beforeStart),
+        reason: 'Başlat sonrası tur 30 sn beklememeli',
+      );
+      await _quietWindow();
+      final beforeStop = harness.coordinator.foregroundReconcileCount;
+
+      await notifier.stop();
+      await _waitUntil(
+        () => harness.coordinator.foregroundReconcileCount > beforeStop,
+      );
+      expect(
+        harness.coordinator.foregroundReconcileCount,
+        greaterThan(beforeStop),
+        reason: 'Durdur sonrası tur 30 sn beklememeli',
       );
     });
 
