@@ -224,6 +224,8 @@ jobs:
               # guncellemesi App Store'dan gelir.
               'DISTRIBUTION_CHANNEL': 'appStore',
               'LEGAL_BASE_URL': 'https://manil-max.github.io/online-study-room',
+              # WP-971: uzaktan sunucu config'i (WP-970), stable -> production.
+              'REMOTE_CONFIG_URL': 'https://manil-max.github.io/online-study-room/config/production.json',
               'FIREBASE_PROJECT_ID': e('FIREBASE_PROJECT_ID', ''),
               'FIREBASE_MESSAGING_SENDER_ID': e('FIREBASE_MESSAGING_SENDER_ID', ''),
               'FIREBASE_IOS_API_KEY': e('FIREBASE_IOS_API_KEY', ''),

@@ -179,6 +179,9 @@ jobs:
             # WP-866: Windows'ta Google girisi (tarayici + loopback). Beta/staging
             # bos kalir -> buton gizli; stable dolu olmak zorunda.
             GOOGLE_WEB_CLIENT_ID = if ($isBeta) { '' } else { '${{ vars.GOOGLE_WEB_CLIENT_ID }}' }
+            # WP-971: uzaktan sunucu config'i (WP-970). Stable -> Pages'teki
+            # production.json, beta -> main'deki staging.json (raw).
+            REMOTE_CONFIG_URL = if ($isBeta) { 'https://raw.githubusercontent.com/manil-max/online-study-room/main/tooling/remote-config/staging.json' } else { 'https://manil-max.github.io/online-study-room/config/production.json' }
           }
           if (-not $isBeta -and [string]::IsNullOrWhiteSpace($manifest.GOOGLE_WEB_CLIENT_ID)) {
             throw 'GOOGLE_WEB_CLIENT_ID bos: Windows stable Google girisi olmadan cikamaz (repo variable GOOGLE_WEB_CLIENT_ID)'
