@@ -12,9 +12,7 @@ Son güncelleme: 2026-12-03
 - Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 ## Çalışan alt ajanlar
-- 2026-12-06 — WP-971: prod remote-config etkinleştirme dalı + PR (merge yok, deploy yok)
 - 2026-12-06 — Staging cihaz test build'i + sahibin telefon test adımları (bildirim dahil)
-- 2026-12-06 — progress.md WP-969/970 kartları
 ## Bekleyen onaylar
 - Pi göçü: alan adı + UPS para kararı sahipte (Baş Ana Denetçi soruyor). Aşama 0 ölçümü Pi Ethernet'e takılınca yapılacak; bellek temizliği asistan denetçisinde.
 - WP-969/970 prod: PR'da bekler (merge yok); v92 bir sonraki planlı sürümle, Baş Ana Denetçi sahibe soracak. Staging cihaz testi + sahip test adımları hazırlanıyor.
@@ -24,6 +22,8 @@ Son güncelleme: 2026-12-03
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-06 — WP-971 draft PR #1 (dal wp-971-remote-config-prod, 948fb07): legal-site.yml config/production.json yayını + stable/beta derlemelere REMOTE_CONFIG_URL (+ios-release, + legal-site push yol filtresine production.json). Merge = prod Pages deploy. PR CI'ında deploy yok. progress.md WP-969/970 kartları (b147cae).
+- 2026-12-06 — Açık: test_all.py --fast `contract` kapısı, `contract-self` ile paralel koşunca prob dosyası karışıyor (değişiklikten bağımsız kırmızı) — ayrıca düzeltilmeli.
 - 2026-12-06 — WP-969 bitti (c0c32f8): uzlaştırma 30 sn, Başlat/Durdur/resume'da anında. WP-970 bitti (25673cb, 927319c): uzaktan config, staging raw GitHub, prod GitHub Pages /config/production.json (yayınlanmadı), derlemelere REMOTE_CONFIG_URL henüz verilmiyor (etkin değil). CI 47655397102 7/7 yeşil. Pi'de Flutter yok → yerel analyze/test yok, cihaz testi yok. Prod çıkışı için Baş Ana Denetçi'ye tek satır rapor gitti.
 - 2026-12-06 — Baş Ana Denetçi ön koşul WP'lerini onayladı; WP-969 ve WP-970 alt ajanlara verildi (KARARLAR.md).
 - 2026-12-06 — Pi self-host planı Baş Ana Denetçi'ye gönderildi (kasa: notlar/...odak-kampi-pi-self-host-plani). Yapılabilir; 8–12 iş günü/3–4 hafta. Ön koşul WP'ler: uzaktan config + alan adı (URL/anon key build-time gömülü), uzlaştırma 5→30 sn. Aşama 0 (boştaki Claude oturumlarını kapatma + Ethernet) onay bekliyor.
