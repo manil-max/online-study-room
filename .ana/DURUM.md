@@ -12,9 +12,11 @@ Son güncelleme: 2026-12-03
 - Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 ## Çalışan alt ajanlar
+- 2026-12-06 — WP-973 resume'da realtime tazeleme (resilient_stream.dart), CI + staging APK
 - 2026-12-06 — WP-972 sohbet mesaj tarihi (bugün saat / Dün / 3 Ara), CI + staging APK
 - 2026-12-06 — Admin paneli envanteri + eksik planı (yalnız rapor)
 ## Bekleyen onaylar
+- Bir sonraki sürüme girecekler: WP-969, WP-970 (+PR #1), WP-972, WP-973. Sürüm zamanı Baş Ana Denetçi sahibe soracak.
 - Pi göçü: alan adı + UPS para kararı sahipte (Baş Ana Denetçi soruyor). Aşama 0 ölçümü Pi Ethernet'e takılınca yapılacak; bellek temizliği asistan denetçisinde.
 - WP-969/970 prod: PR #1'de bekler (merge yok); v92 bir sonraki planlı sürümle, Baş Ana Denetçi sahibe soracak.
 - Sahip staging cihaz testi: sahip APK'yı kurup A ile girip "hazır" diyecek → ajan device2.py start/stop + watch-sync (≤30 sn) + nudge ile bildirim teslimini doğrular. Uçak modu/yeniden kurulum: PC emülatöründe ajan (adb).
@@ -24,7 +26,7 @@ Son güncelleme: 2026-12-03
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
-- 2026-12-06 — Realtime analizi: kota WebSocket bağlantısını sayar (kanal değil, tepe). supabase_flutter 2.15 arka planda (paused/detached) soketi kendisi kapatır, resumed'da açar; timer servisi soket tutmaz → pratikte yalnız ön plandaki cihazlar + açık Windows pencereleri sayılır. Sohbeti kapatmak bağlantıyı düşürmez (tek soket). Öneri (onay bekliyor): resilient_stream.dart'ta resumed'da refresh (yarım gün).
+- 2026-12-06 — (Onaylandı → WP-973; sohbet kapatma iptal) Realtime analizi: kota WebSocket bağlantısını sayar (kanal değil, tepe). supabase_flutter 2.15 arka planda (paused/detached) soketi kendisi kapatır, resumed'da açar; timer servisi soket tutmaz → pratikte yalnız ön plandaki cihazlar + açık Windows pencereleri sayılır. Sohbeti kapatmak bağlantıyı düşürmez (tek soket). Öneri (onay bekliyor): resilient_stream.dart'ta resumed'da refresh (yarım gün).
 - 2026-12-06 — Sahip istekleri (Baş Ana Denetçi üzerinden): WP-972 sohbette tarih (bir sonraki sürümle çıkacak); sınıf gruplarında sohbeti kapatma fikri ve 200 sınırında neyin sayıldığı sorusu analiz ediliyor.
 - 2026-12-06 — Staging test hesapları A/B (odak-test-a/b@example.com, bilgiler .env.staging-test, gitignore'da) + grup "Staging Test" (910cacd3-…). Cihaz-2 betiği tooling/staging-test/device2.py (e1e8139): start/stop/nudge/status/watch-sync; kuru çalıştırma geçti. status/watch-sync tablo okuması için MCP execute_sql gerekiyor (Pi'de SUPABASE_ACCESS_TOKEN yok). Sahibe 4 adımlık liste Baş Ana Denetçi üzerinden gönderildi.
 - 2026-12-06 — staging-apk.yml eklendi (d0c15d4; yalnız artifact, beta flavor, staging backend, debug imza, REMOTE_CONFIG_URL staging). Run 47657948654 yeşil; artifact `staging-beta-apk` (2026-12-20'ye kadar). Sahibe 13 adımlık telefon test listesi gönderildi (Baş Ana Denetçi üzerinden). Açık: release.yml beta kolu vars.FIREBASE_ANDROID_APP_ID (stable) kullanıyor — ayrı iş.

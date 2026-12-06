@@ -37,3 +37,8 @@ Kural (sahip, 2026-12-06): Her karar tarih + gerekçe ile yazılır. Karar deği
 - 2026-12-06 — v92 mağaza sürümü (WP-969/970) ayrıca çıkmaz; bir sonraki planlı sürümle birlikte çıkar, o zaman Baş Ana Denetçi sahibe tek satırla sorar. Gerekçe: acil değil, ayrı sürüm yükü gereksiz.
 - 2026-12-06 — O sürüme kadar staging'de cihaz testi yapılır (bildirim testi dahil); sahibin telefonda deneyeceği adımlar hazırlanır. Gerekçe: Pi'de Flutter yok, testler yalnız CI'da koştu; cihazda doğrulama şart.
 - 2026-12-06 — Sahip test listesi en fazla 3–4 kısa adım olur; test hesaplarını (staging A/B) ajan açar, "Cihaz 2" rolünü ajan betiği oynar, uçak modu/yeniden kurulum PC emülatöründe ajan yapar ya da listeden çıkar. Gerekçe: "kullanıcıya en az iş" kuralı (Baş Ana Denetçi, 13 adımlık listeyi geri çevirdi).
+
+## Ürün (devam)
+- 2026-12-06 — WP-972: sohbet mesajlarında tarih (bugün "14:32", "Dün 14:32", "3 Ara 14:32"); staging'de yapılır, bir sonraki sürümle çıkar. Gerekçe: sahip isteği, mesajın ne zaman atıldığı anlaşılmıyordu.
+- 2026-12-06 — Sınıf gruplarında sohbeti kapatma fikri İPTAL. Gerekçe: tüm kanallar tek soketten çoklanıyor; sohbet kapatmak eşzamanlı bağlantı sayısını düşürmüyor, mesaj kotasına etkisi küçük (~15K/ay/grup vs 2M).
+- 2026-12-06 — WP-973: ön plana dönüşte realtime akışlarını anında tazeleme onaylandı; staging'de yapılır, bir sonraki sürüme eklenir. Gerekçe: supabase_flutter yeniden bağlanmada veriyi her zaman tazelemiyor; arka planda soket zaten paket tarafından kapatılıyor.
