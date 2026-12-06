@@ -1,0 +1,148 @@
+name: Staging APK (cihaz testi)
+
+# Sahip vekili onayi (2026-12-06): staging backend'ine bagli beta flavor APK'si
+# yalniz cihaz testi icin uretilir. Bu is akisi YALNIZ artefakt yukler:
+# Play/Store yuklemesi, tag, GitHub Release, push bildirimi veya deploy YOK.
+# Production'a baglanan hicbir sey yok; production ref'i yalniz uygulamanin ve
+# Gradle'in kanal korumasi (beta -> production ref YASAK) icin env.json'a girer.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Beta flavor APK (staging backend, debug imza)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Staging secret/degiskenlerine erisim icin (release.yml beta kolu ile ayni ortam).
+    environment: staging
+    defaults:
+      run:
+        working-directory: app
+    env:
+      # Hedef sabit: staging Supabase projesi.
+      TARGET_SUPABASE_URL: https://rskiuyjabyzelqododpa.supabase.co
+      TARGET_STAGING_REF: rskiuyjabyzelqododpa
+      # BETA istemcisinin Firebase app ID'si (src/beta/google-services.json).
+      # release.yml'nin beta kolu `vars.FIREBASE_ANDROID_APP_ID` (stable istemci
+      # olabilir) kullaniyor; burada `.beta` paketinin degeri kullanilir ve
+      # derlemeden once google-services.json ile karsilastirilir.
+      EXPECTED_BETA_FIREBASE_APP_ID: '1:422149816131:android:93ffb8db7b3bd201a8f9f6'
+      REMOTE_CONFIG_URL: https://raw.githubusercontent.com/manil-max/online-study-room/main/tooling/remote-config/staging.json
+      STAGING_SUPABASE_URL_SECRET: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY_SECRET: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+      # Yalniz kanal korumasi icin (yasak ref olarak); baglanti icin KULLANILMAZ.
+      PRODUCTION_SUPABASE_PROJECT_REF_VAR: ${{ vars.PRODUCTION_SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # WP-505: surum pinli; tek kaynak repo kokundeki `.flutter-version`
+          # (`scripts/test_all.py --internal-flutter-pin` dogrular).
+          flutter-version: 3.44.2
+
+      - name: Staging env.json uret
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Anahtar: staging secret'i YALNIZ hedef URL'ye aitse kullanilir;
+          # degilse (ya da yoksa) repo'daki staging remote-config'inden alinir.
+          if [ -n "${STAGING_SUPABASE_ANON_KEY_SECRET:-}" ] && [ "${STAGING_SUPABASE_URL_SECRET:-}" = "$TARGET_SUPABASE_URL" ]; then
+            KEY="$STAGING_SUPABASE_ANON_KEY_SECRET"; KEY_SRC=secret
+          else
+            KEY=$(jq -r '.supabaseAnonKey' ../tooling/remote-config/staging.json); KEY_SRC=tooling/remote-config/staging.json
+            [ "$(jq -r '.supabaseUrl' ../tooling/remote-config/staging.json)" = "$TARGET_SUPABASE_URL" ]
+          fi
+          [ -n "$KEY" ] && [ "$KEY" != null ]
+          case "$KEY" in sb_secret_*|*service_role*) echo 'Istemciye secret/service-role anahtar verilemez'; exit 1;; esac
+          echo "Supabase anahtar kaynagi: $KEY_SRC"
+          PROD_REF="${PRODUCTION_SUPABASE_PROJECT_REF_VAR:-jiphfrpzvkpzubbkhrwb}"
+          [[ "$PROD_REF" =~ ^[a-z0-9]{20}$ ]] && [ "$PROD_REF" != "$TARGET_STAGING_REF" ]
+          SHA=$(git rev-parse HEAD)
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          HEAD_MIG=$(jq -r '.staging.migration_head' ../tooling/release/deploy-contract.json)
+          [[ "$HEAD_MIG" =~ ^[0-9]{4}$ ]]
+          # Beta surum bicimi uygulamada zorunlu: 1.0.<patch>-beta.<n>, build = patch*100+n.
+          PATCH=$(sed -n 's/^version: *[0-9]*\.[0-9]*\.\([0-9]*\)+.*/\1/p' pubspec.yaml)
+          [[ "$PATCH" =~ ^[0-9]+$ ]]
+          VERSION="1.0.${PATCH}-beta.1"; BUILD=$((PATCH * 100 + 1))
+          export KEY PROD_REF SHA HEAD_MIG VERSION BUILD
+          python3 - <<'PY'
+          import json, os
+          gs = json.load(open('android/app/src/beta/google-services.json'))
+          client = next(c for c in gs['client'] if c['client_info']['android_client_info']['package_name'] == 'com.manilmax.online_study_room.beta')
+          app_id = client['client_info']['mobilesdk_app_id']
+          assert app_id == os.environ['EXPECTED_BETA_FIREBASE_APP_ID'], f'beta google-services app id uyusmuyor: {app_id}'
+          env = {
+            'CHANNEL': 'beta', 'APP_ENVIRONMENT': 'staging', 'ALLOW_IN_MEMORY': 'false',
+            'SUPABASE_URL': os.environ['TARGET_SUPABASE_URL'],
+            'SUPABASE_ANON_KEY': os.environ['KEY'],
+            'SUPABASE_PROJECT_REF': os.environ['TARGET_STAGING_REF'],
+            'STAGING_SUPABASE_PROJECT_REF': os.environ['TARGET_STAGING_REF'],
+            'PRODUCTION_SUPABASE_PROJECT_REF': os.environ['PROD_REF'],
+            'GIT_COMMIT_SHA': os.environ['SHA'],
+            'MIGRATION_HEAD': os.environ['HEAD_MIG'],
+            'APP_VERSION_NAME': os.environ['VERSION'],
+            'APP_BUILD_NUMBER': os.environ['BUILD'],
+            'DISTRIBUTION_CHANNEL': 'githubBeta',
+            'LEGAL_BASE_URL': 'https://manil-max.github.io/online-study-room',
+            'FIREBASE_PROJECT_ID': gs['project_info']['project_id'],
+            'FIREBASE_ANDROID_API_KEY': client['api_key'][0]['current_key'],
+            'FIREBASE_ANDROID_APP_ID': app_id,
+            'FIREBASE_MESSAGING_SENDER_ID': gs['project_info']['project_number'],
+            # WP-844: staging'de Google saglayicisi yok; bos = dugme cizilmez.
+            'GOOGLE_WEB_CLIENT_ID': '',
+          }
+          json.dump(env, open('env.json', 'w'))
+          safe = {k: v for k, v in env.items() if k not in ('SUPABASE_ANON_KEY', 'FIREBASE_ANDROID_API_KEY')}
+          print(json.dumps(safe, indent=2))
+          PY
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"; echo "BUILD=$BUILD" >> "$GITHUB_ENV"; echo "SHA=$SHA" >> "$GITHUB_ENV"
+
+      - name: Staging anahtari erisim kontrolu (yalniz uyari)
+        shell: bash
+        run: |
+          KEY=$(jq -r '.SUPABASE_ANON_KEY' env.json)
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$TARGET_SUPABASE_URL/auth/v1/settings" -H "apikey: $KEY" || true)
+          echo "auth/v1/settings -> HTTP $code"
+          [ "$code" = 200 ] || echo "::warning::Staging anahtari auth/v1/settings icin $code dondu"
+
+      - run: flutter pub get
+      - run: flutter test test/core/current_build_manifest_gate_test.dart test/core/config/distribution_define_wp614_test.dart --dart-define-from-file=env.json --dart-define=ENFORCE_CURRENT_BUILD_MANIFEST=true
+
+      # Neden --debug: release imza anahtari (KEYSTORE_BASE64 vb.) bu is akisina
+      # VERILMEZ. build.gradle.kts'deki `requireReleaseKeystore` (WP-580) her
+      # *Release paketleme task'ini key.properties olmadan durdurur; yani anahtarsiz
+      # release APK imkansizdir ve oyle kalmalidir. Cihaz testi icin Android debug
+      # imzasi yeterli; `.beta` applicationId sayesinde stable/Play kurulumuyla
+      # cakismaz (yalniz onceki bir release-imzali beta kuruluysa once kaldirilmali).
+      - run: flutter build apk --debug --flavor beta --build-name="$VERSION" --build-number="$BUILD" --dart-define-from-file=env.json --dart-define=REMOTE_CONFIG_URL="$REMOTE_CONFIG_URL"
+
+      - name: APK'yi adlandir
+        run: |
+          cd build/app/outputs/flutter-apk
+          test -f app-beta-debug.apk
+          OUT="odak-kampi-staging-beta-${SHA:0:8}.apk"
+          mv -- app-beta-debug.apk "$OUT"
+          sha256sum "$OUT" > "$OUT.sha256"
+          cat "$OUT.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-beta-apk
+          path: |
+            app/build/app/outputs/flutter-apk/odak-kampi-staging-beta-*.apk
+            app/build/app/outputs/flutter-apk/odak-kampi-staging-beta-*.apk.sha256
+          retention-days: 14
+          if-no-files-found: error
