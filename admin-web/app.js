@@ -42,6 +42,16 @@ function h(tag, attrs, ...children) {
 
 const fmt = (d) => d ? new Date(d).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const fmtDay = (d) => d ? new Date(d).toLocaleDateString('tr-TR') : '—';
+const ROLE_LABELS = { admin: 'Yönetici', member: 'Üye' };
+
+// Mobilde kart görünümüne dönen tablo: her hücre başlığını `data-label`
+// olarak taşır (style.css `.stack`).
+function stackTable(headers, rows) {
+  return h('div', { class: 'table-wrap' }, h('table', { class: 'stack' },
+    h('thead', {}, h('tr', {}, headers.map((t) => h('th', {}, t)))),
+    h('tbody', {}, rows.map((cells) => h('tr', {},
+      cells.map((c, i) => h('td', { 'data-label': headers[i] || null }, c)))))));
+}
 
 let toastTimer;
 function toast(text, bad = false) {
@@ -284,9 +294,12 @@ const SANCTION_LABELS = {
   no_action: 'İşlem yok',
 };
 
+// Üye detay sayfası. `u` Kullanıcılar listesinden (tam) ya da grup üyeleri
+// tablosundan ({ id, displayName, email }) gelebilir; eksikler `user_detail`
+// yanıtından (WP-974) doldurulur.
 function openUser(u, main) {
   drawer(async (box, close) => {
-    const refreshList = () => renderUsers(main, { refresh: true });
+    const refreshList = () => (location.hash === '#kullanicilar' ? renderUsers(main, { refresh: true }) : null);
     const userAction = async (btn, action, title, detail, opts) => {
       const reason = await askReason(title, detail, opts);
       if (!reason) return null;
@@ -316,10 +329,13 @@ function openUser(u, main) {
     } }, 'Adı sıfırla');
 
     const suspendSel = h('select', {},
-      ['suspend_24h', 'suspend_7d', 'suspend_30d', 'ban_permanent'].map((a) => h('option', { value: a }, SANCTION_LABELS[a])));
+      ['warn', 'mute_24h', 'suspend_24h', 'suspend_7d', 'suspend_30d', 'ban_permanent'].map((a) => h('option', { value: a }, SANCTION_LABELS[a])));
     const suspendBtn = h('button', { class: 'btn danger', onclick: async (e) => {
       const action = suspendSel.value;
-      const reason = await askReason(SANCTION_LABELS[action], `${u.email} giriş yapamaz.`, { danger: true });
+      const effect = action === 'warn' ? 'Kullanıcıya uyarı bildirimi gider.'
+        : action === 'mute_24h' ? 'Kullanıcı 24 saat mesaj yazamaz.'
+        : `${u.email || 'Kullanıcı'} giriş yapamaz.`;
+      const reason = await askReason(SANCTION_LABELS[action], effect, { danger: true });
       if (!reason) return;
       const ok = await run(e.target, () => fn('admin-user-actions', {
         action: 'moderation_sanction', targetUserId: u.id, sanctionAction: action, reason,
@@ -335,22 +351,60 @@ function openUser(u, main) {
     } }, 'Hesabı sil');
 
     const sanctionsBox = h('div', {}, h('p', { class: 'muted' }, 'Yükleniyor…'));
+    const head = h('div', {});
+    const groupsBox = h('div', {});
+
+    const drawHead = (d) => {
+      const p = d?.profile || {};
+      const a = d?.auth || {};
+      const insight = d?.insight || {};
+      head.replaceChildren(
+        h('div', { class: 'who' },
+          p.avatar_url ? h('img', { class: 'avatar', src: p.avatar_url, alt: '' }) : null,
+          h('div', {}, h('h3', {}, p.display_name || u.displayName || '(adsız)'),
+            userState({ ...u, bannedUntil: a.banned_until || u.bannedUntil }))),
+        h('dl', {},
+          h('dt', {}, 'E-posta'), h('dd', {}, a.email || u.email || '—'),
+          h('dt', {}, 'Giriş türü'), h('dd', {}, u.provider || (a.providers || []).join(', ') || '—'),
+          h('dt', {}, 'Kayıt'), h('dd', {}, fmt(a.created_at || u.createdAt || p.created_at)),
+          h('dt', {}, 'Son giriş'), h('dd', {}, fmt(a.last_sign_in_at || u.lastSignInAt)),
+          h('dt', {}, 'Son aktiflik'), h('dd', {}, fmt(d?.live?.updated_at || insight.last_seen_at)),
+          h('dt', {}, 'Şu an'), h('dd', {}, d?.live?.status === 'studying' ? 'Çalışıyor'
+            : d?.live?.status === 'onBreak' ? 'Molada' : 'Çevrimdışı'),
+          h('dt', {}, 'Askı bitişi'), h('dd', {}, (a.banned_until || u.bannedUntil) ? fmt(a.banned_until || u.bannedUntil) : '—'),
+          h('dt', {}, 'Kimlik'), h('dd', { class: 'muted' }, u.id)));
+    };
+    drawHead(null);
+
+    const drawGroups = (d) => {
+      const groups = (d?.groups || []).filter((g) => !g.left_at);
+      groupsBox.replaceChildren(groups.length ? stackTable(['Grup', 'Rol', ''], groups.map((g) => [
+        g.name + (g.is_owner ? ' (kurucu)' : ''),
+        roleSelect(g.group_id, u.id, g.role, () => openUser(u, main)),
+        h('button', { class: 'btn danger', onclick: async (e) => {
+          const reason = await askReason('Gruptan çıkar', `${g.name}`, { danger: true, okLabel: 'Çıkar' });
+          if (!reason) return;
+          const ok = await run(e.target, () => fn('admin-operations', {
+            action: 'remove_group_member', targetGroupId: g.group_id, targetUserId: u.id, reason,
+          }).then(() => true));
+          if (ok) { toast('Üye çıkarıldı.'); openUser(u, main); }
+        } }, 'Çıkar'),
+      ])) : h('p', { class: 'muted' }, 'Aktif grup üyeliği yok.'));
+    };
 
     box.append(
-      h('h3', {}, u.displayName || '(adsız)'),
-      h('div', {}, userState(u)),
-      h('dl', {},
-        h('dt', {}, 'E-posta'), h('dd', {}, u.email || '—'),
-        h('dt', {}, 'Giriş türü'), h('dd', {}, u.provider || '—'),
-        h('dt', {}, 'Kayıt'), h('dd', {}, fmt(u.createdAt)),
-        h('dt', {}, 'Son giriş'), h('dd', {}, fmt(u.lastSignInAt)),
-        h('dt', {}, 'Askı bitişi'), h('dd', {}, u.bannedUntil ? fmt(u.bannedUntil) : '—'),
-        h('dt', {}, 'Kimlik'), h('dd', { class: 'muted' }, u.id)),
+      head,
+      h('div', { class: 'section' }, h('h4', {}, 'Gruplar ve roller'), groupsBox),
       h('div', { class: 'section' }, h('h4', {}, 'Şifre'), h('div', { class: 'actions' }, tempBtn, mailBtn),
         h('p', { class: 'muted' }, 'E-posta servisi bağlı değilse sıfırlama postası gitmez; geçici şifre her zaman çalışır.')),
       h('div', { class: 'section' }, h('h4', {}, 'Yaptırımlar'), sanctionsBox,
         h('div', { class: 'actions' }, suspendSel, suspendBtn)),
       h('div', { class: 'section' }, h('h4', {}, 'Diğer'), h('div', { class: 'actions' }, nameBtn, deleteBtn)));
+
+    try {
+      const d = await fn('admin-operations', { action: 'user_detail', targetUserId: u.id });
+      drawHead(d); drawGroups(d);
+    } catch (e) { groupsBox.replaceChildren(h('p', { class: 'err' }, errText(e))); }
 
     // Aktif yaptırımlar (kaldırılabilir)
     try {
@@ -400,6 +454,67 @@ async function renderGroups(main) {
   draw();
 }
 
+// Rol seçici: değişiklik gerekçe ister, sunucu sahip/son yönetici korumasını
+// uygular (0157). Hata ya da vazgeçmede seçim eski değerine döner.
+const ROLE_ERRORS = {
+  cannot_demote_group_owner: 'Grubun kurucusu üyeliğe düşürülemez.',
+  last_group_admin: 'Grubun son yöneticisi düşürülemez.',
+};
+function roleSelect(groupId, userId, role, onDone) {
+  const sel = h('select', { 'aria-label': 'Rol' },
+    Object.entries(ROLE_LABELS).map(([v, l]) => h('option', { value: v, selected: v === role }, l)));
+  sel.addEventListener('change', async () => {
+    const next = sel.value;
+    const reason = await askReason('Rolü değiştir', `${ROLE_LABELS[role] || role} → ${ROLE_LABELS[next]}`);
+    if (!reason) { sel.value = role; return; }
+    sel.disabled = true;
+    try {
+      await fn('admin-operations', { action: 'set_member_role', targetGroupId: groupId, targetUserId: userId, role: next, reason });
+      toast('Rol güncellendi.');
+      onDone?.();
+    } catch (e) {
+      const code = Object.keys(ROLE_ERRORS).find((k) => errText(e).includes(k));
+      toast(code ? ROLE_ERRORS[code] : errText(e), true);
+      sel.value = role;
+    } finally { sel.disabled = false; }
+  });
+  return sel;
+}
+
+// Grup mesajları (WP-974): sunucu her okumayı denetim kaydına yazar.
+function groupMessages(groupId) {
+  const search = h('input', { type: 'search', placeholder: 'Mesajlarda ara' });
+  const list = h('div', {});
+  const status = h('p', { class: 'muted' });
+  const more = h('button', { class: 'btn' }, 'Daha eski');
+  let oldest = null;
+  const PAGE = 30;
+  const load = async (append) => {
+    const rows = await rpc('admin_group_messages', {
+      p_group_id: groupId, p_query: search.value.trim() || null,
+      p_before: append ? oldest : null, p_limit: PAGE,
+    }) || [];
+    const items = rows.map((m) => h('div', { class: 'msg' },
+      h('div', { class: 'meta' }, `${fmt(m.created_at)} · ${m.display_name}`,
+        m.is_quarantined ? h('span', { class: 'tag bad', style: 'margin-left:6px' }, 'Karantinada') : null),
+      m.body));
+    if (append) list.append(...items); else list.replaceChildren(...items);
+    if (rows.length) oldest = rows[rows.length - 1].created_at;
+    more.hidden = rows.length < PAGE;
+    status.textContent = list.childElementCount ? '' : (search.value.trim() ? 'Eşleşen mesaj yok.' : 'Mesaj yok.');
+  };
+  more.addEventListener('click', (e) => run(e.target, () => load(true)));
+  const doSearch = (btn) => run(btn, () => load(false));
+  search.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(null); });
+  const box = h('div', {},
+    h('div', { class: 'toolbar' }, search, h('button', { class: 'btn', onclick: (e) => doSearch(e.target) }, 'Ara')),
+    status, list, h('div', { class: 'actions' }, more));
+  more.hidden = true;
+  status.textContent = 'Yükleniyor…';
+  load(false).catch((e) => { status.textContent = ''; list.replaceChildren(h('p', { class: 'err' }, errText(e))); });
+  return box;
+}
+
 function openGroup(g, main) {
   drawer(async (box, close) => {
     const groupAction = async (btn, action, title, detail, extra = {}, opts) => {
@@ -415,6 +530,7 @@ function openGroup(g, main) {
         h('dt', {}, 'Üye sınırı'), h('dd', {}, g.member_limit ?? '—'),
         h('dt', {}, 'Kuruluş'), h('dd', {}, fmt(g.created_at))),
       h('div', { class: 'section' }, h('h4', {}, 'Üyeler'), membersBox),
+      h('div', { class: 'section' }, h('h4', {}, 'Mesajlar'), groupMessages(g.id)),
       h('div', { class: 'section' }, h('h4', {}, 'İşlemler'), h('div', { class: 'actions' },
         h('button', { class: 'btn', onclick: async (e) => {
           if (await groupAction(e.target, 'reset_group_name', 'Grup adını sıfırla', g.name)) { toast('Ad sıfırlandı.'); close(); renderGroups(main); }
@@ -428,14 +544,21 @@ function openGroup(g, main) {
       const members = await fn('admin-operations', { action: 'list_group_members', targetGroupId: g.id });
       const active = (members || []).filter((m) => m.is_active);
       membersBox.replaceChildren(
-        h('p', { class: 'muted' }, `${active.length} aktif üye`),
-        h('div', { class: 'table-wrap' }, h('table', {}, h('tbody', {}, active.map((m) => h('tr', {},
-          h('td', {}, m.display_name || '(adsız)'), h('td', {}, fmtDay(m.joined_at)),
-          h('td', {}, h('button', { class: 'btn danger', onclick: async (e) => {
+        h('p', { class: 'muted' }, `${active.length} aktif üye · ada basınca üye detayı açılır`),
+        stackTable(['Ad', 'E-posta', 'Rol', 'Son aktiflik', ''], active.map((m) => [
+          h('a', { href: '#', class: 'link', onclick: (e) => {
+            e.preventDefault();
+            openUser({ id: m.id, displayName: m.display_name, email: m.email }, main);
+          } }, m.display_name || '(adsız)'),
+          m.email || '—',
+          roleSelect(g.id, m.id, m.role, () => openGroup(g, main)),
+          fmt(m.last_active_at),
+          h('button', { class: 'btn danger', onclick: async (e) => {
             if (await groupAction(e.target, 'remove_group_member', 'Gruptan çıkar', m.display_name, { targetUserId: m.id })) {
               toast('Üye çıkarıldı.'); close(); openGroup(g, main);
             }
-          } }, 'Çıkar'))))))));
+          } }, 'Çıkar'),
+        ])));
     } catch (e) { membersBox.replaceChildren(h('p', { class: 'err' }, errText(e))); }
   });
 }
