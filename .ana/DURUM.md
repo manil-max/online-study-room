@@ -12,15 +12,16 @@ Son güncelleme: 2026-12-03
 - Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 ## Çalışan alt ajanlar
-- 2026-12-06 — Pi self-host göç PLANI (bellek ölçümü, ağ, yedek/KVKK, kademeli göç, 5→30 sn WP; uygulama yok)
+- (yok)
 ## Bekleyen onaylar
-- Ölçek: timer uzlaştırma 5 sn → 30 sn/Broadcast WP'si açılsın mı; Pro'ya geçiş zamanı (sahip/Baş Ana Denetçi).
+- Ölçek/Pi göçü: (1) uzlaştırma 5→30 sn WP, (2) uzaktan config + alan adı WP, (3) Aşama 0 (oturum temizliği tüm projeleri etkiler, Ethernet: ev fiberi önerilir) — Baş Ana Denetçi onayı bekleniyor.
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
 ## Kararlar
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-06 — Pi self-host planı Baş Ana Denetçi'ye gönderildi (kasa: notlar/...odak-kampi-pi-self-host-plani). Yapılabilir; 8–12 iş günü/3–4 hafta. Ön koşul WP'ler: uzaktan config + alan adı (URL/anon key build-time gömülü), uzlaştırma 5→30 sn. Aşama 0 (boştaki Claude oturumlarını kapatma + Ethernet) onay bekliyor.
 - 2026-12-06 — Sahip Pi'de self-host istiyor (Pi 8 GB, Ethernet takılabilir). Plan alt ajana verildi; asistan denetçisine bellek sorusu gönderildi.
 - 2026-12-06 — Barındırma raporu Baş Ana Denetçi'ye gönderildi: 200 sınırı = Supabase Free realtime bağlantı kotası; 1000 kişide asıl darboğaz 5 sn timer uzlaştırma (~240 DB isteği/sn); Free'de egress/mesaj kotası daha önce doluyor; Pi uygun değil (RAM, eduroam, Funnel beta); öneri Pro+Medium ~$105/ay (~5.350 TL), uzlaştırma 30 sn'ye çekilirse ~$55. Olası WP: uzlaştırma turunu 30 sn/Broadcast (sahip kararı bekliyor).
 - 2026-12-06 — Baş Ana Denetçi'den araştırma isteği: 1000 eşzamanlı kullanıcı için Pi vs ücretli barındırma. Alt ajana verildi.
