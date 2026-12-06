@@ -14,7 +14,7 @@ Son güncelleme: 2026-12-03
 ## Çalışan alt ajanlar
 - 2026-12-06 — WP-973 resume'da realtime tazeleme (resilient_stream.dart), CI + staging APK
 - 2026-12-06 — WP-972 sohbet mesaj tarihi (bugün saat / Dün / 3 Ara), CI + staging APK
-- 2026-12-06 — Admin paneli envanteri + eksik planı (yalnız rapor)
+- 2026-12-06 — WP-974 admin backend (0157 migration + admin-operations; staging'e uygulama) → WP-975 admin-web ayrı dal + draft PR
 ## Bekleyen onaylar
 - Bir sonraki sürüme girecekler: WP-969, WP-970 (+PR #1), WP-972, WP-973. Sürüm zamanı Baş Ana Denetçi sahibe soracak.
 - Pi göçü: alan adı + UPS para kararı sahipte (Baş Ana Denetçi soruyor). Aşama 0 ölçümü Pi Ethernet'e takılınca yapılacak; bellek temizliği asistan denetçisinde.
@@ -26,6 +26,7 @@ Son güncelleme: 2026-12-03
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-06 — Admin paneli envanteri: https://manil-max.github.io/online-study-room/admin/ (uygulama hesabıyla giriş; uygulamada Ayarlar > Yönetim). Eksikler: üye e-posta, rol değiştirme, son aktiflik, canlı sayı, grup mesajları okuma (RLS is_group_member yüzünden admin göremiyor). 4 admin RPC'de anon EXECUTE açık (düşük risk). admin-web main'e push = prod panel deploy (legal-site.yml).
 - 2026-12-06 — (Onaylandı → WP-973; sohbet kapatma iptal) Realtime analizi: kota WebSocket bağlantısını sayar (kanal değil, tepe). supabase_flutter 2.15 arka planda (paused/detached) soketi kendisi kapatır, resumed'da açar; timer servisi soket tutmaz → pratikte yalnız ön plandaki cihazlar + açık Windows pencereleri sayılır. Sohbeti kapatmak bağlantıyı düşürmez (tek soket). Öneri (onay bekliyor): resilient_stream.dart'ta resumed'da refresh (yarım gün).
 - 2026-12-06 — Sahip istekleri (Baş Ana Denetçi üzerinden): WP-972 sohbette tarih (bir sonraki sürümle çıkacak); sınıf gruplarında sohbeti kapatma fikri ve 200 sınırında neyin sayıldığı sorusu analiz ediliyor.
 - 2026-12-06 — Staging test hesapları A/B (odak-test-a/b@example.com, bilgiler .env.staging-test, gitignore'da) + grup "Staging Test" (910cacd3-…). Cihaz-2 betiği tooling/staging-test/device2.py (e1e8139): start/stop/nudge/status/watch-sync; kuru çalıştırma geçti. status/watch-sync tablo okuması için MCP execute_sql gerekiyor (Pi'de SUPABASE_ACCESS_TOKEN yok). Sahibe 4 adımlık liste Baş Ana Denetçi üzerinden gönderildi.
