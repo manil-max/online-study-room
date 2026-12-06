@@ -12,6 +12,7 @@ Son güncelleme: 2026-12-03
 - Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 ## Çalışan alt ajanlar
+- 2026-12-06 — Staging test hesapları A/B + grup + Cihaz-2 betiği (tooling/staging-test/device2.py), kuru çalıştırma
 ## Bekleyen onaylar
 - Pi göçü: alan adı + UPS para kararı sahipte (Baş Ana Denetçi soruyor). Aşama 0 ölçümü Pi Ethernet'e takılınca yapılacak; bellek temizliği asistan denetçisinde.
 - WP-969/970 prod: PR #1'de bekler (merge yok); v92 bir sonraki planlı sürümle, Baş Ana Denetçi sahibe soracak.
