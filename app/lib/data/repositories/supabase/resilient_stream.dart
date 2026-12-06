@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/widgets.dart'
+    show AppLifecycleState, WidgetsBinding, WidgetsBindingObserver;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // WP-938 — canli akis (Realtime) koparsa ekran REST ile calismaya devam eder.
@@ -22,6 +24,30 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 //     ([kResilientRetryBackoff]) yeniden denenir;
 //   * REST'in kendi hatasi (yetki, sunucu, ag) GIZLENMEZ — gercek ariza gorunur;
 //   * dinleyici iptal edince zamanlayici ve kanal birakilir.
+//
+// WP-973 — on plana donuste veri ANINDA tazelenir.
+//
+// `supabase_flutter` 2.15 uygulama `paused`/`detached` olunca soketi kapatir,
+// `resumed` olunca `connect()` + `forceRejoin()` cagirir. Kanal geri gelir ama
+// arka plandayken kacan degisiklikler her zaman akisa dusmez: liste bir sonraki
+// postgres degisikligine kadar eski kalir. Bu yuzden `resumed` gorulunce aktif
+// her akis kisa bir sakinlik ([kResilientResumeDebounce]) sonrasinda mevcut
+// REST [refresh] yolunu calistirir.
+//
+// Tasarim gerekcesi:
+//   * Yalniz REST cekimi yapilir; kanal yeniden KURULMAZ. Kanalin yeniden
+//     katilimi paketin `forceRejoin`'inin isidir; biz ayrica abonelik
+//     kapatip acarsak ayni kanal icin paketle yarisir, cift join / gereksiz
+//     `closed` olayi uretirdik. REST cekimi kanaldan bagimsizdir.
+//   * Yaris guvenli: [refresh] mevcut `realtimeEpoch` korumasini kullanir;
+//     REST cevabi gelmeden rejoin'den taze canli veri gelirse eski REST
+//     cevabi yazilmaz.
+//   * Debounce sondan tetiklenir: art arda gelen resume'lar tek cekime iner.
+//     `resumed` disindaki her durum (inactive/hidden/paused/detached) bekleyen
+//     cekimi iptal eder; arka planda hicbir sey cagrilmaz.
+//   * Yasam dongusu tek bir paylasilan [WidgetsBindingObserver] ile dinlenir
+//     ([appLifecycleStates]); son akis iptal edilince gozlemci binding'den
+//     cikarilir — sizinti yok.
 
 /// Realtime koptugunda REST yoklama araligi.
 const Duration kResilientPollInterval = Duration(seconds: 30);
@@ -37,6 +63,55 @@ const List<Duration> kResilientRetryBackoff = [
 /// durur, geri cekilme sifirlanir. Realtime katilim zaman asimindan (10 sn)
 /// uzun secildi; yoksa ayni soket bir kez daha dusmeden saglikli ilan edilirdi.
 const Duration kResilientHealthyAfter = Duration(seconds: 30);
+
+/// On plana donuste (`resumed`) REST tazelemesinden once beklenen sakinlik.
+/// Art arda gelen resume olaylarini tek cekime indirir (WP-973).
+const Duration kResilientResumeDebounce = Duration(milliseconds: 500);
+
+/// Uygulama yasam dongusu durumlarinin paylasilan yayini (WP-973).
+///
+/// Ilk dinleyici gelince binding'e TEK bir gozlemci eklenir, son dinleyici
+/// gidince cikarilir. Binding kurulmamissa (saf Dart testleri) olay gelmez.
+Stream<AppLifecycleState> appLifecycleStates() =>
+    _AppLifecycleHub.instance.stream;
+
+class _AppLifecycleHub with WidgetsBindingObserver {
+  _AppLifecycleHub._();
+
+  static final _AppLifecycleHub instance = _AppLifecycleHub._();
+
+  late final StreamController<AppLifecycleState> _controller =
+      StreamController<AppLifecycleState>.broadcast(
+        onListen: _attach,
+        onCancel: _detach,
+      );
+  WidgetsBinding? _binding;
+
+  Stream<AppLifecycleState> get stream => _controller.stream;
+
+  void _attach() {
+    if (_binding != null) return;
+    try {
+      // Binding yoksa `instance` firlatir (debug: FlutterError, release:
+      // null kontrolu). Uygulamada binding `runApp` oncesi hep kuruludur.
+      final binding = WidgetsBinding.instance;
+      binding.addObserver(this);
+      _binding = binding;
+    } catch (_) {
+      _binding = null;
+    }
+  }
+
+  void _detach() {
+    _binding?.removeObserver(this);
+    _binding = null;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_controller.hasListener) _controller.add(state);
+  }
+}
 
 /// Hata Realtime tasima katmanindan mi geliyor (veri/yetki degil)?
 ///
@@ -59,6 +134,8 @@ Stream<T> resilientRealtimeStream<T>({
   List<Duration> retryBackoff = kResilientRetryBackoff,
   Duration healthyAfter = kResilientHealthyAfter,
   bool Function(Object error) isRealtimeFailure = isRealtimeTransportError,
+  Stream<AppLifecycleState>? appLifecycle,
+  Duration resumeDebounce = kResilientResumeDebounce,
 }) {
   assert(retryBackoff.isNotEmpty, 'retryBackoff bos olamaz');
   late final StreamController<T> controller;
@@ -66,6 +143,8 @@ Stream<T> resilientRealtimeStream<T>({
   Timer? pollTimer;
   Timer? retryTimer;
   Timer? healthyTimer;
+  Timer? resumeTimer;
+  StreamSubscription<AppLifecycleState>? lifecycleSub;
   var disposed = false;
   var degraded = false;
   var attempt = 0;
@@ -99,6 +178,18 @@ Stream<T> resilientRealtimeStream<T>({
   void stopPolling() {
     pollTimer?.cancel();
     pollTimer = null;
+  }
+
+  // WP-973: on plana donuste REST tazelemesi. Kanal yeniden kurulmaz; rejoin
+  // paketin `forceRejoin`'ine birakilir (bkz. dosya basi).
+  void onLifecycle(AppLifecycleState state) {
+    resumeTimer?.cancel();
+    resumeTimer = null;
+    if (!isOpen() || state != AppLifecycleState.resumed) return;
+    resumeTimer = Timer(resumeDebounce, () {
+      resumeTimer = null;
+      if (isOpen()) unawaited(refresh());
+    });
   }
 
   late final void Function() subscribe;
@@ -174,6 +265,9 @@ Stream<T> resilientRealtimeStream<T>({
     onListen: () {
       unawaited(refresh());
       subscribe();
+      lifecycleSub = (appLifecycle ?? appLifecycleStates()).listen(
+        onLifecycle,
+      );
     },
     onCancel: () async {
       disposed = true;
@@ -181,7 +275,11 @@ Stream<T> resilientRealtimeStream<T>({
       pollTimer?.cancel();
       retryTimer?.cancel();
       healthyTimer?.cancel();
-      pollTimer = retryTimer = healthyTimer = null;
+      resumeTimer?.cancel();
+      pollTimer = retryTimer = healthyTimer = resumeTimer = null;
+      final lifecycle = lifecycleSub;
+      lifecycleSub = null;
+      await lifecycle?.cancel();
       final sub = realtimeSub;
       realtimeSub = null;
       await sub?.cancel();
@@ -208,6 +306,8 @@ Stream<T> resilientTableStream<T>({
   Duration pollInterval = kResilientPollInterval,
   List<Duration> retryBackoff = kResilientRetryBackoff,
   Duration healthyAfter = kResilientHealthyAfter,
+  Stream<AppLifecycleState>? appLifecycle,
+  Duration resumeDebounce = kResilientResumeDebounce,
 }) {
   Stream<List<Map<String, dynamic>>> live() {
     final filtered = client
@@ -236,5 +336,7 @@ Stream<T> resilientTableStream<T>({
     pollInterval: pollInterval,
     retryBackoff: retryBackoff,
     healthyAfter: healthyAfter,
+    appLifecycle: appLifecycle,
+    resumeDebounce: resumeDebounce,
   );
 }
