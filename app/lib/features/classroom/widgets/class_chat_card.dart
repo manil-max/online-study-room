@@ -2,7 +2,6 @@ import 'package:online_study_room/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/stats/istanbul_calendar.dart';
 import '../../../core/widgets/safe_screen_padding.dart';
 import '../../../core/widgets/crowned_avatar.dart';
 import '../../../data/models/chat_message.dart';
@@ -15,6 +14,7 @@ import '../../../data/repositories/chat_repository.dart';
 import '../../../core/widgets/error_retry_view.dart';
 import '../../profile/widgets/profile_tap.dart';
 import '../../safety/peer_safety_actions.dart';
+import 'chat_message_time.dart';
 
 /// Grup sohbeti: mesaj listesi + yazma alanı.
 ///
@@ -317,7 +317,12 @@ class _MessageBubble extends ConsumerWidget {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                _formatMessageTime(message.createdAt),
+                formatChatMessageTime(
+                  message.createdAt,
+                  now: DateTime.now(),
+                  locale: AppLocalizations.of(context).localeName,
+                  yesterday: AppLocalizations.of(context).coreDun,
+                ),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: textColor.withValues(alpha: 0.68),
                 ),
@@ -403,7 +408,3 @@ class _MessageBubble extends ConsumerWidget {
     );
   }
 }
-
-/// WP-254: `createdAt` DB'den UTC parse edilir; ham `.hour` mesaj saatlerini
-/// 3 saat geri gösteriyordu. İstanbul duvar saati tek doğru kaynak.
-String _formatMessageTime(DateTime value) => istanbulHm(value);
