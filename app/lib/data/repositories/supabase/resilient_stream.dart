@@ -277,9 +277,14 @@ Stream<T> resilientRealtimeStream<T>({
       healthyTimer?.cancel();
       resumeTimer?.cancel();
       pollTimer = retryTimer = healthyTimer = resumeTimer = null;
+      // Yasam dongusu aboneligi BEKLENMEDEN birakilir: paylasilan yayin
+      // baska bir zone'da kurulmus olabilir ve iptal future'i oraya
+      // (root zone) baglidir; burada `await` edilirse kanal iptali o
+      // mikro-gorev kosana dek gecikir (WP-938 testleri bunu yakaladi).
+      // Gozlemci cikarma isi `cancel()` cagrisinda senkron yapilir.
       final lifecycle = lifecycleSub;
       lifecycleSub = null;
-      await lifecycle?.cancel();
+      unawaited(lifecycle?.cancel());
       final sub = realtimeSub;
       realtimeSub = null;
       await sub?.cancel();
