@@ -50,10 +50,17 @@ serve(async (req) => {
     // 🔴 Salt-okuma eylemleri (WP-F): bir listeyi GORMEK bir yaptirim degildir.
     // Kosulsuz gerekce zorunlulugu okumayi da reddediyordu; denetim kaydi ise
     // her ekran acilisinda sisiyordu.
-    const READ_ONLY_ACTIONS = ['list_group_members']
+    // `user_detail` salt-okumadir ama goruntulemeyi RPC kendisi denetler (WP-974).
+    const READ_ONLY_ACTIONS = ['list_group_members', 'user_detail']
     const isReadOnly = READ_ONLY_ACTIONS.includes(action)
+    const SELF_AUDITED_ACTIONS = ['set_member_role']
+    const USER_SCOPED_ACTIONS = ['user_detail']
 
-    if (!targetGroupId) {
+    if (USER_SCOPED_ACTIONS.includes(action)) {
+      if (!targetUserId) {
+        throw new Error('targetUserId is required')
+      }
+    } else if (!targetGroupId) {
       throw new Error('targetGroupId is required')
     }
     if (!isReadOnly && !reason?.trim()) {
@@ -85,7 +92,7 @@ serve(async (req) => {
         // kullaniliyor, oraya acilan istisna butun yuzeyleri etkilerdi.
         const { data: memberRows, error: memberError } = await supabaseAdmin
           .from('group_members')
-          .select('user_id, joined_at, left_at')
+          .select('user_id, role, joined_at, left_at')
           .eq('group_id', targetGroupId)
         if (memberError) throw memberError
 
@@ -108,6 +115,35 @@ serve(async (req) => {
           (profileRows ?? []).map((profile) => [profile.id, profile]),
         )
 
+        // WP-974: son aktiflik = kanonik canli durumun son yazimi (0153 ile
+        // ayni kaynak). Tek sorgu, uye sayisindan bagimsiz.
+        const { data: presenceRows, error: presenceError } = await supabaseAdmin
+          .from('user_live_presence_state')
+          .select('user_id, updated_at')
+          .in('user_id', userIds)
+        if (presenceError) throw presenceError
+        const lastActiveById = new Map(
+          (presenceRows ?? []).map((row) => [row.user_id, row.updated_at]),
+        )
+
+        // WP-974: e-posta yalniz Auth Admin API'de. Toplu "id listesiyle"
+        // ucu yok; grup en fazla 30 uye (0147) — sinirli paralel cagri, uye
+        // basina ayri tur (N+1 sira) degil. Aktif uyeler once; ust sinirin
+        // otesindeki eski uyelerde e-posta bos kalir. Tek kullanici hatasi
+        // listeyi dusurmez, o satirda e-posta bos kalir.
+        const emailById = new Map<string, string | null>()
+        const MAX_EMAIL_LOOKUPS = 60
+        const lookupIds = [
+          ...rows.filter((row) => row.left_at === null),
+          ...rows.filter((row) => row.left_at !== null),
+        ].map((row) => row.user_id).slice(0, MAX_EMAIL_LOOKUPS)
+        await Promise.all(
+          lookupIds.map(async (id) => {
+            const { data, error } = await supabaseAdmin.auth.admin.getUserById(id)
+            emailById.set(id, error ? null : data.user?.email ?? null)
+          }),
+        )
+
         // 🔴 Engellenen uye kurali (0115) BURADA UYGULANMAZ ve orada da
         // degistirilmedi: kamp atesinde engellenen kisi satirda kalir ama
         // kimligi bosalir. Moderasyon gorunumu bunun tersini ister —
@@ -127,6 +163,9 @@ serve(async (req) => {
               animal: profile?.animal ?? null,
               monthly_report_opt_in: profile?.monthly_report_opt_in ?? false,
               title_achievement_id: profile?.title_achievement_id ?? null,
+              email: emailById.get(row.user_id) ?? null,
+              role: row.role,
+              last_active_at: lastActiveById.get(row.user_id) ?? null,
               is_active: row.left_at === null,
               joined_at: row.joined_at,
               left_at: row.left_at,
@@ -135,6 +174,49 @@ serve(async (req) => {
           .sort((a, b) =>
             (a.display_name || a.id).localeCompare(b.display_name || b.id, 'tr'),
           )
+        break
+      }
+      case 'set_member_role': {
+        // WP-974: kural (gecerli rol, sahip/son admin korumasi) ve denetim
+        // kaydi RPC'de (0157). Kullanici JWT'siyle cagrilir ki RPC kendi
+        // `is_super_admin()` kapisini ve `auth.uid()` denetimini uygulasin.
+        if (!targetUserId) {
+          throw new Error('targetUserId is required')
+        }
+        const { data, error } = await supabaseClient.rpc('admin_set_member_role', {
+          p_group_id: targetGroupId,
+          p_user_id: targetUserId,
+          p_role: body.role,
+          p_reason: reason,
+        })
+        // PostgrestError bir Error degil; kod adini ('last_group_admin' vb.)
+        // panele okunur mesaj olarak ilet.
+        if (error) throw new Error(error.message)
+        result = data
+        break
+      }
+      case 'user_detail': {
+        // WP-974: kisi dosyasi RPC'de (0157; yetki + goruntuleme denetimi
+        // orada). Auth bilgisi yalniz Admin API'de oldugu icin burada eklenir.
+        const { data: detail, error: detailError } = await supabaseClient.rpc(
+          'admin_user_detail',
+          { p_user_id: targetUserId },
+        )
+        if (detailError) throw new Error(detailError.message)
+        const { data: authData } = await supabaseAdmin.auth.admin.getUserById(targetUserId)
+        const authUser = authData?.user
+        result = {
+          ...detail,
+          auth: authUser
+            ? {
+              email: authUser.email ?? null,
+              created_at: authUser.created_at ?? null,
+              last_sign_in_at: authUser.last_sign_in_at ?? null,
+              banned_until: (authUser as { banned_until?: string }).banned_until ?? null,
+              providers: authUser.app_metadata?.providers ?? [],
+            }
+            : null,
+        }
         break
       }
       case 'remove_group_member': {
@@ -196,7 +278,8 @@ serve(async (req) => {
     }
 
     // Audit log — salt-okuma eylemi denetim kaydi yazmaz (WP-F).
-    if (!isReadOnly) {
+    // `set_member_role` kaydini RPC kendisi yazar (WP-974); cift kayit olmaz.
+    if (!isReadOnly && !SELF_AUDITED_ACTIONS.includes(action)) {
       const { error: auditError } = await supabaseAdmin
         .from('admin_audit_logs')
         .insert({

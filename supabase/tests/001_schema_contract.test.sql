@@ -7,13 +7,13 @@ select plan(57);
 
 select is(
   (select count(*)::integer from supabase_migrations.schema_migrations),
-  156,
-  'all 156 migrations are recorded'
+  157,
+  'all 157 migrations are recorded'
 );
 select is(
   (select max(version) from supabase_migrations.schema_migrations),
-  '0156',
-  '0156 is the migration head'
+  '0157',
+  '0157 is the migration head'
 );
 select ok(
   exists(
