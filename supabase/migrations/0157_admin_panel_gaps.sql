@@ -267,10 +267,8 @@ begin
     'recent_sessions', coalesce((
       select jsonb_agg(x order by x.start_time desc)
       from (
-        select ss.start_time, ss.end_time, ss.duration_seconds, ss.source,
-               g.name as group_name
+        select ss.start_time, ss.end_time, ss.duration_seconds, ss.source
         from public.study_sessions ss
-        left join public.groups g on g.id = ss.group_id
         where ss.user_id = p_user_id
         order by ss.start_time desc
         limit 10

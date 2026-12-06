@@ -126,12 +126,16 @@ values
   (:'u_owner',  'studying', now() - interval '1 hour', 0, now() + interval '90 seconds', 1, now()),
   (:'u_member', 'onBreak',  now() - interval '1 hour', 0, now() - interval '5 minutes', 1, now() - interval '3 days');
 
+-- Beklenen sayi RLS disinda (sahip rolu) hesaplanir.
+select count(*)::integer as live_expected
+from public.user_live_presence_state
+where status <> 'offline' and lease_expires_at > now() \gset
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', :'u_admin', true);
-select ok(
-  (public.admin_live_counts()->>'live_now')::integer
-    = (select count(*)::integer from public.user_live_presence_state
-       where status <> 'offline' and lease_expires_at > now()),
+select is(
+  (public.admin_live_counts()->>'live_now')::integer,
+  :live_expected,
   '19 live_now counts only non-offline rows with a valid lease');
 select ok(
   (public.admin_live_counts()->>'active_7d')::integer
