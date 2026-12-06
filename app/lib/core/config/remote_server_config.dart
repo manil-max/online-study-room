@@ -229,10 +229,10 @@ class RemoteServerConfigLoader {
     required this.appVersion,
     required this.embedded,
     required this.prefs,
-    http.Client? client,
+    this.client,
     this.forbiddenHosts = const {},
     this.timeout = RemoteServerConfig.fetchTimeout,
-  }) : _client = client;
+  });
 
   final String configUrl;
   final AppEnvironment environment;
@@ -241,7 +241,9 @@ class RemoteServerConfigLoader {
   final SharedPreferences prefs;
   final Set<String> forbiddenHosts;
   final Duration timeout;
-  final http.Client? _client;
+
+  /// Verilmezse her istek için açılıp kapatılan bir istemci kullanılır.
+  final http.Client? client;
 
   /// Arka plan tazelemesi (önbellekten açılınca). Testler bekleyebilsin diye.
   @visibleForTesting
@@ -282,9 +284,9 @@ class RemoteServerConfigLoader {
 
   /// Hiçbir koşulda fırlatmaz; başarısızlıkta `null`.
   Future<ServerEndpoint?> _fetchAndCache(Uri uri) async {
-    final client = _client ?? http.Client();
+    final httpClient = client ?? http.Client();
     try {
-      final response = await client.get(uri).timeout(timeout);
+      final response = await httpClient.get(uri).timeout(timeout);
       if (response.statusCode != 200) {
         _log('fetch_http_${response.statusCode}');
         return null;
@@ -300,7 +302,7 @@ class RemoteServerConfigLoader {
       _log('fetch_failed_${e.runtimeType}');
       return null;
     } finally {
-      if (_client == null) client.close();
+      if (client == null) httpClient.close();
     }
   }
 
