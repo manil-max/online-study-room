@@ -190,7 +190,7 @@ class AppBuildManifest {
         flutterFlavor: normalizedFlavor,
       );
     }
-    if (!_isClientSafeKey(anonKey)) {
+    if (!isClientSafeKey(anonKey)) {
       throw const BuildConfigurationException('unsafe_supabase_key');
     }
 
@@ -328,7 +328,9 @@ class AppBuildManifest {
         uri.port == 54321;
   }
 
-  static bool _isClientSafeKey(String key) {
+  /// İstemcide bulunabilecek (anon/publishable) anahtar mı? Uzak sunucu
+  /// config'i de (WP-970) aynı kuralı kullanır.
+  static bool isClientSafeKey(String key) {
     final normalized = key.trim().toLowerCase();
     if (normalized.startsWith('sb_secret_') ||
         normalized.contains('service_role')) {

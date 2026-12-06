@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/app_build_manifest.dart';
 import 'core/config/build_configuration_error_app.dart';
+import 'core/config/remote_server_config.dart';
 import 'core/config/supabase_config.dart';
 import 'core/desktop/desktop_window.dart';
 import 'core/l10n/system_localizations.dart';
@@ -105,11 +106,24 @@ Future<void> main() async {
 
   // InMemory yalnız açıkça local+ALLOW_IN_MEMORY=true derlemesinde mümkündür.
   // Beta/stable için eksik anahtar veya yanlış backend yukarıdaki kapıda kapanır.
+  // Yerel kalıcı ayarlar (Ana Sayfa yerleşimi, saat stili vb. için).
+  // WP-970: uzak sunucu config'inin önbelleği de burada durduğu için
+  // Supabase'den önce açılır.
+  final prefs = await SharedPreferences.getInstance();
+
   if (buildManifest.usesSupabase) {
+    // WP-970: adres/anahtar önce önbellek → uzak JSON → gömülü değer
+    // sırasıyla çözülür; hiçbir hata açılışı engellemez.
+    final server = await RemoteServerConfig.resolveForBuild(
+      manifest: buildManifest,
+      embeddedUrl: SupabaseConfig.url,
+      embeddedAnonKey: SupabaseConfig.anonKey,
+      prefs: prefs,
+    );
     await Supabase.initialize(
-      url: SupabaseConfig.url,
+      url: server.url,
       // "publishable" = eski "anon public" anahtarın yeni adı (aynı anahtar).
-      publishableKey: SupabaseConfig.anonKey,
+      publishableKey: server.anonKey,
       // WP-542: her Supabase HTTP turuna üst sınır. Sınır yokken kötü ağda
       // istek, işletim sisteminin TCP zaman aşımına (dakikalar) kadar asılı
       // kalabiliyordu; hiçbir çağrı için doğru bekleme süresi bu değildir.
@@ -120,8 +134,6 @@ Future<void> main() async {
     );
   }
 
-  // Yerel kalıcı ayarlar (Ana Sayfa yerleşimi, saat stili vb. için).
-  final prefs = await SharedPreferences.getInstance();
   await ObservabilityService.instance.initialize(prefs);
   ObservabilityService.instance.installErrorHandlers();
   // WP-266: Yalnız Android + eksiksiz Firebase config'te FCM'i başlatır.

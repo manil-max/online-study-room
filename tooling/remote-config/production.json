@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "environment": "production",
+  "supabaseUrl": "https://jiphfrpzvkpzubbkhrwb.supabase.co",
+  "supabaseAnonKey": "sb_publishable_ZQ9uUAqGNwE43C-WVGHPRA_T5Fo_Twg"
+}
