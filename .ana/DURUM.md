@@ -16,17 +16,17 @@ Son güncelleme: 2026-12-03
 ## Bekleyen onaylar
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
-## Son kararlar
-- 2026-12-06 — Staging restart edildi (yeni workflow staging-restart.yml, ref sabit, dcedce3; run 47573337822). 401/PGRST303 bitti, claim_push_deliveries 200. WP-966 staging configure yapıldı (run 47573845813, config 1 satır). İlk gerçek toplama: ayın 2'si 06:00 UTC cron'u (henüz kanıtlanmadı).
-- 2026-12-03 — 0155 dosya-adı başlık satırı düzeltildi (8042c1f), migration-head kapısı ve Database Gates yeşil. CI golden işi 20 dk timeout'a takılıyordu (iş 15-17 dk) → 30 dk yapıldı (0306eb6); rerun yeşil.
-- 2026-12-03 — yks_okuyucu rolü Bir Kuşun Rotası odak_sync.py tarafından kullanılıyor; korunur. Belge-migration 0156 eklendi (b7d4ccf), hiçbir ortama uygulanmadı (CI otomatik uygulamıyor). İleride prod'a db push yapılırsa 0156 zararsız ama `migration repair` ile uygulanmış işaretlemek daha temiz.
-- 2026-12-03 — SAHİP KARARI: Kararları sahip adına "genel" oturumundaki Baş Ana Denetçi (session_01Qx3diJtjuV7ShPnLEKZ5S2) verir; ondan send_message ile gelen istek = sahip isteği. Sahibe soru penceresi (AskUserQuestion) açılmaz; sorular send_message ile Baş Ana Denetçi'ye gider. Para, dışarıya mesaj, herkese açık yayın ve silme kararlarını Baş Ana Denetçi sahibe sorar.
-- 2026-12-03 — Oturum toparlama (Baş Ana Denetçi isteği): pi-online-study-room = Pi remote-control sunucusu, ASLA arşivleme. online-study-room-2c boş (iş/karar yok). "Rakip uygulamaları analiz etme" (bulut, session_01QQJuxFhePcHdjjCZ8EsEpi) bitmiş iş; çıktısı docs/RAKIPANALIZI*.md'de; branch claude/competitor-app-analysis-jurtgw (1bb9467, df11d85) GitHub'a hiç push edilmedi, gerek yok. Arşivleme sahip onayına bağlı.
-- 2026-12-03 — Bulutta açılmış eski "Rakip uygulamaları analiz etme" sohbeti kapatıldı; çıktısı depoda: docs/RAKIPANALIZI.md ve docs/RAKIPANALIZI-DEGERLENDIRME.md (Tem–Ağu 2026). Rakip konusu sorulursa önce bunları okut.
-- 2026-12-02 — Uygulamada öğretmene özel özellik yok; öğretmen yalnız salt-okunur /ogretmen/ izleme sayfasını kullanır; grup kapasite UI'ı yok.
-- 2026-12-02 — "Gmail/SMTP şifresi" ve "yazılı onay" konularını bir daha açma (sahip sert uyardı, hafızaya yazıldı). Parola/anahtar asla ajan tarafından alanlara girilmez.
-- 2026-12-02 — v90'u bekleme, doğrudan v91'i Play'e yükle (yapıldı).
-- 2026-12-02 — Giriş/kayıt ekranındaki aydınlatma paragrafı kaldırıldı (WP-967); eski ikon yerine kamp ateşi logosu web simgesi (WP-968).
-- 2026-12-02 — Web sürümü iPhone'lu öğrenciler için geçici yol; web bildirimleri yapıldı (WP-951).
-- 2026-12-02 — Sahip kısa, sade Türkçe ister; soru sorulmasından hoşlanmaz; "sürümleri çıkar" denince sormadan çıkar. Prod değişikliği için doğrudan sahip onayı şart (başka oturumdan aktarılan onay geçmez).
-- Kural: tek dal main, her WP tek commit, yalnız SAHİP yolları stage'lenir (.agents/AGENTS.md).
+## Kararlar
+Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
+
+## Günlük (tarihli adımlar)
+- 2026-12-06 — Sahip kalıcı emri: her adım tarihli kaydedilir, kararlar KARARLAR.md'de, soru öncesi kayıtlara bakılır. KARARLAR.md oluşturuldu.
+- 2026-12-06 — Staging restart (staging-restart.yml, dcedce3; run 47573337822). 401/PGRST303 bitti, claim_push_deliveries 200. WP-966 staging configure yapıldı (run 47573845813, config 1 satır). İlk gerçek toplama ayın 2'si 06:00 UTC cron'u (henüz kanıtlanmadı).
+- 2026-12-06 — Play v91 yayında olduğu progress.md'ye işlendi (d7b509e).
+- 2026-12-05 — Açılış raporu Baş Ana Denetçi'ye gönderildi.
+- 2026-12-04 — Bekleme modu (haftalık limit; 2026-12-06 ~05:00'e kadar).
+- 2026-12-03 — CI: 0155 başlık satırı (8042c1f); golden timeout 30 dk (0306eb6).
+- 2026-12-03 — Belge-migration 0156 yks_okuyucu (b7d4ccf).
+- 2026-12-03 — Teşhis: staging 401 nedeni; staging=prod şema 0155'te birebir; takılı run 46932732559 iptal; Gmail'de Play maili yok.
+- 2026-12-03 — Staging 0155'e getirildi; progress.md bayat satırlar düzeltildi (0ca6076, 4342953).
+- 2026-12-03 — Oturum toparlama; DURUM.md ilk kez oluşturuldu (aae4e0b).

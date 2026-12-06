@@ -1,0 +1,30 @@
+# KARARLAR — online-study-room
+
+Kural (sahip, 2026-12-06): Her karar tarih + gerekçe ile yazılır. Karar değişince eskisi SİLİNMEZ; yanına "YYYY-AA-GG değişti → yenisi" eklenir. Soru sormadan önce bu dosyaya, DURUM.md'ye ve kasaya bakılır; deneyerek bulunabilecek şey sorulmaz.
+
+## Çalışma düzeni
+- 2026-12-06 — Her adım tarihli kaydedilir (DURUM.md › Günlük); kararlar bu dosyada tutulur; soru sormadan önce kayıtlara bakılır, denenebilecek şey denenir. Gerekçe: sahibin tüm projeler için kalıcı emri; tekrar eden sorular ve kayıp bağlam.
+- 2026-12-03 — Kararları sahip adına "genel" oturumundaki Baş Ana Denetçi (session_01Qx3diJtjuV7ShPnLEKZ5S2) verir; onun send_message istekleri sahip isteğidir. Ana denetçi sahibe soru penceresi açmaz, soruları Baş Ana Denetçi'ye yollar. Para, dışarıya mesaj, herkese açık yayın ve silme kararlarını Baş Ana Denetçi sahibe sorar. Gerekçe: sahip birden çok oturumu takip edemiyor; tek muhatap istiyor (sahibin bu oturumdaki açık emri).
+- 2026-12-02 — Prod değişikliği için doğrudan sahip onayı şart; başka oturumdan aktarılan onay geçmez. Gerekçe: prod geri alınamaz risk. **2026-12-03 değişti →** Baş Ana Denetçi'nin onayı sahip onayı sayılır (yukarıdaki karar).
+- 2026-12-02 — Sahip kısa, sade Türkçe ister; "sürümleri çıkar" denince sormadan çıkar. Gerekçe: sahip tercihi.
+- 2026-12-02 — "Gmail/SMTP şifresi" ve "yazılı onay" konuları bir daha açılmaz; parola/anahtar asla ajan tarafından alanlara girilmez. Gerekçe: sahip sert uyardı.
+- (eski, AGENTS.md) — Tek dal main, her WP tek commit, yalnız SAHİP yolları stage'lenir. Gerekçe: paylaşılan dizinde çakışma önleme.
+
+## Oturumlar
+- 2026-12-03 — pi-online-study-room oturumu ASLA arşivlenmez. Gerekçe: Pi'deki claude remote-control sunucusu; kapatılırsa uzaktan erişim bozulur.
+- 2026-12-03 — "Rakip uygulamaları analiz etme" bulut oturumu kapatılır (Baş Ana Denetçi arşivledi); çıktısı docs/RAKIPANALIZI.md + RAKIPANALIZI-DEGERLENDIRME.md; dalı push edilmeyecek. Gerekçe: iş bitmiş, çıktı depoda. Rakip konusu sorulursa önce bu belgeler okunur.
+- 2026-12-03 — Arşivleme sahip onayına bağlı. **2026-12-03 değişti →** Baş Ana Denetçi karar verir; online-study-room-2c (boş) açık kalır.
+
+## Ürün
+- 2026-12-02 — Öğretmene özel özellik yok; öğretmen yalnız salt-okunur /ogretmen/ izleme sayfasını kullanır; grup kapasite UI'ı yok. Gerekçe: sahip kararı, kapsamı küçük tutmak.
+- 2026-12-02 — Web sürümü iPhone'lu öğrenciler için geçici yol (App Store bekliyor); web bildirimleri açıldı (WP-951). Gerekçe: Apple hesabı adımları sahipte, açılış beklemesin.
+- 2026-12-02 — Giriş/kayıt ekranındaki aydınlatma paragrafı kaldırıldı (WP-967); web simgesi kamp ateşi logosu (WP-968). Gerekçe: sahip isteği.
+
+## Yayın
+- 2026-12-02 — v90'ı bekleme, doğrudan v91'i Play'e yükle. Gerekçe: v90 incelemesi uzadı; v91 daha güncel. Sonuç: 2026-12-03 v91 yayında (178 ülke).
+
+## Veritabanı / altyapı
+- 2026-12-03 — `yks_okuyucu` rolü ve 2 RLS politikası korunur; repoya belge-migration 0156 olarak eklendi, hiçbir ortama uygulanmaz. Gerekçe: Bir Kuşun Rotası'nın Pi'deki odak_sync.py'si her saat bu rolle okuyor (Baş Ana Denetçi doğruladı).
+- 2026-12-03 — schema_migrations kayıt satırlarına (prod/staging 0145'te) şimdilik dokunulmaz. Gerekçe: şema tam, kayıt eksikliği açılışı engellemiyor. Açık: prod'da 0156 için `migration repair` önerisi (prod adımı, sahip/Baş Ana Denetçi kararı).
+- 2026-12-03 — Staging restart sahip tarafından Dashboard'dan yapılacak; geçici legacy JWT çözümü istenmiyor. **2026-12-06 değişti →** sahip ajanın yapmasını onayladı; yalnız staging ref'i sabit yeni workflow (staging-restart.yml) ile Management API restart yapıldı. Pause/restore gibi veri riski olan yollar yasak.
+- 2026-12-03 — CI Windows golden işi timeout 20 → 30 dk. Gerekçe: iş 15–17 dk sürüyor, sınıra takılıp iptal oluyordu.
