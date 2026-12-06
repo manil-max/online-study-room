@@ -4,6 +4,18 @@ Sürüm notlarının kullanıcıya görünen ana kaynağı burasıdır. Uygulama
 `app/assets/release_notes.json`, GitHub Release body ve Ayarlar > Güncelleme
 notları ekranı bu metinle aynı kararları yansıtmalıdır.
 
+## [v92 / 1.0.92+92] - 2026-12-06
+
+### Yenilikler
+
+- Sohbet mesajlarında tarih görünüyor: bugün yalnız saat, dün "Dün", daha eskiler gün ve ay.
+
+### Düzeltmeler
+
+- Uygulamaya geri dönünce grup, kamp ve ana ekran hemen güncelleniyor.
+- Cihazlar arası sayaç senkronu daha az veri ve pil harcıyor; Başlat/Durdur anında yansıyor.
+- Uygulama sunucu ayarlarını güvenli biçimde güncelleyebiliyor; açılış hızlandı.
+
 ## [v91 / 1.0.91+91] - 2026-12-02
 
 ### Yenilikler

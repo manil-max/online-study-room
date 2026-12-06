@@ -3,6 +3,19 @@
   "source": "CHANGELOG.md + locale fields (titleEn/highlightsEn/…)",
   "releases": [
     {
+      "versionName": "1.0.92",
+      "buildNumber": 92,
+      "channel": "stable",
+      "date": "2026-12-06",
+      "title": "v92: WP-969..WP-973",
+      "highlights": [
+        "WP-972: chat message dates. WP-973: realtime streams refresh on resume. WP-969: global timer foreground reconcile 5s -> 30s + immediate reconcile on resume/action.",
+        "WP-970/971: remote server config (cache + embedded fallback, host allowlist); REMOTE_CONFIG_URL = Pages /config/production.json. Built from 9b8dca1 + WP-971; WP-974 (0157, admin-operations) excluded. Migration head 0156 (0155 applied to production 2026-12-03; 0156 is documentation-only, role already exists in production)."
+      ],
+      "fixes": [],
+      "notes": []
+    },
+    {
       "versionName": "1.0.91",
       "buildNumber": 91,
       "channel": "stable",
