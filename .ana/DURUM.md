@@ -12,14 +12,16 @@ Son güncelleme: 2026-12-03
 - Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 ## Çalışan alt ajanlar
-- 2026-12-06 — 1000 kullanıcı barındırma araştırması (200 sınırı kaynağı, Pi self-host, ücretli seçenekler; yalnız rapor)
+- (yok)
 ## Bekleyen onaylar
+- Ölçek: timer uzlaştırma 5 sn → 30 sn/Broadcast WP'si açılsın mı; Pro'ya geçiş zamanı (sahip/Baş Ana Denetçi).
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
 ## Kararlar
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-06 — Barındırma raporu Baş Ana Denetçi'ye gönderildi: 200 sınırı = Supabase Free realtime bağlantı kotası; 1000 kişide asıl darboğaz 5 sn timer uzlaştırma (~240 DB isteği/sn); Free'de egress/mesaj kotası daha önce doluyor; Pi uygun değil (RAM, eduroam, Funnel beta); öneri Pro+Medium ~$105/ay (~5.350 TL), uzlaştırma 30 sn'ye çekilirse ~$55. Olası WP: uzlaştırma turunu 30 sn/Broadcast (sahip kararı bekliyor).
 - 2026-12-06 — Baş Ana Denetçi'den araştırma isteği: 1000 eşzamanlı kullanıcı için Pi vs ücretli barındırma. Alt ajana verildi.
 - 2026-12-06 — Sahip kalıcı emri: her adım tarihli kaydedilir, kararlar KARARLAR.md'de, soru öncesi kayıtlara bakılır. KARARLAR.md oluşturuldu.
 - 2026-12-06 — Staging restart (staging-restart.yml, dcedce3; run 47573337822). 401/PGRST303 bitti, claim_push_deliveries 200. WP-966 staging configure yapıldı (run 47573845813, config 1 satır). İlk gerçek toplama ayın 2'si 06:00 UTC cron'u (henüz kanıtlanmadı).
