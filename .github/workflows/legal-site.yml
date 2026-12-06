@@ -24,6 +24,8 @@ on:
       - 'app/web/**'
       - 'admin-web/**'
       - 'ogretmen-web/**'
+      # WP-971: production.json degisince Pages'teki config de guncellenir.
+      - 'tooling/remote-config/production.json'
   workflow_dispatch:
     inputs:
       web_tag:
@@ -162,6 +164,8 @@ jobs:
             'APP_VERSION_NAME': '1.0.$nn', 'APP_BUILD_NUMBER': '$nn',
             'DISTRIBUTION_CHANNEL': 'play',
             'LEGAL_BASE_URL': 'https://manil-max.github.io/online-study-room',
+            # WP-971: uzaktan sunucu config'i (WP-970); ayni Pages sitesinden.
+            'REMOTE_CONFIG_URL': 'https://manil-max.github.io/online-study-room/config/production.json',
             'FIREBASE_ANDROID_API_KEY': '', 'FIREBASE_ANDROID_APP_ID': '',
             'GOOGLE_WEB_CLIENT_ID': '',
             **web_push,
@@ -279,6 +283,24 @@ jobs:
           cp ogretmen-web/index.html ogretmen-web/app.js ogretmen-web/lib.js ogretmen-web/style.css build/legal-site/ogretmen/
           mv build/legal-site/admin/ogretmen-config.js build/legal-site/ogretmen/config.js
 
+      # WP-971: uzaktan sunucu config'i (WP-970) /config/production.json.
+      # Kaynak her zaman main'deki tooling/remote-config/production.json
+      # (yasal metin legal-live'dan uretilse bile). Yayin oncesi sema ve
+      # gizli anahtar sizintisi denetlenir.
+      - name: Add remote server config
+        run: |
+          python3 - <<'PY'
+          import json
+          c = json.load(open('tooling/remote-config/production.json'))
+          assert c.get('schemaVersion') == 1, c
+          assert c.get('environment') == 'production', c
+          assert str(c.get('supabaseUrl', '')).startswith('https://'), c
+          raw = open('tooling/remote-config/production.json').read()
+          assert 'sb_secret_' not in raw and 'service_role' not in raw, 'gizli anahtar'
+          PY
+          mkdir -p build/legal-site/config
+          cp tooling/remote-config/production.json build/legal-site/config/production.json
+
       # `enablement: true` KULLANILMIYOR: Actions token'i Pages sitesini
       # kuramiyor ("Resource not accessible by integration") ve is o adimda
       # olur. Site bir kez repo yoneticisi tarafindan `build_type=workflow`
@@ -314,7 +336,7 @@ jobs:
             echo "::error::Pages deploy did not report a page_url."
             exit 1
           fi
-          for path in legal/privacy-tr.html legal/privacy-en.html legal/data-deletion-tr.html legal/data-deletion-en.html app/ app/main.dart.js admin/ admin/app.js admin/config.js ogretmen/ ogretmen/app.js ogretmen/lib.js ogretmen/config.js; do
+          for path in legal/privacy-tr.html legal/privacy-en.html legal/data-deletion-tr.html legal/data-deletion-en.html app/ app/main.dart.js admin/ admin/app.js admin/config.js ogretmen/ ogretmen/app.js ogretmen/lib.js ogretmen/config.js config/production.json; do
             ok=false
             for attempt in 1 2 3 4 5 6 7 8 9 10; do
               code="$(curl -s -o /dev/null -w '%{http_code}' "$base/$path" || true)"
