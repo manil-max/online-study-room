@@ -28,3 +28,8 @@ Kural (sahip, 2026-12-06): Her karar tarih + gerekçe ile yazılır. Karar deği
 - 2026-12-03 — schema_migrations kayıt satırlarına (prod/staging 0145'te) şimdilik dokunulmaz. Gerekçe: şema tam, kayıt eksikliği açılışı engellemiyor. Açık: prod'da 0156 için `migration repair` önerisi (prod adımı, sahip/Baş Ana Denetçi kararı).
 - 2026-12-03 — Staging restart sahip tarafından Dashboard'dan yapılacak; geçici legacy JWT çözümü istenmiyor. **2026-12-06 değişti →** sahip ajanın yapmasını onayladı; yalnız staging ref'i sabit yeni workflow (staging-restart.yml) ile Management API restart yapıldı. Pause/restore gibi veri riski olan yollar yasak.
 - 2026-12-03 — CI Windows golden işi timeout 20 → 30 dk. Gerekçe: iş 15–17 dk sürüyor, sınıra takılıp iptal oluyordu.
+
+## Ölçek / Pi göçü
+- 2026-12-06 — Ön koşul WP'leri onaylandı (Baş Ana Denetçi): önce WP-969 timer uzlaştırma 5 sn → 30 sn (Broadcast'siz), sonra WP-970 uzaktan config (sunucu URL/anon key uzaktan okunur, gömülü değere düşer). İkisi de önce staging'de yapılıp test edilir; production çıkışı ve mağaza sürümü için Baş Ana Denetçi'ye tek satır rapor, karar onun. Gerekçe: 1000 kişide DB yükünü ~6 kat düşürmek; Pi'ye geçiş/geri dönüşü yeni sürüm gerektirmeden yapabilmek.
+- 2026-12-06 — Uzaktan config alan adından bağımsız tasarlanır (config URL'si sabit bir yerde; alan adı sonra eklenir). Gerekçe: alan adı (~10 $/yıl) ve UPS para kararı, sahibe soruluyor.
+- 2026-12-06 — Aşama 0 bellek temizliği (boştaki claude süreçleri) asistan denetçisine verildi; online-study-room yalnız Aşama 0 ölçümünü, Pi Ethernet'e takılınca yapar. Gerekçe: claude süreçleri tüm sistemi ilgilendiriyor.
