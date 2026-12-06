@@ -12,6 +12,7 @@ Son güncelleme: 2026-12-03
 - Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 ## Çalışan alt ajanlar
+- 2026-12-06 — v92 yayını (PR #1 merge → 1.0.92+92 stable → Play + Windows Store), WP-974 hariç tutulacak (WP-974 82a405e main'de; sürüm 9b8dca1 ya da öncesinden)
 - 2026-12-06 — WP-973 resume'da realtime tazeleme (resilient_stream.dart), CI + staging APK
 - 2026-12-06 — WP-972 sohbet mesaj tarihi (bugün saat / Dün / 3 Ara), CI + staging APK
 - 2026-12-06 — WP-974 admin backend (0157 migration + admin-operations; staging'e uygulama) → WP-975 admin-web ayrı dal + draft PR
@@ -26,6 +27,7 @@ Son güncelleme: 2026-12-03
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-06 — Kullanıcı onayı "v92 çıkar" geldi. WP-972 114ddbb, WP-973 187c819, paths-ignore 9b8dca1 main'de. WP-974 (82a405e) de main'e girdi; v92'ye girmemeli.
 - 2026-12-06 — Admin paneli envanteri: https://manil-max.github.io/online-study-room/admin/ (uygulama hesabıyla giriş; uygulamada Ayarlar > Yönetim). Eksikler: üye e-posta, rol değiştirme, son aktiflik, canlı sayı, grup mesajları okuma (RLS is_group_member yüzünden admin göremiyor). 4 admin RPC'de anon EXECUTE açık (düşük risk). admin-web main'e push = prod panel deploy (legal-site.yml).
 - 2026-12-06 — (Onaylandı → WP-973; sohbet kapatma iptal) Realtime analizi: kota WebSocket bağlantısını sayar (kanal değil, tepe). supabase_flutter 2.15 arka planda (paused/detached) soketi kendisi kapatır, resumed'da açar; timer servisi soket tutmaz → pratikte yalnız ön plandaki cihazlar + açık Windows pencereleri sayılır. Sohbeti kapatmak bağlantıyı düşürmez (tek soket). Öneri (onay bekliyor): resilient_stream.dart'ta resumed'da refresh (yarım gün).
 - 2026-12-06 — Sahip istekleri (Baş Ana Denetçi üzerinden): WP-972 sohbette tarih (bir sonraki sürümle çıkacak); sınıf gruplarında sohbeti kapatma fikri ve 200 sınırında neyin sayıldığı sorusu analiz ediliyor.
