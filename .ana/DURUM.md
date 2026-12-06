@@ -12,17 +12,17 @@ Son güncelleme: 2026-12-03
 - Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
 - Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
 ## Çalışan alt ajanlar
-- 2026-12-06 — WP-969 timer uzlaştırma 5→30 sn (staging test)
-- 2026-12-06 — WP-970 uzaktan config (alan adından bağımsız; staging test)
+- 2026-12-06 — progress.md WP-969/970 kartları
 ## Bekleyen onaylar
 - Pi göçü: alan adı + UPS para kararı sahipte (Baş Ana Denetçi soruyor). Aşama 0 ölçümü Pi Ethernet'e takılınca yapılacak; bellek temizliği asistan denetçisinde.
-- WP-969/WP-970 production çıkışı + mağaza sürümü: Baş Ana Denetçi kararı (staging testinden sonra tek satır rapor).
+- WP-969/WP-970 production çıkışı: (b) legal-site.yml config yayını + derlemelere REMOTE_CONFIG_URL, sonra v92 sürümü — Baş Ana Denetçi kararı bekleniyor (rapor 2026-12-06 gönderildi). Cihaz testi: iki cihaz Başlat/Durdur yansıması, uçak modunda önbellekle açılış.
 - Play'de v91 incelemesinin sonucu (Google; sahip izler).
 - Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
 ## Kararlar
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-06 — WP-969 bitti (c0c32f8): uzlaştırma 30 sn, Başlat/Durdur/resume'da anında. WP-970 bitti (25673cb, 927319c): uzaktan config, staging raw GitHub, prod GitHub Pages /config/production.json (yayınlanmadı), derlemelere REMOTE_CONFIG_URL henüz verilmiyor (etkin değil). CI 47655397102 7/7 yeşil. Pi'de Flutter yok → yerel analyze/test yok, cihaz testi yok. Prod çıkışı için Baş Ana Denetçi'ye tek satır rapor gitti.
 - 2026-12-06 — Baş Ana Denetçi ön koşul WP'lerini onayladı; WP-969 ve WP-970 alt ajanlara verildi (KARARLAR.md).
 - 2026-12-06 — Pi self-host planı Baş Ana Denetçi'ye gönderildi (kasa: notlar/...odak-kampi-pi-self-host-plani). Yapılabilir; 8–12 iş günü/3–4 hafta. Ön koşul WP'ler: uzaktan config + alan adı (URL/anon key build-time gömülü), uzlaştırma 5→30 sn. Aşama 0 (boştaki Claude oturumlarını kapatma + Ethernet) onay bekliyor.
 - 2026-12-06 — Sahip Pi'de self-host istiyor (Pi 8 GB, Ethernet takılabilir). Plan alt ajana verildi; asistan denetçisine bellek sorusu gönderildi.
