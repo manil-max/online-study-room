@@ -3,6 +3,32 @@
   "source": "Kullanıcıya gösterilen sürüm notları; iç değişiklik geçmişi tooling/release/release_notes_technical.json dosyasındadır.",
   "releases": [
     {
+      "versionName": "1.0.92",
+      "buildNumber": 92,
+      "channel": "stable",
+      "date": "2026-12-06",
+      "title": "1.0.92: Sohbette tarih, daha hızlı senkron",
+      "highlights": [
+        "Sohbet mesajlarında tarih görünüyor (bugün saat, dün, gün ay)."
+      ],
+      "fixes": [
+        "Uygulamaya dönünce grup ve kamp ekranı hemen güncelleniyor.",
+        "Cihazlar arası sayaç senkronu daha az pil ve veri harcıyor.",
+        "Açılış ve sunucu bağlantısı iyileştirildi."
+      ],
+      "notes": [],
+      "titleEn": "1.0.92: Chat dates, faster sync",
+      "highlightsEn": [
+        "Chat messages now show dates (time today, yesterday, day and month)."
+      ],
+      "fixesEn": [
+        "Group and camp screens refresh right away when you return to the app.",
+        "Timer sync across devices uses less battery and data.",
+        "Improved startup and server connection."
+      ],
+      "notesEn": []
+    },
+    {
       "versionName": "1.0.91",
       "buildNumber": 91,
       "channel": "stable",
