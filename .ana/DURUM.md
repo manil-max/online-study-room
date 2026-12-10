@@ -27,6 +27,7 @@ Son güncelleme: 2026-12-03
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-10 — Pi kapanışı (sistem denetçisi bildirdi). Çalışan alt ajan ve yarım iş yok; açılınca bekleyenler: sahip — v92 Play Console onayı, admin paneli girişli akış, telefon 4 adım; teknik — staging PGRST303 teyidi, guard.tests.ps1'in CI'da koştuğunun teyidi.
 - 2026-12-09 — Yeni deneme kuralı işlendi: alt ajan Opus 5.5 + LOW/MEDIUM çaba, HIGH yalnız zor/geri alınamaz işte; kısa rapor, paralel iş (KARARLAR).
 - 2026-12-09 — Kontrat düzeltildi, kendim doğruladım: 53dc226 (deploy-contract local/staging/prod head 0157, guard.tests.ps1, progress.md Play/Veritabanı satırları), CI 48177783174 ve Database Gates 48177783166 yeşil. Ajanın 4 Supabase çağrısının hepsi SELECT (dökümden kontrol edildi), DB'ye yazma yok. Ajan iki ortamda 0155–0157 nesnelerini tam buldu; prod'da `admin_set_member_role` ve `admin_user_detail` gövdelerinde yalnız 4 yorum satırı eksik, kod aynı. Açık: guard.tests.ps1'in CI'da hangi işte koştuğu doğrulanmadı; ajan "staging 0154 configure_collector PGRST303 sürüyor" dedi, benim kaydımda bu restart ile çözülmüştü → teyit gerek.
 - 2026-12-09 — Baş denetçi onayladı: kontrat 0154 → 0157 kayıt düzeltmesi (DB'ye yazma ve yeni sürüm yok). Ajan açıldı: önce iki ortamda 0155–0157 nesnelerini SELECT ile doğrulayacak, eksik varsa değiştirmeyecek.
