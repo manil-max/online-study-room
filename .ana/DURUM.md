@@ -27,6 +27,7 @@ Son güncelleme: 2026-12-03
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-12 — Pi kapanışı (sistem denetçisi). Çalışan iş yok; bekleyenler sahipte (v92 Play onayı, admin girişli akış, telefon testi). Kullanım sınırı kuralı 13 Ara 06:00'ya dek geçerli.
 - 2026-12-10 — İki teyit kapandı: (1) staging collector yapılandırması yerinde (report_collector_runtime_config 1 satır, Report Collector Activation 47573845813 success); PGRST303 sürüyor iddiası geçersiz. (2) guard.tests.ps1 CI'da değil Database Gates'te koşuyor; 53dc226 için 48177783166 "Deploy guard unit tests" success (adım sonucu kendim gördüm). Teknik açık kalmadı; bekleyenler sahipte (v92 Play onayı, admin girişli akış, telefon testi).
 - 2026-12-10 — Pi kapanışı (sistem denetçisi bildirdi). Çalışan alt ajan ve yarım iş yok; açılınca bekleyenler: sahip — v92 Play Console onayı, admin paneli girişli akış, telefon 4 adım; teknik — staging PGRST303 teyidi, guard.tests.ps1'in CI'da koştuğunun teyidi.
 - 2026-12-09 — Yeni deneme kuralı işlendi: alt ajan Opus 5.5 + LOW/MEDIUM çaba, HIGH yalnız zor/geri alınamaz işte; kısa rapor, paralel iş (KARARLAR).
