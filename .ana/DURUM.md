@@ -1,28 +1,22 @@
 # DURUM — online-study-room
-Son güncelleme: 2026-12-03
+Son güncelleme: 2026-12-13
 
-## Açık işler
-- AÇILIŞ İÇİN KALAN TEK MADDE: gerçek cihazda bildirim testi (sahip yapacak).
-- 2026-12-06 — Play v91 (1.0.91+91) YAYINDA: Üretim, tam kullanıma sunum, 178 ülke, son güncelleme 2026-12-03 02:25 (sahip Play Console ekranıyla doğruladı).
-- Şema (2026-12-03): staging=prod 0155'te birebir (sütun/index/cron/fonksiyon imza+grant; gövde farkları yalnız prod CRLF). Fark: prod'da repoda olmayan elle eklenmiş `yks_okuyucu` rolü (study_sessions+subjects SELECT, 2 RLS politikası) — kaynağı sorulacak.
-- 2026-12-03 — Staging 0155'e getirildi (0146–0154 zaten uygulanmıştı, 0155 execute_sql ile uygulandı, doğrulandı). schema_migrations hem staging hem prod'da 0145'te kalmış (kayıt eksik, şema tamam).
-- 0155 (iç XP yardımcılarının anon/authenticated erişimi kapatma): commit 857c825 push edildi; 2026-12-03 sahibin GO'suyla PRODUCTION'a uygulandı ve doğrulandı (anon/authenticated execute yok, service_role var). schema_migrations'a kaydı yok. Staging'e uygulanmadı (staging 0146-0155 geride). progress.md'de DB head hâlâ 0145 yazıyor (bayat); sohbetlerde 0154'e kadar uygulandı (production aktive, staging configure eksik).
-- WP-951 web bildirimleri açıldı ama gerçek cihazda (iPhone/Chrome) bildirim gelişi hiç denenmedi.
-- iOS/App Store bloğu (WP-900…919): hazırlık yapıldı, sahibin Apple hesabı adımları bekliyor; geçici çözüm olarak iPhone'lular web uygulamasını kullanıyor.
-- Yarın sabah kontrol önerisi: cron.job_run_details jobid 13/14 (retention sweep ilk koşu) "succeeded" mı.
-- Çalışma ağacında ilgisiz satır-sonu farkları var (.claude/launch.json, auth_gate.dart, password_reset_platform.dart, windows generated, deno.lock); dokunma.
+## Açık işler (yarım / doğrulanmamış)
+- Admin paneli canlıda (2026-12-06) ama girişli akış (gruplar → üyeler → detay → mesajlar) doğrulanmadı — sahibin admin girişi gerek.
+- v92 Play production'a gönderildi (2026-12-06); Google onayı/mağaza görünürlüğü doğrulanmadı — Play Console.
+- WP-973 (resume'da tazeleme) ve WP-951 web bildirimleri gerçek cihazda hiç denenmedi; telefon 4 adım testi ve device2.py doğrulaması sahibin "hazır"ını bekliyor.
+- WP-938'den kalan 30 sn REST yoklaması bozuk modda arka planda sürüyor — ayrı iş, açılmadı.
+- schema_migrations iki ortamda 0145'te (kayıt eksik, şema 0157 tam); `migration repair` onaya bağlı.
+- Tek seferlik staging-remove-test-admin.yml main'de duruyor (zararsız); kaldırma kararı bekliyor.
+- iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
+- Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
-- 2026-12-06 — v92 yayını (PR #1 merge → 1.0.92+92 stable → Play + Windows Store), WP-974 hariç tutulacak (WP-974 82a405e main'de; sürüm 9b8dca1 ya da öncesinden)
-- 2026-12-06 — WP-973 resume'da realtime tazeleme (resilient_stream.dart), CI + staging APK
-- 2026-12-06 — WP-972 sohbet mesaj tarihi (bugün saat / Dün / 3 Ara), CI + staging APK
-## Bekleyen onaylar
-- Admin paneli prod: 0157 prod + admin-operations prod deploy + PR #2 merge — izin sistemi engeli; sahibin doğrudan mesajı ya da SQL Editor'den 0157 gerekli.
-- Bir sonraki sürüme girecekler: WP-969, WP-970 (+PR #1), WP-972, WP-973. Sürüm zamanı Baş Ana Denetçi sahibe soracak.
-- Pi göçü: alan adı + UPS para kararı sahipte (Baş Ana Denetçi soruyor). Aşama 0 ölçümü Pi Ethernet'e takılınca yapılacak; bellek temizliği asistan denetçisinde.
-- WP-969/970 prod: PR #1'de bekler (merge yok); v92 bir sonraki planlı sürümle, Baş Ana Denetçi sahibe soracak.
-- Sahip staging cihaz testi: sahip APK'yı kurup A ile girip "hazır" diyecek → ajan device2.py start/stop + watch-sync (≤30 sn) + nudge ile bildirim teslimini doğrular. Uçak modu/yeniden kurulum: PC emülatöründe ajan (adb).
-- Play'de v91 incelemesinin sonucu (Google; sahip izler).
-- Okul/anne tarafı: öğrenci kullanımı için okul onayı süreci (sahip işi; kullanıcı yazılı onay konusunu kapattı, bkz. kararlar).
+- yok
+## Bekleyen onaylar / cevapsız sorular
+- Pi göçü: alan adı (~$10/yıl) + UPS para kararı; Aşama 0 ölçümü için Pi Ethernet.
+- Windows Store secret'ları eklenecek mi.
+- schema_migrations onarımı (0146–0157 satırları) yapılsın mı.
+- Okul onayı süreci (sahip işi).
 ## Kararlar
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
