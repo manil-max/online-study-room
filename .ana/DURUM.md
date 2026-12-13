@@ -9,7 +9,7 @@ Son güncelleme: 2026-12-13
 - iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
 - Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
-- 2026-12-13 — schema_migrations onarımı (yedekli, staging → prod) + staging-remove-test-admin.yml kaldırma
+- yok
 ## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
 1. Play Console'dan v92'nin onaylanıp yayında olduğuna bakmak.
 2. Admin paneline (https://manil-max.github.io/online-study-room/admin/) kendi hesabıyla girip gruplar → üyeler → üye detayı → mesajlar ekranlarını gezmek.
@@ -17,12 +17,14 @@ Son güncelleme: 2026-12-13
 4. Pi'yi Ethernet'e takmak (Pi göçü Aşama 0 ölçümü için).
 5. Bekleyen para kararları (acele yok): alan adı + UPS; Apple hesabı. Windows Store secret'ları istenirse.
 ## Bekleyen onaylar / cevapsız sorular
+- Yedek tablo `supabase_migrations.schema_migrations_backup_20261213` (iki ortamda, 145 satır) ne zaman silinecek — silme kararı sahipte, acele yok.
 - Para kararları (alan adı, UPS, Apple) ve Windows Store secret'ları: kullanıcı isteyene kadar bekliyor (2026-12-13).
 - Okul onayı süreci (sahip işi).
 ## Kararlar
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-13 — schema_migrations onarıldı, kendim SELECT ile doğruladım: staging ve prod 157 satır, max 0157; yedek tablo iki ortamda 145 satır. Workflow d930da7 (schema-migrations-repair.yml), run'lar staging 49147636960 / prod 49147699726 success. staging-remove-test-admin.yml kaldırıldı (84e1baa). Not: 0146–0157 satırlarında statements tek elemanlı dizi (dosyanın tamamı); eski satırlar ifadelere bölünmüş.
 - 2026-12-13 — Denetim yanıtı Baş'a gitti; Baş kararları KARARLAR'a işlendi. Onarım ajanı açıldı (Opus, high: production yazma).
 - 2026-12-12 — Pi kapanışı (sistem denetçisi). Çalışan iş yok; bekleyenler sahipte (v92 Play onayı, admin girişli akış, telefon testi). Kullanım sınırı kuralı 13 Ara 06:00'ya dek geçerli.
 - 2026-12-10 — İki teyit kapandı: (1) staging collector yapılandırması yerinde (report_collector_runtime_config 1 satır, Report Collector Activation 47573845813 success); PGRST303 sürüyor iddiası geçersiz. (2) guard.tests.ps1 CI'da değil Database Gates'te koşuyor; 53dc226 için 48177783166 "Deploy guard unit tests" success (adım sonucu kendim gördüm). Teknik açık kalmadı; bekleyenler sahipte (v92 Play onayı, admin girişli akış, telefon testi).
