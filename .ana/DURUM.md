@@ -6,21 +6,24 @@ Son güncelleme: 2026-12-13
 - v92 Play production'a gönderildi (2026-12-06); Google onayı/mağaza görünürlüğü doğrulanmadı — Play Console.
 - WP-973 (resume'da tazeleme) ve WP-951 web bildirimleri gerçek cihazda hiç denenmedi; telefon 4 adım testi ve device2.py doğrulaması sahibin "hazır"ını bekliyor.
 - WP-938'den kalan 30 sn REST yoklaması bozuk modda arka planda sürüyor — ayrı iş, açılmadı.
-- schema_migrations iki ortamda 0145'te (kayıt eksik, şema 0157 tam); `migration repair` onaya bağlı.
-- Tek seferlik staging-remove-test-admin.yml main'de duruyor (zararsız); kaldırma kararı bekliyor.
 - iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
 - Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
-- yok
+- 2026-12-13 — schema_migrations onarımı (yedekli, staging → prod) + staging-remove-test-admin.yml kaldırma
+## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
+1. Play Console'dan v92'nin onaylanıp yayında olduğuna bakmak.
+2. Admin paneline (https://manil-max.github.io/online-study-room/admin/) kendi hesabıyla girip gruplar → üyeler → üye detayı → mesajlar ekranlarını gezmek.
+3. Staging APK'yı telefona kurup test A ile girmek ve "hazır" demek (gerisini ajan yapar: device2.py ile bildirim/senkron).
+4. Pi'yi Ethernet'e takmak (Pi göçü Aşama 0 ölçümü için).
+5. Bekleyen para kararları (acele yok): alan adı + UPS; Apple hesabı. Windows Store secret'ları istenirse.
 ## Bekleyen onaylar / cevapsız sorular
-- Pi göçü: alan adı (~$10/yıl) + UPS para kararı; Aşama 0 ölçümü için Pi Ethernet.
-- Windows Store secret'ları eklenecek mi.
-- schema_migrations onarımı (0146–0157 satırları) yapılsın mı.
+- Para kararları (alan adı, UPS, Apple) ve Windows Store secret'ları: kullanıcı isteyene kadar bekliyor (2026-12-13).
 - Okul onayı süreci (sahip işi).
 ## Kararlar
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-13 — Denetim yanıtı Baş'a gitti; Baş kararları KARARLAR'a işlendi. Onarım ajanı açıldı (Opus, high: production yazma).
 - 2026-12-12 — Pi kapanışı (sistem denetçisi). Çalışan iş yok; bekleyenler sahipte (v92 Play onayı, admin girişli akış, telefon testi). Kullanım sınırı kuralı 13 Ara 06:00'ya dek geçerli.
 - 2026-12-10 — İki teyit kapandı: (1) staging collector yapılandırması yerinde (report_collector_runtime_config 1 satır, Report Collector Activation 47573845813 success); PGRST303 sürüyor iddiası geçersiz. (2) guard.tests.ps1 CI'da değil Database Gates'te koşuyor; 53dc226 için 48177783166 "Deploy guard unit tests" success (adım sonucu kendim gördüm). Teknik açık kalmadı; bekleyenler sahipte (v92 Play onayı, admin girişli akış, telefon testi).
 - 2026-12-10 — Pi kapanışı (sistem denetçisi bildirdi). Çalışan alt ajan ve yarım iş yok; açılınca bekleyenler: sahip — v92 Play Console onayı, admin paneli girişli akış, telefon 4 adım; teknik — staging PGRST303 teyidi, guard.tests.ps1'in CI'da koştuğunun teyidi.
