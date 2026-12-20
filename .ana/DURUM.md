@@ -3,7 +3,6 @@ Son güncelleme: 2026-12-13
 
 ## Açık işler (yarım / doğrulanmamış)
 - Admin paneli canlıda (2026-12-06) ama girişli akış (gruplar → üyeler → detay → mesajlar) doğrulanmadı — sahibin admin girişi gerek.
-- v92 Play production'a gönderildi (2026-12-06); Google onayı/mağaza görünürlüğü doğrulanmadı — Play Console.
 - WP-973 (resume'da tazeleme) ve WP-951 web bildirimleri gerçek cihazda hiç denenmedi; telefon 4 adım testi ve device2.py doğrulaması sahibin "hazır"ını bekliyor.
 - WP-938'den kalan 30 sn REST yoklaması bozuk modda arka planda sürüyor — ayrı iş, açılmadı.
 - iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
@@ -11,7 +10,7 @@ Son güncelleme: 2026-12-13
 ## Çalışan alt ajanlar
 - yok
 ## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
-1. Play Console'dan v92'nin onaylanıp yayında olduğuna bakmak.
+1. ~~Play Console'dan v92 onayına bakmak~~ — gerek kalmadı (2026-12-20, herkese açık mağaza sayfasından görüldü).
 2. Admin paneline (https://manil-max.github.io/online-study-room/admin/) kendi hesabıyla girip gruplar → üyeler → üye detayı → mesajlar ekranlarını gezmek.
 3. Staging APK'yı telefona kurup test A ile girmek ve "hazır" demek (gerisini ajan yapar: device2.py ile bildirim/senkron).
 4. Pi'yi Ethernet'e takmak (Pi göçü Aşama 0 ölçümü için).
@@ -24,6 +23,7 @@ Son güncelleme: 2026-12-13
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-20 — v92 Play'de YAYINDA: herkese açık mağaza sayfası sürüm 1.0.92, güncelleme 6 Ara 2026 gösteriyor (kendim gördüm). Raporlar artık ~/sistem/bin/bas-rapor kuyruğuna.
 - 2026-12-20 — Store hazırlığı bitti (9b1e9df, yalnız docs; paket `~/.cache/osr-store/v92/`, sha256 58bb51f2…, kendim doğruladım). Adım listesi: docs/store/WINDOWS-GONDERIM-ADIMLARI.md. GÖNDERİLMEDİ. Kalan: Windows'ta en az 1 (tercihen 4) gerçek ekran görüntüsü (≥1366×768), Partner Center girişi, inceleme test hesabı, IARC, gönder. 21 Ara 08:45'te PC üzerinden işçiyle sürecek (önce PC boş mu bak). Küçük kusur: MSIX manifest açıklaması "A new Flutter project.", sonraki sürümde düzeltilecek.
 - 2026-12-20 — Store'a gönderim onaylandı (KARARLAR). Durum: MSIX_STORE_* değişkenleri var, MS_STORE_* secret'ları yok → otomatik yükleme kapalı, Partner Center oturumu gerek. Hazırlık işçisi sürüyor; PC adımı 21 Ara sabahına.
 - 2026-12-20 — Windows raporu bitti (Team 3, isci-20261219-064942-2af9): paketleme hazır, ilk gönderim 2026-09-18'de yalnız kutucuk logosu yüzünden reddedilmiş, logo düzeltilmiş (f02b7ad3), yeniden gönderim sahipte. Kullanıcı "ne kaldıysa işçilere yaptırın" dedi (Baş iletti) → hazırlık işçisi açıldı. Store'a gönderim kullanıcıya sorulacak.
