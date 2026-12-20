@@ -15,11 +15,24 @@
 > (`docs/play-store/YAYIN-PLANI.md` §2) aynı anlatımı sürdürür — iki mağazada
 > çelişen söz yok.
 >
-> **Sürüm:** 2026-08-09 · uygulama sürümü `1.0.62+62`
+> **Sürüm:** 2026-12-20 · gönderilecek paket `1.0.92.0` (uygulama `1.0.92+92`).
+> İlk metin 2026-08-09'da `1.0.62` için yazıldı; 2026-12-20'de v92 koduna ve
+> `app/assets/release_notes.json`e göre yeniden denetlendi.
+>
+> **Tıklama sırası:** `docs/store/WINDOWS-GONDERIM-ADIMLARI.md`.
 
 ---
 
-## 0. Önce bunu yap: adı rezerve ederken iki ad al
+## 0. Ürün adı — hangi ad rezerve?
+
+> ⚠️ **2026-12-20 durumu:** Kesin bilinen rezerve ad **`Focus Camp`** (paketteki
+> `DisplayName` de bu; `MSIX_STORE_DISPLAY_NAME`). `Odak Kampı` adının da rezerve
+> edilip edilmediği depodan bilinmiyor → **Partner Center'dan kontrol et**
+> (Product management → Manage app name reservations). Listing'de yalnız rezerve
+> bir ad seçilebilir; `Odak Kampı` rezerve değilse **TR listing'de de `Focus Camp`**
+> seç. Bu gönderim için yeni ad rezervasyonu şart değil.
+
+İlk plan (2026-08) iki ad almaktı:
 
 Partner Center'da bir ürün için **birden fazla ad rezerve edilebilir** ve her
 dil listing'i bu adlardan birini gösterir. İkisini birden al:
@@ -84,16 +97,16 @@ Study with your friends and keep track of your time. A study timer with stopwatc
 
 **TR:**
 ```
-Odak Kampı, arkadaşlarınla birlikte çalışmayı kolaylaştıran bir çalışma takip uygulamasıdır. Aynı hesapla telefondan da girersin; grupların, derslerin ve istatistiklerin her iki cihazda da aynıdır.
+Odak Kampı, arkadaşlarınla birlikte çalışmayı kolaylaştıran bir çalışma takip uygulamasıdır. Aynı hesapla telefondan da girersin; grupların, derslerin ve istatistiklerin her cihazda aynıdır. Bir cihazda başlattığın ya da durdurduğun sayaç diğerlerinde de öyle görünür.
 
 ÇALIŞMA SAYACI
-Sayaç üç modda çalışır: kronometre, geri sayım ve pomodoro. Her oturuma bir ders seçersin, süre o derse yazılır. Geçmiş oturumlarını tek tek görebilir, yanlış girilen bir oturumu düzeltebilirsin.
+Sayaç üç modda çalışır: kronometre, geri sayım ve pomodoro. Her oturuma bir ders seçersin, süre o derse yazılır. Oturum bitince kısa bir özet görürsün. Geçmiş oturumlarını tek tek görebilir, yanlış girilen bir oturumu düzeltebilirsin.
 
 MİNİ ODAK PENCERESİ
 Ctrl+Shift+M ile uygulama küçük bir odak penceresine küçülür. Ctrl+Shift+P ile o pencereyi her zaman üstte tutarsın — açık belgelerinin ve tarayıcının üstünde süreyi görmeye devam edersin.
 
 BİRLİKTE ÇALIŞ
-Bir grup kur, arkadaşının davet koduyla katıl ya da herkese açık grupları keşfet. Kamp ateşi ekranında grubundaki herkesin o an çalışıp çalışmadığını tek bakışta görürsün. Grup sohbeti, dürtme ve günlük hedefle birbirinizi takipte tutarsınız.
+Bir grup kur, arkadaşının davet koduyla katıl ya da herkese açık grupları keşfet. Davetle girilen gruplar 30 kişiye, açık gruplar 8 kişiye kadar. Kamp ateşi ekranında grubundaki herkesin o an çalışıp çalışmadığını tek bakışta görürsün; kalabalık grupta çalışanlar 8'erli ateşlere bölünür. Grup sohbeti, dürtme ve günlük hedefle birbirinizi takipte tutarsınız.
 
 NE YAPTIĞINI RAKAMLARLA GÖR
 Günlük ve haftalık istatistikler, ders bazında dağılım, çalışma ısı haritası, saat saat yoğunluk, seri takibi, kişisel rekorlar, grup liderlik tablosu, XP ve başarımlar. Verilerini dışa aktarabilirsin.
@@ -116,16 +129,16 @@ BİLMEN GEREKENLER
 
 **EN:**
 ```
-Focus Camp is a study tracker that makes studying with friends easier. You sign in with the same account on your phone, so your groups, subjects and statistics are the same on both devices.
+Focus Camp is a study tracker that makes studying with friends easier. You sign in with the same account on your phone, so your groups, subjects and statistics are the same on every device. A timer you start or stop on one device shows the same way on the others.
 
 STUDY TIMER
-The timer runs in three modes: stopwatch, countdown and pomodoro. You pick a subject for each session, and the time is recorded against that subject. You can review past sessions one by one and correct a session that was logged wrong.
+The timer runs in three modes: stopwatch, countdown and pomodoro. You pick a subject for each session, and the time is recorded against that subject. A short summary appears when a session ends. You can review past sessions one by one and correct a session that was logged wrong.
 
 COMPACT FOCUS WINDOW
 Press Ctrl+Shift+M and the app shrinks into a small focus window. Ctrl+Shift+P keeps that window always on top, so the elapsed time stays visible above your documents and your browser.
 
 STUDY TOGETHER
-Create a group, join one with a friend's invite code, or browse public groups. The campfire screen shows at a glance who in your group is studying right now. Group chat, nudges and a daily goal keep everyone on track.
+Create a group, join one with a friend's invite code, or browse public groups. Invite-only groups hold up to 30 people, public groups up to 8. The campfire screen shows at a glance who in your group is studying right now; in big groups the people studying sit at fires of 8. Group chat, nudges and a daily goal keep everyone on track.
 
 SEE WHAT YOU ACTUALLY DID
 Daily and weekly statistics, a per-subject breakdown, a study heatmap, hour-by-hour activity, streak tracking, personal records, a group leaderboard, XP and achievements. You can export your data.
@@ -150,31 +163,36 @@ GOOD TO KNOW
 
 ## 4. What's new in this version
 
-> Partner Center sınırı: **1.500 karakter**. **İlk gönderimde** aşağıdaki
-> "ilk sürüm" metnini kullan. Sonraki gönderimlerde `CHANGELOG.md` içindeki o
-> sürümün "Yenilikler" başlığından 3-5 madde kopyalanır.
+> Partner Center sınırı: **1.500 karakter**. 2026-09-18 gönderimi reddedildiği
+> için uygulama Store'da **hiç yayınlanmadı** — bu gönderim kullanıcı açısından
+> hâlâ **ilk sürüm**. Metin, ilk sürüm tanıtımı + v92'ye kadarki son
+> yenilikleri birleştirir. Son üç madde `app/assets/release_notes.json`
+> (1.0.89–1.0.92) kayıtlarından alındı. Sonraki gönderimlerde o dosyadaki
+> ilgili sürümün `highlights` / `highlightsEn` maddeleri kullanılır.
 
-**TR (ilk gönderim):**
+**TR:**
 ```
-Odak Kampı'nın Microsoft Store'daki ilk sürümü.
+Odak Kampı'nın Microsoft Store'daki ilk sürümü (1.0.92).
 
-• Kronometre, geri sayım ve pomodoro modlu çalışma sayacı
+• Kronometre, geri sayım ve pomodoro modlu çalışma sayacı; oturum sonunda kısa özet
 • Ctrl+Shift+M ile mini odak penceresi, Ctrl+Shift+P ile her zaman üstte
-• Kamp ateşi: grubunda kimin şu an çalıştığını gösteren canlı ekran
-• Grup sohbeti, dürtme ve günlük hedef
+• Kamp ateşi: grubunda kimin şu an çalıştığını gösteren canlı ekran; kalabalık grupta 8'erli ateşler
+• Davetle girilen gruplar 30 kişiye kadar; açık gruplar 8 kişi
+• Grup sohbeti (mesajlarda tarih), dürtme ve günlük hedef
 • Günlük/haftalık istatistik, ısı haritası, seri, XP ve başarımlar
 • Kendi düzenlediğin ana ekran ve Tema Stüdyosu
 • Türkçe ve İngilizce
 ```
 
-**EN (ilk gönderim):**
+**EN:**
 ```
-The first release of Focus Camp on the Microsoft Store.
+The first release of Focus Camp on the Microsoft Store (1.0.92).
 
-• Study timer with stopwatch, countdown and pomodoro modes
+• Study timer with stopwatch, countdown and pomodoro modes, plus a short summary when a session ends
 • Compact focus window with Ctrl+Shift+M, always on top with Ctrl+Shift+P
-• Campfire: a live screen showing who in your group is studying right now
-• Group chat, nudges and a daily goal
+• Campfire: a live screen showing who in your group is studying right now; big groups split into fires of 8
+• Invite-only groups hold up to 30 people; public groups hold 8
+• Group chat (with message dates), nudges and a daily goal
 • Daily/weekly statistics, heatmap, streaks, XP and achievements
 • A home screen you arrange yourself, plus the Theme Studio
 • Turkish and English
@@ -321,9 +339,14 @@ https://manil-max.github.io/online-study-room/legal/community-en.html
 | **Privacy policy URL (TR listing)** | `https://manil-max.github.io/online-study-room/legal/privacy-tr.html` | ✅ **2026-08-09'da canlı doğrulandı** |
 | **Privacy policy URL (EN listing)** | `https://manil-max.github.io/online-study-room/legal/privacy-en.html` | ✅ **2026-08-09'da canlı doğrulandı** |
 | **Website** | `https://manil-max.github.io/online-study-room` | ✅ canlı (yasal metinlerin dizini) |
-| **Support contact info** | 🔴 **SAHİP DOLDURACAK** | repoda hiçbir destek e-postası yok |
+| **Support contact info** | 🔴 **SAHİP SEÇER** | v92 itibarıyla gizlilik politikası §1'de bir iletişim e-postası yayında; onu mu ayrı bir adresi mi gireceğin senin kararın (adres bu belgeye bilerek yazılmadı — depo herkese açık) |
 
-**Neden destek adresi boş:** Bütün depoda (uygulama kodu, yasal metinler,
+> 2026-12-20 notu: aşağıdaki paragraf 2026-08 durumudur. Bugün
+> `docs/legal/PRIVACY-POLICY.tr.md` / `.en.md` §1'de "Veri sorumlusu → E-posta"
+> satırı var. Partner Center'a girdiğin adres onunla aynı değilse gizlilik
+> metniyle çelişmesin diye ikisini de yaz ya da birini seç.
+
+**(Tarihsel) Neden destek adresi boştu:** Bütün depoda (uygulama kodu, yasal metinler,
 belgeler) tek bir destek/iletişim e-postası geçmiyor. Gizlilik politikası bile
 "uygulama içi geri bildirim ve **mağaza geliştirici e-postası**" diyor — yani
 o adres senin Partner Center hesabındaki adres olacak. Uydurmadım.
@@ -396,7 +419,8 @@ Minimum işletim sistemi **paketin kendisinden** okunur, listing'den değil:
 | **Dijital ürün satın alma / uygulama içi satın alma** var mı? | **Hayır** | Faturalandırma/satın alma paketi yok (`in_app_purchase` bağımlılığı yok) |
 | **Reklam** gösteriliyor mu? | **Hayır** | Reklam SDK'sı yok (AdMob vb. bağımlılık yok) |
 | **Ganimet kutusu / ücretli rastgele içerik** var mı? | **Hayır** | Yok |
-| **Hedef kitle / yaş** | **13 yaş ve üzeri, genel kitle** | Gizlilik politikası §4: "13+ / genel kitle; bilerek 13 yaş altına yönelik değildir" |
+| **Hedef kitle / yaş** | **13 yaş ve üzeri, genel kitle** | Gizlilik politikası (2026-11-05): "13 yaşından küçükler için değildir ve kayıtta 13 yaşını doldurduğun beyanı istenir" |
+| Bildirimle **kullanıcıdan kullanıcıya mesaj** gidiyor mu? | **Evet** (dürtme) | Gizlilik politikası §5: FCM'ye "bildirim içeriği (dürtme mesajı dahil)" gider |
 
 **Sonuç beklentisi:** Şiddet/cinsellik/madde soruları hayır, etkileşim evet →
 IARC tipik olarak düşük bir yaş derecesi verir ama üstüne "Kullanıcılar
@@ -442,6 +466,9 @@ Notes:
 - Alarm and timer sounds are Android-only features and are intentionally
   inactive on Windows.
 - Compact focus window: Ctrl+Shift+M. Always on top: Ctrl+Shift+P.
+- This Store build has no self-updater; updates come only through the
+  Microsoft Store.
+- Users can report messages/users and block users from group chat.
 ```
 
 ---
@@ -451,8 +478,21 @@ Notes:
 Partner Center en az **1** masaüstü görüntüsü ister; 4 tanesi çok daha iyi
 görünür. Boyut: en az **1366 x 768**, PNG.
 
-Uygulamayı Windows'ta aç ve şu dört ekranı yakala — **her dil için ayrı**
-(uygulamayı İngilizceye alıp aynı dördünü tekrar çek, toplam 8):
+**Depoda uygun kare YOK (2026-12-20'de tarandı).** Tüm izlenen PNG'ler
+boyutuna göre süzüldü; 1366×768'i geçenler:
+
+| Yol | Boyut | Neden uygun değil |
+|---|---|---|
+| `docs/magaza-kareleri/0[1-5]-*.png` | 1080×1920 | Dikey, **telefon** düzeni (Play kareleri) |
+| `docs/app-store-kareleri/0[1-5]-*.png` | 1320×2868 | Dikey, **iPhone** düzeni |
+| `app/test/**/goldens/*.png` | 2400×1800 | Test golden'ı: yazılar kutu, uygulama ekranı değil |
+| `references/gemini_design/*.png` | 2048×2048 | Tasarım taslağı, gerçek ekran değil |
+
+Gerekeni sahip Windows'ta çeker (`Win+Shift+S`; pencere en az 1366×768,
+tercihen tam ekran 1920×1080). Bu makinede ekran yakalama çalışmıyor
+(`docs/WINDOWS-STORE-YOLU.md` → Ekran görüntüleri). Uydurma/oluşturulmuş kare
+**kullanma** — Store gerçek uygulama görüntüsü ister. Önerilen dört kare —
+**her dil için ayrı** (uygulamayı İngilizceye alıp tekrar çek, toplam 8):
 
 1. Ana sayfa (kartlarla dizili panel)
 2. Gruplar → kamp ateşi ekranı
@@ -462,8 +502,14 @@ Uygulamayı Windows'ta aç ve şu dört ekranı yakala — **her dil için ayrı
 Bonus 5.: mini odak penceresi (Ctrl+Shift+M) bir belgenin üstünde dururken —
 bu Windows sürümünün en ayırt edici özelliği.
 
-**Store logo (300x300):** `references/play-store/play-icon-512.png` dosyasını
-300x300'e küçültmen yeterli, üzerinde yazı yok.
+Kareler kişisel veri göstermesin: test hesabıyla çek, gerçek e-posta/ad görünmesin.
+
+**Store logoları:** paketin kendi kutucuk logoları v92'de kamp ateşi
+(`app/windows/runner/resources/store_logo.png`, 2048×2048'den üretiliyor;
+paketten çıkarılıp bakıldı). Listing'deki isteğe bağlı "Store logos" alanı
+istenirse aynı dosya kullanılabilir; zorunlu olup olmadığını **Partner
+Center'dan kontrol et**. (Eski not `references/play-store/play-icon-512.png`
+idi; 10.1.1.11 reddinden sonra geçersiz.)
 
 ---
 
@@ -473,7 +519,9 @@ bu Windows sürümünün en ayırt edici özelliği.
 |---|---|
 | **Support contact info** (destek e-postası) | Depoda hiçbir destek adresi yok; bu senin Partner Center hesabının adresi olacak. Uydurmak, kullanıcıya çalışmayan bir adres göstermek olurdu |
 | **Notes for certification** içindeki test hesabı e-postası/şifresi | Hesabı uygulamadan senin açman gerekiyor; şifreyi ben yazamam ve yazmamalıyım |
-| **Copyright** satırındaki ad | Partner Center kaydında çıkacak yayıncı adına bağlı; kayıt henüz açılmadı |
+| **Copyright** satırındaki ad | Kayıt açıldı; paketteki `PublisherDisplayName` = `MSIX_STORE_PUBLISHER_DISPLAY_NAME`. §8'deki ad yerine onu yazıp yazmamak senin kararın |
+| **Ekran görüntüleri** | Depoda masaüstü karesi yok (§15) |
+| **TR ürün adı** | `Odak Kampı` rezerve mi, Partner Center'dan kontrol et (§0) |
 
 Bunların dışında bu sayfadaki her kutu kopyala-yapıştır hazır.
 

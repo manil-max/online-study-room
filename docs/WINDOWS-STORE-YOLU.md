@@ -4,6 +4,28 @@
 > Store'a gönderilen paketi Microsoft kendi sertifikasıyla imzalıyor, geliştirici
 > kaydı da artık ücretsiz.
 
+## ▶ Güncel durum (v92 · 2026-12-20) — önce bunu oku
+
+Aşağıdaki bölümlerin çoğu 2026-08 tarihli tarihsel kayıttır. Bugünkü gerçek:
+
+| Konu | Durum |
+|---|---|
+| Store kimliği | `9PCS5SRM93CX` (uygulama ve ad rezervasyonu yapıldı; rezerve ad `Focus Camp`) |
+| İlk gönderim | 2026-09-18 — **yalnız** 10.1.1.11 (kutucuk logosu) yüzünden reddedildi |
+| Logo | ✅ Düzeltildi. `msix_config.logo_path` → `windows/runner/resources/store_logo.png` (2048×2048). v92 paketindeki `Square150x150Logo`, `Square44x44Logo`, `StoreLogo` kamp ateşi logosunu taşıyor (2026-12-20'de paketten çıkarılıp gözle bakıldı) |
+| Gönderilecek paket | **v92 · `1.0.92.0`** — Release Orchestrator koşusu [47670984475](https://github.com/manil-max/online-study-room/actions/runs/47670984475), artefakt `windows-store-package` (~27 MB, tek dosya `odak-kampi-windows-stable-store.msix`, 27 652 601 bayt, sha256 `58bb51f2afb7e4e19261099f1b107e227f956f0010dc2660deffcb68a04786c1`). Koşu 2026-12-06, commit `2743685`. **Son indirme tarihi: 2027-03-06 16:06 UTC** — sonra GitHub siler, yeni bir Orchestrator koşusu gerekir |
+| Paket Store kipinde mi | ✅ Manifest: `Identity Name="MuhlisAnlZKAN.FocusCamp"`, `Version="1.0.92.0"`, `Publisher="CN=AA270E61-…"` — üçü de GitHub'daki `MSIX_STORE_*` değişkenleriyle birebir aynı (2026-12-20'de karşılaştırıldı; yayıncı kimliği sır değil, pakette açık durur), `DisplayName=Focus Camp`, diller `tr-tr, en-us`, x64, min Win10 1809, yetenekler yalnız `internetClient` + `runFullTrust`, paket imzasız (`AppxSignature.p7x` yok; Store imzalar) |
+| Uygulama içi güncelleyici | ✅ Store derlemesi `DISTRIBUTION_CHANNEL=microsoftStore` ile ayrı derleniyor (`windows-release.yml`), bu kanalda GitHub güncelleme diyaloğu kapalı (`app/lib/core/config/distribution_channel.dart`) |
+| `MSIX_STORE_*` dört değişken | ✅ Dördü de GitHub'da dolu |
+| `MS_STORE_TENANT_ID/CLIENT_ID/CLIENT_SECRET` secret'ları | ❌ **Yok** → `msstore-upload.yml` otomatiği koşamaz. Zaten API, yayınlanmış ilk gönderim olmadan çalışmıyor; bu yüzden **yeniden gönderim elle** yapılır |
+| Ekran görüntüleri | ⚠️ Depoda **masaüstü** görüntüsü yok. `docs/magaza-kareleri/` (1080×1920) ve `docs/app-store-kareleri/` (1320×2868) **telefon** düzeninin pazarlama kareleri — Windows sayfası için uygun değil. Ayrıntı: `docs/store/WINDOWS-GONDERIM-ADIMLARI.md` |
+| Destek / iletişim adresi | ⚠️ Gizlilik politikasında (`docs/legal/PRIVACY-POLICY.*.md` §1) bir iletişim e-postası artık **yayında**. Partner Center'daki destek adresi olarak onu mu, ayrı bir adresi mi gireceğin **sahip kararı** (adres bu belgeye bilerek yazılmadı) |
+| İnceleme test hesabı | ❌ Sahip açar ve "Notes for certification"a kendisi yazar |
+| Küçük kusur (engel değil) | Manifest `Description` alanı `A new Flutter project.` (`app/pubspec.yaml` 2. satırdan geliyor). Mağaza sayfası bu alanı göstermez; listing açıklaması ayrı girilir. Ayrı bir WP'de düzeltilebilir |
+
+**Yeniden gönderimin tıklama listesi:** `docs/store/WINDOWS-GONDERIM-ADIMLARI.md`.
+**Yapıştırılacak metinler:** `docs/store/MICROSOFT-STORE-LISTING.md`.
+
 ## Önceki bilginin düzeltmesi
 
 Daha önce "Windows kod imzalama sertifikası ~yıllık 200-400 $" dendi. O rakam
@@ -18,7 +40,9 @@ satın alınan **kod imzalama sertifikasının** fiyatıydı ve yalnızca
 | Store dışı MSIX / kendi imzan | Sertifika ücreti | ✅ Evet |
 | Store dışı MSIX / imzasız (v62'ye kadarki hâl) | 0 ₺ | ❌ **Hayır** — `0x800B010A` |
 
-## Sahibin yapması gerekenler (bir kez, ~30 dk)
+## Sahibin yapması gerekenler (bir kez, ~30 dk) — ✅ YAPILDI (tarihsel)
+
+> Hesap açıldı, ad (`Focus Camp`) rezerve edildi, üç değer GitHub'a girildi.
 
 1. <https://developer.microsoft.com/microsoft-store/register> → **Individual
    developer (free)** seç.
@@ -47,14 +71,17 @@ Sahip "hesap açma dışında her şey hazır olsun" dedi. Durum:
 | Yetenekler | ✅ | `internetClient`, `runFullTrust` — fazlası yok |
 | Gizlilik politikası adresi | ✅ **Yayında** | `…/legal/privacy-tr.html`, sürüm 2026-08-08 |
 | Mağaza sayfası metinleri (TR + EN) | ✅ | `docs/store/MICROSOFT-STORE-LISTING.md` |
-| **Yüksek çözünürlüklü logo** | ❌ **SAHİPTEN GEREKİYOR** | Aşağıya bak |
-| **Ekran görüntüleri** | ❌ **SAHİPTEN GEREKİYOR** | En az 1 tane, 1366×768 veya daha büyük |
+| **Yüksek çözünürlüklü logo** | ✅ **Çözüldü (v92 itibarıyla)** | `store_logo.png` 2048×2048; aşağıdaki bölüm tarihsel |
+| **Ekran görüntüleri** | ❌ **SAHİPTEN GEREKİYOR** | En az 1 tane, 1366×768 veya daha büyük; depoda masaüstü karesi yok |
 | Yaş derecelendirme (IARC) anketi | ⚠️ Sahip dolduracak | Cevap taslağı listeleme belgesinde |
-| **Destek e-postası** | ❌ **SAHİPTEN** | Depoda tek bir destek adresi yok |
+| **Destek e-postası** | ⚠️ **SAHİP SEÇER** | (2026-08 notu: depoda adres yoktu.) v92 itibarıyla gizlilik politikası §1'de iletişim e-postası yayında; Partner Center'a hangisinin gireceği sahip kararı |
 | **İnceleme test hesabı** | ❌ **SAHİPTEN** | Aşağıya bak — atlanırsa gönderim reddedilir |
 | Windows App Certification Kit (WACK) | ⚠️ **Koşulamadı** | Yönetici izni istiyor; sahip yokken UAC onaylanamaz |
 
-### ❌ Logo: 256×256 yetmiyor (ölçüldü)
+### ✅ (tarihsel) Logo: 256×256 yetmiyordu — ÇÖZÜLDÜ
+
+> Bugün `logo_path: windows/runner/resources/store_logo.png` (2048×2048).
+> İlk gönderimin 10.1.1.11 reddi bu logoyla giderildi; v92 paketi yeni logoyu taşıyor.
 
 `msix` paketi Store varlıklarını tek kaynak logodan üretiyor. Kaynağımız
 `windows/runner/resources/app_icon.ico` ve içindeki **en büyük görüntü 256×256**.
@@ -160,6 +187,8 @@ yüklenir. Bunu `windows_store_mode_wp597_test.dart` sözleşmeye bağlıyor.
 
 ## Gönderim
 
+> Güncel ve ayrıntılı sıra: `docs/store/WINDOWS-GONDERIM-ADIMLARI.md` (v92).
+
 1. Sürüm koşumundan `windows-store-package` artefaktını indir.
 2. Partner Center → uygulaman → **Submissions → Packages** → `.msix`'i yükle.
 3. Fiyat (**ücretsiz**), yaş derecelendirmesi anketi, gizlilik politikası
@@ -168,8 +197,8 @@ yüklenir. Bunu `windows_store_mode_wp597_test.dart` sözleşmeye bağlıyor.
 
 ## Ölçülmemiş olan (dürüstçe)
 
-- Store hesabı olmadan bu dal CI'da **hiç koşamaz**; şu an tek koruma yukarıdaki
-  metin sözleşmesidir. İlk gerçek koşum ilk gönderimde olacak.
+- ~~Store hesabı olmadan bu dal CI'da hiç koşamaz.~~ Artık koşuyor: v92 Store
+  paketi CI'da üretildi ve 2026-12-20'de içinden doğrulandı (üstteki tablo).
 - Paketin **sertifikasyondan geçeceği** garanti değil. Bilinen riskler: gizlilik
   politikası bağlantısı zorunlu, yaş derecelendirmesi anketi zorunlu, uygulama
   açılışta çökerse ret. Üçü de bizde hazır ama Microsoft'un kendi testinden
@@ -187,6 +216,10 @@ yüklenir. Bunu `windows_store_mode_wp597_test.dart` sözleşmeye bağlıyor.
 ---
 
 # Gönderim otomatiği (WP-669 · 2026-08-10)
+
+> ⚠️ **2026-12-20 notu:** `MS_STORE_*` secret'ları hâlâ girilmedi ve API, yayınlanmış
+> bir gönderim olmadan çalışmıyor. Bu yüzden **yeniden gönderim elle** yapılır;
+> aşağısı ancak ilk gönderim yayınlandıktan sonra devreye girer.
 
 Yukarıdaki **Gönderim** başlığındaki elle akış **yedek yol olarak duruyor**;
 normal yol artık `.github/workflows/msstore-upload.yml`. Sahibin artefakt indirip
