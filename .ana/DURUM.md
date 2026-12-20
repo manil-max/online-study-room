@@ -24,6 +24,7 @@ Son güncelleme: 2026-12-13
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-20 — Store'a gönderim onaylandı (KARARLAR). Durum: MSIX_STORE_* değişkenleri var, MS_STORE_* secret'ları yok → otomatik yükleme kapalı, Partner Center oturumu gerek. Hazırlık işçisi sürüyor; PC adımı 21 Ara sabahına.
 - 2026-12-20 — Windows raporu bitti (Team 3, isci-20261219-064942-2af9): paketleme hazır, ilk gönderim 2026-09-18'de yalnız kutucuk logosu yüzünden reddedilmiş, logo düzeltilmiş (f02b7ad3), yeniden gönderim sahipte. Kullanıcı "ne kaldıysa işçilere yaptırın" dedi (Baş iletti) → hazırlık işçisi açıldı. Store'a gönderim kullanıcıya sorulacak.
 - 2026-12-13 — schema_migrations onarıldı, kendim SELECT ile doğruladım: staging ve prod 157 satır, max 0157; yedek tablo iki ortamda 145 satır. Workflow d930da7 (schema-migrations-repair.yml), run'lar staging 49147636960 / prod 49147699726 success. staging-remove-test-admin.yml kaldırıldı (84e1baa). Not: 0146–0157 satırlarında statements tek elemanlı dizi (dosyanın tamamı); eski satırlar ifadelere bölünmüş.
 - 2026-12-13 — Denetim yanıtı Baş'a gitti; Baş kararları KARARLAR'a işlendi. Onarım ajanı açıldı (Opus, high: production yazma).
