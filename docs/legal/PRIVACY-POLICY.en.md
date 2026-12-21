@@ -1,6 +1,6 @@
 # Privacy Notice and Policy — Odak Kampı
 
-**Version:** 2026-11-05 · **App:** Odak Kampı / Focus Camp (`com.manilmax.online_study_room`)
+**Version:** 2026-12-21 · **App:** Odak Kampı / Focus Camp (`com.manilmax.online_study_room`)
 
 This notice is provided under Article 10 of Turkish Personal Data Protection Law No. 6698 (KVKK). The Turkish version prevails.
 
@@ -8,7 +8,7 @@ This notice is provided under Article 10 of Turkish Personal Data Protection Law
 
 - **Data controller:** Muhlis Anıl Özkan
 - **Email:** anilozkan764@gmail.com
-- **Postal address for requests:** [YAZILI BAŞVURU ADRESİ]
+- **Requests:** to the email address above (see section 9)
 
 ## 2. Data, purposes and legal bases
 
@@ -35,7 +35,7 @@ Electronically, through the sign-up form, Google or Apple sign-in, and automatic
 
 - **Group members:** display name, avatar, study status and summary, rankings and group messages. Your email is not shown to other members.
 - **Avatar:** Your profile photo is served through a public link. Anyone with the link can open it outside the app.
-- **Administrators:** account information, usage summary, report history and ratios, for support and moderation.
+- **Administrators:** account information, usage summary, report history and ratios, for support and moderation. Messages may be read by administrators to review reports.
 
 ## 5. International transfers and service providers
 
@@ -44,11 +44,11 @@ The service runs on providers established outside Türkiye, so data is transferr
 | Recipient | Purpose | Data |
 |---|---|---|
 | Supabase | Sign-in, database, file storage, server functions | All server data in this notice |
-| Google (Firebase Cloud Messaging) | Delivering notifications | Push token, notification content (including nudge messages) |
+| Google (Firebase Cloud Messaging) | Delivering notifications on Android, iOS and web. Not used by the Windows version | Push token, notification content (including nudge messages) |
 | Google / Apple | Sign-in, only if you choose it | Email and identifier from the provider |
 | Resend | Sending email, only if you turn on the monthly report | Email address, report summary |
 | Sentry | Error tracking, only if you turn on diagnostics | Diagnostics in section 2 |
-| GitHub | Update downloads, only in versions outside Play and the App Store | Technical data of the download request |
+| GitHub | Update downloads, only in versions outside Google Play, the App Store and the Microsoft Store | Technical data of the download request |
 
 Data may also be disclosed to authorized public bodies where the law requires it.
 
@@ -58,17 +58,18 @@ Data may also be disclosed to authorized public bodies where the law requires it
 |---|---|
 | Account, profile, study and social data | While the account is open. After a deletion request, a 14-day undo window, then deleted |
 | Group messages | Until your account or the group is deleted. You can request deletion of individual messages |
-| Support records and attachments | Deleted 90 days after the record is closed |
-| Copy of reported content | Content cleared after 180–365 days |
-| Moderation and audit records | The raw identity is removed when the account is deleted; kept under a pseudonym as long as needed for possible disputes. Admin audit records at most 2 years |
-| Notification and email delivery records | 90 days |
+| Support records and attachments | Deleted 90 days after the record is closed. Support records linked to a report are kept with the report |
+| Copy of reported content | Normally cleared after 365 days; if appealed, kept at least 180 days after the appeal. The reported account's identifier stays in the report record |
+| Moderation and audit records | The raw identity is removed when the account is deleted; kept under a pseudonym as long as needed for possible disputes. A previous display name changed by moderation stays in this record. Admin audit records at most 2 years |
+| Notification and email delivery records | 90 days after delivery is complete |
+| Daily per-device usage counters (platform, version, start counts) | 30 days |
 | Push token | Disabled after 45 days without use, deleted 90 days later |
 
 Details: Data Retention Schedule and Account and Data Deletion pages.
 
 ## 7. Age and children
 
-The app is not for children under 13, and sign-up asks you to declare that you are at least 13. If we learn that an account belongs to a child under 13, we delete it. If you are under 18, read this notice with your parent or guardian. Parents and guardians can contact us about their child's account.
+The app is not for children under 13. Email sign-up asks you to declare that you are at least 13; the age requirement of 13 also applies to Google or Apple sign-in. If we learn that an account belongs to a child under 13, we delete it. If you are under 18, read this notice with your parent or guardian. Parents and guardians can contact us about their child's account.
 
 ## 8. Your rights (KVKK Art. 11)
 
@@ -85,10 +86,18 @@ By applying to the data controller you can:
 
 ## 9. How to apply
 
-Send your request to the email or postal address above, with your full name, your account email and your request. We may ask you to write from your account email to verify your identity. Requests are answered within 30 days at the latest and generally free of charge. If your request is rejected, the answer is insufficient or no answer arrives in time, you can complain to the Turkish Personal Data Protection Board (Art. 14).
+Send your request to the email address above, with your full name, your account email and your request. We may ask you to write from your account email to verify your identity. Requests are answered within 30 days at the latest and generally free of charge. If your request is rejected, the answer is insufficient or no answer arrives in time, you can complain to the Turkish Personal Data Protection Board (Art. 14).
 
 In the app you can also export your data, delete your account, and turn off the monthly report and diagnostics in Settings.
 
-## 10. Changes
+## 10. For users in the EU, EEA and UK (GDPR)
+
+If you are in the EU, the EEA or the UK, your data is processed on the GDPR Art. 6 equivalents of the KVKK bases in section 2: contract (Art. 6(1)(b)), legitimate interest (Art. 6(1)(f)), consent (Art. 6(1)(a)) and legal obligation (Art. 6(1)(c)).
+
+You have the rights of access, rectification, erasure, restriction of processing, data portability, objection and withdrawal of consent. You can use them as described in section 9, and by exporting your data or deleting your account in the app.
+
+You can also lodge a complaint with the data protection supervisory authority in your country.
+
+## 11. Changes
 
 When this notice changes, the version date is updated and the new version appears on the Privacy and legal screen in the app.
