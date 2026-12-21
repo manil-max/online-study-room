@@ -18,7 +18,8 @@
 
 ## Raporlama ve engelleme
 
-Bir mesajı, kullanıcıyı, profili veya grubu uygulama içinden bildirebilir, istemediğin kişiyi engelleyebilirsin (sohbette mesajın yanındaki menü, profil ve grup ekranları; engellenenler Ayarlar'da). Acil tehlike durumunda yerel yetkililere başvurun.
+Uygulama içi rapor/engelleme yolları devreye alındıkça Ayarlar ve sohbet menüsünden kullanılır.  
+Acil tehlike durumunda yerel yetkililere başvurun.
 
 ## Yaptırımlar
 

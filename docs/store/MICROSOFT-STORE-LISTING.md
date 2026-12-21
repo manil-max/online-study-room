@@ -125,7 +125,6 @@ Uygulama Türkçe ve İngilizce çalışır.
 BİLMEN GEREKENLER
 • Uygulama bir hesap açmanı ister ve çalışmak için internet bağlantısı gerekir.
 • Alarm ve zamanlayıcı sesi Windows bildirimleri üzerinden çalmaz; bu özellikler Android sürümüne özeldir. Windows'ta çalışma sayacı, mini pencere ve görev listesi kullanılır.
-• Windows sürümü uygulama kapalıyken bildirim almaz; dürtmeleri ve mesajları uygulamayı açınca görürsün.
 ```
 
 **EN:**
@@ -158,7 +157,6 @@ The app works in Turkish and English.
 GOOD TO KNOW
 • The app requires an account and an internet connection.
 • Alarm and timer sounds do not ring through Windows notifications; those features are specific to the Android version. On Windows you get the study timer, the compact window and the task list.
-• The Windows version does not receive notifications while the app is closed; you see nudges and messages when you open it.
 ```
 
 ---
@@ -412,17 +410,17 @@ Minimum işletim sistemi **paketin kendisinden** okunur, listing'den değil:
 | Soru | Cevap | Kanıt (kod) |
 |---|---|---|
 | Kullanıcılar birbiriyle **etkileşebilir / içerik paylaşabilir mi?** | 🔴 **EVET** | Grup sohbeti `class_messages` (`supabase/migrations/0015_class_chat.sql`), dürtme (`features/classroom/widgets/nudge_action.dart`), canlı durum (`presence`) |
-| Etkileşim türü: **metin** mi, sesli/görüntülü mü? | **Metin + kullanıcının yüklediği görsel** (profil/grup fotoğrafı). Sesli/görüntülü yok | Görsel yükleme: `avatars` kovası (`supabase_auth_repository.dart`), grup fotoğrafı (`class_detail_screen.dart` `_GroupAvatarEditor`) |
+| Etkileşim türü: **metin** mi, sesli/görüntülü mü? | **Yalnız metin** | Sesli/görüntülü sohbet kodu yok |
 | Kullanıcılar **tanımadığı kişilerle** karşılaşabilir mi? | **Evet** | Herkese açık grup keşfi var (`0032_public_group_discovery.sql`, `group_discovery_screen.dart`) — sadece davet koduyla sınırlı değil |
 | Kullanıcı içeriği **denetleniyor mu / bildirme-engelleme var mı?** | **Evet** | Şikâyet (`report_ugc`, `report_sheet.dart`), engelleme (`block_user`, `blocked_users_screen.dart`), yönetici moderasyon kuyruğu, topluluk kuralları onayı (`0038_ugc_moderation.sql`) |
 | Kullanıcının **konumu** başka kullanıcılara gösteriliyor mu? | **Hayır** | Kodda ve şemada hiçbir konum API'si yok (`docs/play-store/DATA-SAFETY.md` §1, §6) |
-| Kullanıcı **kişisel bilgisini üçüncü taraflara** verebiliyor mu? | Satış/reklam ağı **yok**. Soru kullanıcılar arası görünürlüğü de kapsıyorsa **Evet** (ad, profil fotoğrafı, çalışma durumu, sohbet diğer üyelere görünür; profil fotoğrafı herkese açık bağlantıda) | Gizlilik politikası §4–§5. `WINDOWS-GONDERIM-ADIMLARI.md` §6 ile aynı cevap |
-| **Kısıtlanmamış internet erişimi** (uygulama içi tarayıcı) var mı? | **Hayır** | Uygulama içi genel amaçlı tarayıcı yok; Windows'ta dış tarayıcı yalnız Google girişi için açılır |
+| Kullanıcı **kişisel bilgisini üçüncü taraflara** verebiliyor mu? | **Hayır** | Veri yalnız hizmet sağlayıcılarda (Supabase / opsiyonel Sentry) işlenir; satış veya reklam ağı yok |
+| **Kısıtlanmamış internet erişimi** (uygulama içi tarayıcı) var mı? | **Hayır** | Uygulama içi genel amaçlı tarayıcı yok; yalnız yasal metin bağlantıları dışarıda açılır |
 | **Dijital ürün satın alma / uygulama içi satın alma** var mı? | **Hayır** | Faturalandırma/satın alma paketi yok (`in_app_purchase` bağımlılığı yok) |
 | **Reklam** gösteriliyor mu? | **Hayır** | Reklam SDK'sı yok (AdMob vb. bağımlılık yok) |
 | **Ganimet kutusu / ücretli rastgele içerik** var mı? | **Hayır** | Yok |
-| **Hedef kitle / yaş** | **13 yaş ve üzeri, genel kitle** | Gizlilik politikası (2026-12-21) §7. ⚠️ Beyan kutusu yalnız e-postayla kayıtta var; Google ile ilk girişte sorulmuyor (`auth_screen.dart` `_continueWithGoogle`) |
-| Bildirimle **kullanıcıdan kullanıcıya mesaj** gidiyor mu? | **Evet** (dürtme) | Android/iOS/web'de FCM üzerinden. Windows sürümü FCM kullanmaz (`app_push_notification_service.dart` `isSupported`) ama başka cihazdaki kullanıcıya dürtme gönderebilir |
+| **Hedef kitle / yaş** | **13 yaş ve üzeri, genel kitle** | Gizlilik politikası (2026-11-05): "13 yaşından küçükler için değildir ve kayıtta 13 yaşını doldurduğun beyanı istenir" |
+| Bildirimle **kullanıcıdan kullanıcıya mesaj** gidiyor mu? | **Evet** (dürtme) | Gizlilik politikası §5: FCM'ye "bildirim içeriği (dürtme mesajı dahil)" gider |
 
 **Sonuç beklentisi:** Şiddet/cinsellik/madde soruları hayır, etkileşim evet →
 IARC tipik olarak düşük bir yaş derecesi verir ama üstüne "Kullanıcılar
@@ -466,8 +464,7 @@ Notes:
 - The app requires an internet connection; it talks to a Supabase backend.
 - No in-app purchases and no ads.
 - Alarm and timer sounds are Android-only features and are intentionally
-  inactive on Windows. Remote push notifications are also not used on
-  Windows; nudges and messages appear when the app is open.
+  inactive on Windows.
 - Compact focus window: Ctrl+Shift+M. Always on top: Ctrl+Shift+P.
 - This Store build has no self-updater; updates come only through the
   Microsoft Store.

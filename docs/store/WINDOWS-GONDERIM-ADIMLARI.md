@@ -94,15 +94,15 @@ geçir**, gerekiyorsa yeniden doldur.
 | Uyuşturucu/alkol/tütün | **Hayır** | Yok |
 | Kumar / şans / ganimet kutusu / sanal para | **Hayır** | XP ve başarımlar satın alınmaz, rastgele ödül yok |
 | Kullanıcılar birbiriyle etkileşebilir / içerik paylaşabilir mi | 🔴 **EVET** | Grup sohbeti (`supabase/migrations/0015_class_chat.sql`), dürtme bildirimi, canlı çalışma durumu |
-| Etkileşim türü | **Metin + kullanıcının yüklediği görsel** (profil ve grup fotoğrafı, diğer üyelere görünür). Sesli/görüntülü yok | Sohbet metni; görsel yükleme `supabase_auth_repository.dart` (`avatars` kovası), grup fotoğrafı `class_detail_screen.dart` (`_GroupAvatarEditor`). Anket "görsel paylaşımı" ayrıca soruyorsa **Evet** |
+| Etkileşim türü | **Yalnız metin** | Sesli/görüntülü sohbet kodu yok |
 | Tanımadığı kişilerle karşılaşma | **Evet** | Herkese açık grup keşfi (`0032_public_group_discovery.sql`) |
-| Bildirme / engelleme / moderasyon | **Evet** | `report_ugc`, `block_user`, moderasyon kuyruğu (`0038_ugc_moderation.sql`), topluluk kuralları. Windows'ta her mesajın yanındaki ⋮ düğmesi (`class_chat_card.dart`) |
+| Bildirme / engelleme / moderasyon | **Evet** | `report_ugc`, `block_user`, moderasyon kuyruğu (`0038_ugc_moderation.sql`), topluluk kuralları |
 | Konum paylaşımı | **Hayır** | Konum API'si yok |
-| Kişisel bilginin başka kullanıcılara/üçüncü taraflara açılması | Üçüncü taraflara satış/reklam **yok**. Ama diğer kullanıcılar görünen adı, profil fotoğrafını, çalışma durumunu ve sohbet mesajlarını görür; profil fotoğrafı herkese açık bağlantıyla sunulur. Soru kullanıcılar arası görünürlüğü de kapsıyorsa **Evet** de ("Shares Info" etiketi doğru sonuçtur). `LISTING` §12.2 ile aynı cevap verilmeli | Gizlilik politikası §4–§5 |
-| Kısıtsız web erişimi (uygulama içi tarayıcı) | **Hayır** | Uygulama içi tarayıcı yok; Windows'ta dış tarayıcı yalnız Google girişi için açılır |
+| Kişisel bilginin başka kullanıcılara/üçüncü taraflara açılması | **Hayır** (satış/reklam yok). Diğer kullanıcılar yalnız görünen adı, çalışma durumunu ve sohbet mesajlarını görür. IARC bunu "paylaşılan bilgi" diye soruyorsa **Partner Center'dan kontrol et**, profil/ad görünürlüğü için **Evet** demek güvenli taraf | Gizlilik politikası §5 |
+| Kısıtsız web erişimi (uygulama içi tarayıcı) | **Hayır** | Yalnız yasal bağlantılar dış tarayıcıda açılır |
 | Uygulama içi satın alma / dijital ürün | **Hayır** | `in_app_purchase` bağımlılığı yok |
 | Reklam | **Hayır** | Reklam SDK'sı yok |
-| Hedef kitle | **13+**, genel kitle; çocuklara yönelik **değil** (Partner Center'da "under 13" bildirimi yapılmaz) | E-postayla kayıtta 13 yaş beyanı kutusu (`auth_screen.dart` `_ageDeclared`). ⚠️ Google ile ilk girişte bu kutu **sorulmuyor** (`_continueWithGoogle`), yani beyan her yolda alınmıyor |
+| Hedef kitle | **13+**, genel kitle | Kayıtta 13 yaş beyanı (gizlilik politikası, sürüm 2026-11-05) |
 
 Beklenen sonuç: düşük yaş derecesi + "Users Interact" (ve olası "Shares Info")
 etiketi. Bu doğrudur, düzeltmeye çalışma. Kesin derece IARC'ye kalır.

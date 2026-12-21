@@ -3,10 +3,10 @@
 class LegalDocuments {
   const LegalDocuments._();
 
-  static const policyVersion = '2026-12-21';
+  static const policyVersion = '2026-11-05';
 
-  /// WP-942: KVKK m.10 veri sorumlusu kimliği. Başvuru yolu e-postadır
-  /// (`docs/legal/PRIVACY-POLICY.tr.md` §1, §9).
+  /// WP-942: KVKK m.10 veri sorumlusu kimliği. Yazılı başvuru adresi herkese
+  /// açık sayfadadır (`docs/legal/PRIVACY-POLICY.tr.md`).
   static const controllerName = 'Muhlis Anıl Özkan';
   static const contactEmail = 'anilozkan764@gmail.com';
   static const communityVersion = '1';
@@ -42,10 +42,10 @@ Bu metin 6698 sayılı KVKK madde 10 uyarınca hazırlanmıştır.
 
 1) Veri sorumlusu
 $controllerName · $contactEmail
-Başvuru: bu e-posta adresine (bkz. 9).
+Yazılı başvuru adresi: Ayarlar → Gizlilik ve yasal ekranındaki herkese açık metinde.
 
 2) İşlenen veriler, amaçlar ve hukuki sebepler
-• Hesap (e-posta, Google/Apple giriş kimliği), profil (ad, avatar, hayvan), çalışma (oturum, ders, hedef, XP, başarım, görevler, hatırlatıcılar, sınav geri sayımları), sosyal (grup, çalışma durumu, sohbet, dürtme), cihaz ve kullanım (kurulum kimliği, bildirim jetonu, platform, sürüm, dil, saat dilimi, cihaz bazında son görülme, uygulamanın açılması gibi olaylar): hesabı ve özellikleri sunmak, sayacı cihazlar arasında eşitlemek, hedef ve seriyi hesaplamak için; sözleşmenin ifası (m.5/2-c), kullanım olaylarında meşru menfaat (m.5/2-f).
+• Hesap (e-posta, Google/Apple giriş kimliği), profil (ad, avatar, hayvan), çalışma (oturum, ders, hedef, XP, başarım), sosyal (grup, çalışma durumu, sohbet, dürtme), cihaz (kurulum kimliği, bildirim jetonu, platform, sürüm, dil, saat dilimi): hesabı ve özellikleri sunmak için, sözleşmenin ifası (m.5/2-c).
 • Destek kayıtları: talepleri yanıtlamak için, sözleşmenin ifası ve meşru menfaat (m.5/2-c, f).
 • Şikâyet, engelleme, yaptırım, itiraz kayıtları, şikâyet edilen içeriğin kopyası, şikâyet oranları: kötüye kullanımı önlemek için, meşru menfaat ve hakkın korunması (m.5/2-f, e).
 • Aylık rapor (isteğe bağlı, kapalı başlar): e-posta ve çalışma özeti, açık rıza (m.5/1).
@@ -56,16 +56,16 @@ Reklam kimliği, konum, rehber, takvim ve mikrofon verisi işlenmez. Reklam yokt
 Kayıt formu, Google/Apple girişi ve uygulama kullanımı sırasında otomatik yollarla, elektronik ortamda.
 
 4) Kimler görebilir
-Grup üyeleri: ad, avatar, çalışma durumu ve özeti, sıralama, grup mesajları (e-posta görünmez). Profil fotoğrafı herkese açık bağlantıyla sunulur. Yöneticiler: destek, güvenlik ve moderasyon için hesap bilgisi (e-posta dahil), grup üyelikleri, kullanım özeti, şikâyet geçmişi; kötüye kullanımı incelemek için şikâyet olmasa da bir grubun mesajlarını okuyabilir.
+Grup üyeleri: ad, avatar, çalışma durumu ve özeti, sıralama, grup mesajları (e-posta görünmez). Profil fotoğrafı herkese açık bağlantıyla sunulur. Yöneticiler: destek ve moderasyon için hesap bilgisi, kullanım özeti, şikâyet geçmişi.
 
 5) Yurt dışına aktarım
-Hizmet Türkiye dışındaki sağlayıcılarla yürütülür; veriler şu alıcılara aktarılır (m.9): Supabase (giriş, veritabanı, depolama; sunucular Japonya'da, Tokyo), Google Firebase (Android, iOS ve web'de bildirim; Windows sürümü kullanmaz), Google/Apple (seçersen giriş), Resend (aylık raporu açarsan e-posta), Sentry (tanı verisini açarsan hata izleme), GitHub (Google Play, App Store ve Microsoft Store dışı sürümde güncelleme). Hukuken zorunlu olduğunda yetkili kurumlara da aktarılabilir.
+Hizmet Türkiye dışındaki sağlayıcılarla yürütülür; veriler şu alıcılara aktarılır (m.9): Supabase (giriş, veritabanı, depolama), Google Firebase (bildirim), Google/Apple (seçersen giriş), Resend (aylık raporu açarsan e-posta), Sentry (tanı verisini açarsan hata izleme), GitHub (Play/App Store dışı sürümde güncelleme). Hukuken zorunlu olduğunda yetkili kurumlara da aktarılabilir.
 
 6) Saklama süreleri
-Hesap verileri hesap açıkken; silme isteğinden sonra 14 gün geri alma, ardından silme. Grup mesajları hesap veya grup silinene kadar. Destek kayıtları kapanıştan 90 gün sonra silinir; şikâyete bağlı olanlar şikâyet kaydıyla kalır. Şikâyet edilen içeriğin kopyası kural olarak 365 gün sonra temizlenir, itiraz edilirse itirazdan sonra en az 180 gün kalır; şikâyet edilen hesabın kimliği kayıtta kalır. Moderasyon kayıtları hesap silinince takma kimlikle kalır; moderasyonla değiştirilen eski görünen ad bu kayıtta kalır. Yönetim denetim kayıtları en fazla 2 yıl. Tamamlanan bildirim ve e-posta gönderim kayıtları 90 gün. Cihaz bazında günlük kullanım sayaçları 30 gün. Bildirim jetonu 45 gün kullanılmazsa kapatılır, 90 gün sonra silinir.
+Hesap verileri hesap açıkken; silme isteğinden sonra 14 gün geri alma, ardından silme. Grup mesajları hesap veya grup silinene kadar. Destek kayıtları kapanıştan 90 gün sonra silinir. Şikâyet edilen içeriğin kopyası 180–365 gün sonra temizlenir. Moderasyon kayıtları hesap silinince takma kimlikle kalır; yönetim denetim kayıtları en fazla 2 yıl. Bildirim ve e-posta gönderim kayıtları 90 gün. Bildirim jetonu 45 gün kullanılmazsa kapatılır, 90 gün sonra silinir.
 
 7) Yaş ve çocuklar
-Uygulama 13 yaşından küçükler için değildir. E-postayla kayıtta 13 yaş beyanı istenir; Google/Apple ile girişte ayrı beyan ekranı yoktur, bu yolla hesap açanların da 13 yaşını doldurmuş olması gerekir. 13 yaşından küçük birine ait olduğunu öğrendiğimiz hesap silinir. 18 yaşından küçüksen bu metni velinle birlikte oku.
+Uygulama 13 yaşından küçükler için değildir; kayıtta 13 yaş beyanı istenir. 13 yaşından küçük birine ait olduğunu öğrendiğimiz hesap silinir. 18 yaşından küçüksen bu metni velinle birlikte oku.
 
 8) Haklarınız (m.11)
 Verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, işlenme amacını ve amaca uygunluğunu öğrenme, aktarıldığı kişileri bilme, düzeltilmesini isteme, silinmesini veya yok edilmesini isteme, bu işlemlerin üçüncü kişilere bildirilmesini isteme, yalnız otomatik analizle aleyhine çıkan sonuca itiraz etme, zararın giderilmesini isteme.
@@ -85,10 +85,10 @@ Provided under Article 10 of Turkish Personal Data Protection Law No. 6698 (KVKK
 
 1) Data controller
 $controllerName · $contactEmail
-Requests: by email to this address (see 9).
+Postal address: in the public notice linked on Settings → Privacy and legal.
 
 2) Data, purposes and legal bases
-• Account (email, Google/Apple sign-in identifier), profile (name, avatar, animal), study (sessions, subject, goals, XP, achievements, tasks, reminders, exam countdowns), social (groups, study status, chat, nudges), device and usage (installation ID, push token, platform, version, language, time zone, last seen per device, events such as opening the app): to provide the account and features, sync the timer across devices and calculate goals and streaks; contract (Art. 5/2-c), legitimate interest for usage events (5/2-f).
+• Account (email, Google/Apple sign-in identifier), profile (name, avatar, animal), study (sessions, subject, goals, XP, achievements), social (groups, study status, chat, nudges), device (installation ID, push token, platform, version, language, time zone): to provide the account and features, contract (Art. 5/2-c).
 • Support records: to answer requests, contract and legitimate interest (5/2-c, f).
 • Reports, blocks, sanctions, appeals, a copy of reported content, report ratios: to prevent abuse, legitimate interest and protecting rights (5/2-f, e).
 • Monthly report (optional, off by default): email and study summary, explicit consent (5/1).
@@ -99,16 +99,16 @@ No advertising ID, location, contacts, calendar or microphone data. No ads, no s
 Electronically, through the sign-up form, Google/Apple sign-in, and automatically while you use the app.
 
 4) Who can see it
-Group members: name, avatar, study status and summary, rankings, group messages (not your email). Your profile photo is served through a public link. Administrators: for support, safety and moderation, account information (including email), group memberships, usage summary and report history; to investigate abuse they can read a group's messages even without a report.
+Group members: name, avatar, study status and summary, rankings, group messages (not your email). Your profile photo is served through a public link. Administrators: account information, usage summary, report history, for support and moderation.
 
 5) International transfers
-The service runs on providers outside Türkiye; data is transferred to these recipients (Art. 9): Supabase (sign-in, database, storage; servers in Japan, Tokyo), Google Firebase (notifications on Android, iOS and web; not used by the Windows version), Google/Apple (sign-in, if chosen), Resend (email, if the monthly report is on), Sentry (error tracking, if diagnostics are on), GitHub (updates in versions outside Google Play, the App Store and the Microsoft Store). Data may also be disclosed to authorized bodies where the law requires it.
+The service runs on providers outside Türkiye; data is transferred to these recipients (Art. 9): Supabase (sign-in, database, storage), Google Firebase (notifications), Google/Apple (sign-in, if chosen), Resend (email, if the monthly report is on), Sentry (error tracking, if diagnostics are on), GitHub (updates in versions outside Play/App Store). Data may also be disclosed to authorized bodies where the law requires it.
 
 6) Retention
-Account data while the account is open; after a deletion request, a 14-day undo window, then deletion. Group messages until the account or the group is deleted. Support records deleted 90 days after closing; those linked to a report stay with the report. Copies of reported content are normally cleared after 365 days, or kept at least 180 days after an appeal; the reported account's identifier stays in the report record. Moderation records stay under a pseudonym after account deletion; a previous display name changed by moderation stays in that record. Admin audit records at most 2 years. Completed notification and email delivery records 90 days. Daily per-device usage counters 30 days. Push token disabled after 45 days without use, deleted 90 days later.
+Account data while the account is open; after a deletion request, a 14-day undo window, then deletion. Group messages until the account or the group is deleted. Support records deleted 90 days after closing. Copies of reported content cleared after 180–365 days. Moderation records stay under a pseudonym after account deletion; admin audit records at most 2 years. Notification and email delivery records 90 days. Push token disabled after 45 days without use, deleted 90 days later.
 
 7) Age and children
-The app is not for children under 13. Email sign-up asks for an age declaration; Google/Apple sign-in has no separate declaration screen, and people who sign up that way must also be at least 13. If we learn an account belongs to a child under 13, we delete it. If you are under 18, read this with your parent or guardian.
+The app is not for children under 13; sign-up asks for an age declaration. If we learn an account belongs to a child under 13, we delete it. If you are under 18, read this with your parent or guardian.
 
 8) Your rights (Art. 11)
 To learn whether your data is processed, request information, learn the purpose and whether data is used accordingly, know the recipients, request correction, request erasure or destruction, have those actions notified to recipients, object to an adverse result produced solely by automated analysis, and claim compensation.
@@ -166,7 +166,7 @@ Yasak: nefret, taciz, tehdit, yasa dışı içerik, spam, dolandırıcılık, ki
 
 Beklenen: saygı, çalışma odaklı sınıf, güvenli davet kodu yönetimi.
 
-Bildirme ve engelleme uygulama içinden: sohbette mesajın yanındaki menü, profil ve grup ekranları; engellenenler Ayarlar'da. Acil durumda yerel yetkililer.
+Raporlama/engelleme uygulama içinden (etkinleştirildikçe). Acil durumda yerel yetkililer.
 
 Yaptırım: uyarı, içerik gizleme, askı, hesap sonlandırma. İtiraz: geri bildirim.
 ''';
@@ -179,7 +179,7 @@ Prohibited: hate, harassment, threats, illegal content, spam, fraud, impersonati
 
 Expected: respect, study-focused classes, safe invite codes.
 
-Report and block in-app: the menu next to a chat message, profile and group screens; blocked users in Settings. Emergencies: local authorities.
+Report/block in-app when enabled. Emergencies: local authorities.
 
 Enforcement: warning, hide content, suspension, termination. Appeal via feedback.
 ''';
