@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-13
 - iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
 - Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
+- isci-20261221-101309-dc6d — özgün yeni ikon, Pngtree kaldırma (commit, push yok)
+- isci-20261221-101309-e0ea — KVKK yurt dışı aktarım notu (`~/.cache/osr-store/kvkk/`)
+- SIRADA: GDPR bölümü + veri sorumlusu adı + Japonya aktarım dayanağı (0421 bitince)
 - isci-20261221-101225-0421 — gizlilik/IARC/listing metin düzeltme yamaları 01–03 (commit, push yok)
 - isci-20261221-095858-2bd0 — Store için Windows ekran görüntüsü aracı (yalnız `~/.cache/osr-store/kareler/`)
 ## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
