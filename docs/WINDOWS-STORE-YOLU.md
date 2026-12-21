@@ -13,6 +13,7 @@ Aşağıdaki bölümlerin çoğu 2026-08 tarihli tarihsel kayıttır. Bugünkü 
 | Store kimliği | `9PCS5SRM93CX` (uygulama ve ad rezervasyonu yapıldı; rezerve ad `Focus Camp`) |
 | İlk gönderim | 2026-09-18 — **yalnız** 10.1.1.11 (kutucuk logosu) yüzünden reddedildi |
 | Logo | ✅ Düzeltildi. `msix_config.logo_path` → `windows/runner/resources/store_logo.png` (2048×2048). v92 paketindeki `Square150x150Logo`, `Square44x44Logo`, `StoreLogo` kamp ateşi logosunu taşıyor (2026-12-20'de paketten çıkarılıp gözle bakıldı) |
+| İkon kaynağı (v93'ten itibaren) | ⚠️ v92 ikonu lisans kaydı olmayan bir stok görselden türemişti; **v92 gönderilmemeli**. Yeni ikon tamamen kodla çiziliyor: `scripts/brand_icon.py` → `references/app icon/odak-kampi-isaret-1024.png` → `python3 app/generate_icons.py` (Android, iOS, web, `app_icon.ico`, `store_logo.png`). `store_logo.png` şeffaf zeminli; işaret tuvalin %84'ünde, her kenarda ~%8 boşluk var, yani kutucuk kenarına taşmıyor (10.1.1.11). v93 paketinden kutucuklar çıkarılıp gözle bakılmalı |
 | Gönderilecek paket | **v92 · `1.0.92.0`** — Release Orchestrator koşusu [47670984475](https://github.com/manil-max/online-study-room/actions/runs/47670984475), artefakt `windows-store-package` (~27 MB, tek dosya `odak-kampi-windows-stable-store.msix`, 27 652 601 bayt, sha256 `58bb51f2afb7e4e19261099f1b107e227f956f0010dc2660deffcb68a04786c1`). Koşu 2026-12-06, commit `2743685`. **Son indirme tarihi: 2027-03-06 16:06 UTC** — sonra GitHub siler, yeni bir Orchestrator koşusu gerekir |
 | Paket Store kipinde mi | ✅ Manifest: `Identity Name="MuhlisAnlZKAN.FocusCamp"`, `Version="1.0.92.0"`, `Publisher="CN=AA270E61-…"` — üçü de GitHub'daki `MSIX_STORE_*` değişkenleriyle birebir aynı (2026-12-20'de karşılaştırıldı; yayıncı kimliği sır değil, pakette açık durur), `DisplayName=Focus Camp`, diller `tr-tr, en-us`, x64, min Win10 1809, yetenekler yalnız `internetClient` + `runFullTrust`, paket imzasız (`AppxSignature.p7x` yok; Store imzalar) |
 | Uygulama içi güncelleyici | ✅ Store derlemesi `DISTRIBUTION_CHANNEL=microsoftStore` ile ayrı derleniyor (`windows-release.yml`), bu kanalda GitHub güncelleme diyaloğu kapalı (`app/lib/core/config/distribution_channel.dart`) |
@@ -82,6 +83,7 @@ Sahip "hesap açma dışında her şey hazır olsun" dedi. Durum:
 
 > Bugün `logo_path: windows/runner/resources/store_logo.png` (2048×2048).
 > İlk gönderimin 10.1.1.11 reddi bu logoyla giderildi; v92 paketi yeni logoyu taşıyor.
+> v93'ten itibaren logo özgün, kodla çizilmiş ikondur (üretim yolu yukarıdaki tabloda).
 
 `msix` paketi Store varlıklarını tek kaynak logodan üretiyor. Kaynağımız
 `windows/runner/resources/app_icon.ico` ve içindeki **en büyük görüntü 256×256**.
