@@ -8,7 +8,6 @@ Son güncelleme: 2026-12-13
 - iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
 - Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
-- isci-20261221-095858-2bd0 — Store için Windows ekran görüntüsü aracı (yalnız `~/.cache/osr-store/kareler/`)
 ## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
 1. ~~Play Console'dan v92 onayına bakmak~~ — gerek kalmadı (2026-12-20, herkese açık mağaza sayfasından görüldü).
 2. Admin paneline (https://manil-max.github.io/online-study-room/admin/) kendi hesabıyla girip gruplar → üyeler → üye detayı → mesajlar ekranlarını gezmek.
@@ -23,6 +22,7 @@ Son güncelleme: 2026-12-13
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-21 10:35 — Ekran görüntüsü aracı hazır (`~/.cache/osr-store/kareler/osr-kare`; ayrı masaüstü + PrintWindow, giriş bilgisi bellekte). PC'de hiç denenmedi; Flutter karesinin siyah çıkması, tıklamanın gitmesi, sayaç sesinin kullanıcıya duyulması doğrulanmadı. PC dönünce önce `osr-kare giris-ekrani --dil tr` denenecek.
 - 2026-12-21 10:30 — KULLANICI DEĞİŞTİRDİ (Baş iletti): ikon kalsın (v93 yok, Pngtree depoda kalır); gizlilik metninde hiçbir değişiklik kullanıcı tek tek seçmeden yayınlanmaz; KVKK yurt dışı notu iptal. Yapılan: push'lanmış gizlilik commit'i 41ad55f ve yerel ikon commit'i d625ad9 revert edildi (5c41e2e, 45b84f1; ağaç 0df4c52 ile aynı), yasal site yayını 50749630685 iptal edildi, canlı gizlilik TR/EN hâlâ 2026-11-05 (gördüm). İkon, KVKK ve GDPR işçileri durduruldu. Baş'a [ONAY]: 9 maddelik gizlilik seçim listesi + AB pazarı + mağaza bildirim notu. Gönderim listesi v92 hazır (`~/.cache/osr-store/gonderim/liste.pdf`, IARC cevapları koda göre düzeltildi). GÖNDERİLMEDİ.
 - 2026-12-21 10:12 — Yasal denetim (`~/.cache/osr-store/yasal/RAPOR.md`, avukat görüşü değil): ENGEL — uygulama ikonu ve Store kutucukları depodaki Pngtree stok görselinden (no. 23364387), lisans kaydı yok; dosyayı ve generate_icons.py'yi gördüm. Play'deki ikon da muhtemelen aynı (doğrulanmadı). Baş'a [ONAY] gitti: lisans var mı, yoksa yeni ikon + v93 (öneri). Gizlilik metni gerçeğe uydurma düzeltmeleri işçide. GÖNDERİLMEDİ.
 - 2026-12-21 — Resmî yol sonucu (isci …44cf, Microsoft belgelerine dayanarak): API/msstore ilk yayından ÖNCE kullanılamaz; ilk gönderim ve yaş anketi Partner Center'dan yapılır. Yayından sonra otomatiğe geçiş adımları `~/.cache/osr-store/gonderim/YOL.md` §2. Kullanıcı ayrı masaüstünde normal tarayıcıyla denenmesini istedi; PC bağlantısı kopunca deneme yarıda kaldı (Microsoft'a ulaşmadı). PC dönünce bir kez denenecek, reddedilirse kullanıcı `liste.pdf` ile yapar. GÖNDERİLMEDİ.
