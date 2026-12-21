@@ -1,6 +1,6 @@
 # Kişisel Verilerin Korunması Aydınlatma Metni ve Gizlilik Politikası — Odak Kampı
 
-**Sürüm:** 2026-11-05 · **Uygulama:** Odak Kampı / Focus Camp (`com.manilmax.online_study_room`)
+**Sürüm:** 2026-12-21 · **Uygulama:** Odak Kampı / Focus Camp (`com.manilmax.online_study_room`)
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) madde 10 uyarınca hazırlanmıştır.
 
@@ -8,7 +8,7 @@ Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) madde 10 uya
 
 - **Veri sorumlusu:** Muhlis Anıl Özkan
 - **E-posta:** anilozkan764@gmail.com
-- **Yazılı başvuru adresi:** [YAZILI BAŞVURU ADRESİ]
+- **Başvuru:** yukarıdaki e-posta adresine (bkz. Bölüm 9)
 
 ## 2. İşlenen veriler, amaçlar ve hukuki sebepler
 
@@ -16,11 +16,11 @@ Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) madde 10 uya
 |---|---|---|---|
 | Hesap | e-posta, Google/Apple giriş kimliği, kayıt tarihi, son giriş | Hesap açmak, giriş, hesap güvenliği | Sözleşmenin kurulması ve ifası (m.5/2-c) |
 | Profil | görünen ad, avatar, kamp hayvanı | Profili grup üyelerine göstermek | Sözleşmenin ifası (m.5/2-c) |
-| Çalışma | oturum süreleri, ders, hedef, seri, XP, başarım | Sayaç, istatistik, sıralama | Sözleşmenin ifası (m.5/2-c) |
+| Çalışma | oturum süreleri, ders, hedef, seri, XP, başarım, görev listesi, hatırlatıcılar, sınav geri sayımları | Sayaç, istatistik, sıralama | Sözleşmenin ifası (m.5/2-c) |
 | Sosyal | grup üyeliği, anlık çalışma durumu, sohbet, dürtme | Birlikte çalışma | Sözleşmenin ifası (m.5/2-c) |
 | Destek | geri bildirim, destek mesajları, ekler | Talepleri yanıtlamak | Sözleşmenin ifası (m.5/2-c), meşru menfaat (m.5/2-f) |
 | Güvenlik | şikâyet, engelleme, yaptırım ve itiraz kayıtları, şikâyet edilen içeriğin kopyası, kullanıcı şikâyet oranları | Kötüye kullanımı önlemek, kullanıcıları korumak | Meşru menfaat (m.5/2-f), hakkın korunması (m.5/2-e) |
-| Cihaz | kurulum kimliği, bildirim jetonu (FCM), platform, uygulama sürümü, dil, saat dilimi | Bildirimleri doğru cihaza ulaştırmak | Sözleşmenin ifası (m.5/2-c) |
+| Cihaz ve kullanım | kurulum kimliği, bildirim jetonu (FCM), platform, uygulama sürümü, dil, saat dilimi, cihaz bazında son görülme, uygulamanın açılması ve sayacın nereden başlatıldığı gibi olaylar | Bildirimleri doğru cihaza ulaştırmak, sayacı cihazlar arasında eşitlemek, hedef ve seri hesaplamak, sayaç hatalarını bulmak | Sözleşmenin ifası (m.5/2-c), meşru menfaat (m.5/2-f) |
 | Yerel kayıtlar | tercihler, çevrimdışı kuyruk, sayaç tanı kaydı (cihazda kalır) | Uygulamanın çevrimdışı çalışması | Sözleşmenin ifası (m.5/2-c) |
 | Aylık rapor (isteğe bağlı, kapalı başlar) | e-posta, aylık çalışma özeti | Aylık özet göndermek | Açık rıza (m.5/1). Ayarlardan her an kapatılabilir |
 | Tanı verisi (isteğe bağlı, kapalı başlar) | çökme türü, sayısal senkron olayları, cihaz ve işletim sistemi bilgisi | Hataları bulup düzeltmek | Açık rıza (m.5/1). Gizlilik ve yasal ekranından her an kapatılabilir |
@@ -35,7 +35,7 @@ Veriler; kayıt formu, Google veya Apple girişi ve uygulamayı kullanırken oto
 
 - **Grup üyeleri:** görünen ad, avatar, çalışma durumu, çalışma özeti, sıralama ve grup mesajları. E-posta adresin diğer üyelere gösterilmez.
 - **Avatar:** Profil fotoğrafı herkese açık bir bağlantıyla sunulur. Bağlantıyı bilen biri uygulama dışında da açabilir.
-- **Yöneticiler:** destek ve moderasyon için hesap bilgisi, kullanım özeti, şikâyet geçmişi ve oranları.
+- **Yöneticiler:** destek, güvenlik ve moderasyon için hesap bilgisi (e-posta dahil), grup üyelikleri ve rolleri, kullanım özeti, son oturumlar, şikâyet geçmişi ve oranları. Yöneticiler kötüye kullanımı incelemek için bir grubun mesajlarını, şikâyet olmasa da okuyabilir.
 
 ## 5. Yurt dışına aktarım ve hizmet sağlayıcılar
 
@@ -43,12 +43,12 @@ Hizmet, Türkiye dışında yerleşik sağlayıcılarla yürütülür. Bu nedenl
 
 | Alıcı | Amaç | Aktarılan veri |
 |---|---|---|
-| Supabase | Giriş, veritabanı, dosya depolama, sunucu işlemleri | Bu metindeki sunucu verilerinin tümü |
-| Google (Firebase Cloud Messaging) | Bildirim iletmek | Bildirim jetonu, bildirim içeriği (dürtme mesajı dahil) |
+| Supabase | Giriş, veritabanı, dosya depolama, sunucu işlemleri (sunucular Japonya'da, Tokyo bölgesinde) | Bu metindeki sunucu verilerinin tümü |
+| Google (Firebase Cloud Messaging) | Android, iOS ve web'de bildirim iletmek. Windows sürümü kullanmaz | Bildirim jetonu, bildirim içeriği (dürtme mesajı dahil) |
 | Google / Apple | Yalnız bu yolu seçersen hesapla giriş | Sağlayıcının ilettiği e-posta ve kimlik |
 | Resend | Yalnız aylık raporu açarsan e-posta göndermek | E-posta adresi, rapor özeti |
 | Sentry | Yalnız tanı verisini açarsan hata izleme | Bölüm 2'deki tanı verisi |
-| GitHub | Yalnız Play veya App Store dışı sürümlerde güncelleme indirmek | İndirme isteğinin teknik bilgileri |
+| GitHub | Yalnız Google Play, App Store ve Microsoft Store dışı sürümlerde güncelleme indirmek | İndirme isteğinin teknik bilgileri |
 
 Ayrıca hukuken zorunlu olduğunda yetkili kamu kurum ve kuruluşlarına aktarım yapılabilir.
 
@@ -58,17 +58,18 @@ Ayrıca hukuken zorunlu olduğunda yetkili kamu kurum ve kuruluşlarına aktarı
 |---|---|
 | Hesap, profil, çalışma ve sosyal veriler | Hesap açık olduğu sürece. Silme isteğinden sonra 14 gün geri alma süresi, ardından silinir |
 | Grup mesajları | Hesabın veya grup silinene kadar. Tek tek silinmesini başvuruyla isteyebilirsin |
-| Destek kayıtları ve ekleri | Kayıt kapandıktan 90 gün sonra silinir |
-| Şikâyet edilen içeriğin kopyası | 180–365 gün sonra içerik temizlenir |
-| Moderasyon ve denetim kayıtları | Hesap silinince ham kimlik çıkarılır, takma kimlikle olası uyuşmazlıklar için gerekli süre kadar tutulur. Yönetim denetim kayıtları en fazla 2 yıl |
-| Bildirim ve e-posta gönderim kayıtları | 90 gün |
+| Destek kayıtları ve ekleri | Kayıt kapandıktan 90 gün sonra silinir. Bir şikâyete bağlı destek kayıtları şikâyet kaydıyla birlikte tutulur |
+| Şikâyet edilen içeriğin kopyası | Kural olarak 365 gün sonra içerik temizlenir; itiraz edilirse itirazdan sonra en az 180 gün daha tutulur. Şikâyet edilen hesabın kimliği şikâyet kaydında kalır |
+| Moderasyon ve denetim kayıtları | Hesap silinince ham kimlik çıkarılır, takma kimlikle olası uyuşmazlıklar için gerekli süre kadar tutulur. Moderasyon nedeniyle değiştirilen eski görünen ad bu kayıtta kalır. Yönetim denetim kayıtları en fazla 2 yıl |
+| Bildirim ve e-posta gönderim kayıtları | Gönderimi tamamlananlar 90 gün |
+| Cihaz bazında günlük kullanım sayaçları (platform, sürüm, başlatma sayıları) | 30 gün |
 | Bildirim jetonu | 45 gün kullanılmazsa kapatılır, 90 gün sonra silinir |
 
 Ayrıntı: Veri Saklama Takvimi ve Hesap ve Veri Silme sayfaları.
 
 ## 7. Yaş ve çocuklar
 
-Uygulama 13 yaşından küçükler için değildir ve kayıtta 13 yaşını doldurduğun beyanı istenir. 13 yaşından küçük birine ait olduğunu öğrendiğimiz hesap silinir. 18 yaşından küçüksen bu metni velinle birlikte oku. Veliler bize yazarak çocuklarının hesabıyla ilgili talepte bulunabilir.
+Uygulama 13 yaşından küçükler için değildir. E-postayla kayıtta 13 yaşını doldurduğun beyanı istenir; Google veya Apple ile girişte ayrı bir beyan ekranı yoktur, bu yolla hesap açanların da 13 yaşını doldurmuş olması gerekir. 13 yaşından küçük birine ait olduğunu öğrendiğimiz hesap silinir. 18 yaşından küçüksen bu metni velinle birlikte oku. Veliler bize yazarak çocuklarının hesabıyla ilgili talepte bulunabilir.
 
 ## 8. Haklarınız (KVKK m.11)
 
@@ -85,7 +86,7 @@ Veri sorumlusuna başvurarak şunları yapabilirsin:
 
 ## 9. Nasıl başvurulur
 
-Başvurunu e-posta adresinden veya yazılı başvuru adresine iletebilirsin. Adını soyadını, hesabının e-posta adresini ve talebini yaz. Kimliğini doğrulamak için hesabındaki e-posta adresinden yazmanı isteyebiliriz. Başvurular en geç 30 gün içinde ve kural olarak ücretsiz yanıtlanır. Başvurun reddedilir, yanıt yetersiz bulunur veya süresinde yanıtlanmazsa Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin (m.14).
+Başvurunu yukarıdaki e-posta adresine iletebilirsin. Adını soyadını, hesabının e-posta adresini ve talebini yaz. Kimliğini doğrulamak için hesabındaki e-posta adresinden yazmanı isteyebiliriz. Başvurular en geç 30 gün içinde ve kural olarak ücretsiz yanıtlanır. Başvurun reddedilir, yanıt yetersiz bulunur veya süresinde yanıtlanmazsa Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin (m.14).
 
 Uygulama içinden de yapabileceklerin: Ayarlar'dan verilerini dışa aktarma, hesabını silme, aylık raporu ve tanı verisini kapatma.
 

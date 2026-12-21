@@ -18,7 +18,7 @@ Acceptance is required before generating content (chat, group names, avatars, et
 
 ## Reporting & blocking
 
-In-app report/block paths when enabled. In emergencies contact local authorities.
+You can report a message, user, profile or group and block people from inside the app (the menu next to a chat message, profile and group screens; blocked users in Settings). In emergencies contact local authorities.
 
 ## Enforcement
 
