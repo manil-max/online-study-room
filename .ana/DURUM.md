@@ -23,6 +23,7 @@ Son güncelleme: 2026-12-13
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-21 — Store inceleme test hesabı production'da açıldı ("Store Reviewer", özel grup "Review Group", 3 örnek mesaj; giriş denendi, çalışıyor). Bilgiler yalnız gitignore'daki `.env.store-review` (600). İnceleme bitince hesabın kalıp kalmayacağı kullanıcıya sorulur. T3 bitti (Baş); PC'nin Tailscale bağlantısı bekleniyor, CS2 kapalıysa sürer, PC'de yalnız pc-robot. Destek e-postası + telif adı cevabı Baş'tan gelecek.
 - 2026-12-21 08:45 — Store gönderimi başlatılamadı: PC (msi) kapalı ya da ulaşılamıyor (ssh zaman aşımı). GÖNDERİLMEDİ. PC açılınca sürecek; destek e-postası ve telif adı seçimi Baş'a [ONAY] ile soruldu.
 - 2026-12-20 — v92 Play'de YAYINDA: herkese açık mağaza sayfası sürüm 1.0.92, güncelleme 6 Ara 2026 gösteriyor (kendim gördüm). Raporlar artık ~/sistem/bin/bas-rapor kuyruğuna.
 - 2026-12-20 — Store hazırlığı bitti (9b1e9df, yalnız docs; paket `~/.cache/osr-store/v92/`, sha256 58bb51f2…, kendim doğruladım). Adım listesi: docs/store/WINDOWS-GONDERIM-ADIMLARI.md. GÖNDERİLMEDİ. Kalan: Windows'ta en az 1 (tercihen 4) gerçek ekran görüntüsü (≥1366×768), Partner Center girişi, inceleme test hesabı, IARC, gönder. 21 Ara 08:45'te PC üzerinden işçiyle sürecek (önce PC boş mu bak). Küçük kusur: MSIX manifest açıklaması "A new Flutter project.", sonraki sürümde düzeltilecek.
