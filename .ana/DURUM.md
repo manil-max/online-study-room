@@ -8,7 +8,7 @@ Son güncelleme: 2026-12-13
 - iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
 - Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
-- yok (ekran görüntüsü: PC oturumu işi yalnız Baş'tan alıyor; Baş'a iletildi)
+- isci-20261221-104815-1d25 — GitHub Windows makinesinde v92 ekran görüntüsü workflow'u (commit, push yok)
 ## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
 1. ~~Play Console'dan v92 onayına bakmak~~ — gerek kalmadı (2026-12-20, herkese açık mağaza sayfasından görüldü).
 2. Admin paneline (https://manil-max.github.io/online-study-room/admin/) kendi hesabıyla girip gruplar → üyeler → üye detayı → mesajlar ekranlarını gezmek.
@@ -23,6 +23,7 @@ Son güncelleme: 2026-12-13
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-21 11:05 — Baş (a)'yı onayladı: GitHub Windows makinesinde gerçek v92 exe ile kare. Şartlar: parola koşudan hemen önce geçici secret, koşu biter bitmez silinir; loglarda maskeli; yalnız workflow_dispatch; artifact 1 gün, indirilince silinir; kareler Drive'a, link Baş'a [TESLIM]. Web karesi işçisi durduruldu (dosya bırakmadı).
 - 2026-12-21 11:00 — PC oturumu: 0 kare; Smart App Control imzasız v92 exe'sini engelledi (ayar değiştirilmedi, geçici dosyalar silindi). Baş'a [ONAY]: (a) GitHub Windows makinesinde otomatik kare (öneri, parola geçici), (b) Smart App Control kapatma (önerilmez, geri açılmaz), (c) web karesi (önerilmez).
 - 2026-12-21 10:55 — Gizlilik 2026-12-21 canlıda, TR/EN gördüm (GDPR bölümü, yönetici cümlesi, yer tutucu yok); Legal Site/CI/l10n yeşil. PC oturumu ekran görüntüsü işini almadı (yalnız Baş'tan alıyor), Baş'a iletildi. Store GÖNDERİLMEDİ: kullanıcı Partner Center'da yapacak.
 - 2026-12-21 10:45 — Kullanıcının gizlilik seçimleri (1,2 kısa,4,6,7 kısa,8 kısa GDPR; 3,5 yok; mağaza notu yok) 4c621c3 ile push'landı; canlı kontrol bekleniyor. Gönderim listesi Drive'da (1WyL3XFJIr7WdI6Lh1eO3pQDJpn58IubY), Baş'a [BEKLIYOR]. WNS tahmini: orta, 4–6 iş günü, sonraki sürüme yazıldı (Baş). GÖNDERİLMEDİ: kullanıcı Partner Center'da yapacak, ekran görüntüsü eksik.
