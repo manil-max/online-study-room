@@ -9,7 +9,6 @@ Son güncelleme: 2026-12-13
 - Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
 - isci-20261221-100044-550f — Store öncesi yasal/politika denetimi (`~/.cache/osr-store/yasal/`)
-- isci-20261221-100044-44cf — resmî gönderim yolu + kullanıcı listesi PDF (`~/.cache/osr-store/gonderim/`)
 - isci-20261221-095858-2bd0 — Store için Windows ekran görüntüsü aracı (yalnız `~/.cache/osr-store/kareler/`)
 ## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
 1. ~~Play Console'dan v92 onayına bakmak~~ — gerek kalmadı (2026-12-20, herkese açık mağaza sayfasından görüldü).
@@ -25,6 +24,7 @@ Son güncelleme: 2026-12-13
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-21 — Resmî yol sonucu (isci …44cf, Microsoft belgelerine dayanarak): API/msstore ilk yayından ÖNCE kullanılamaz; ilk gönderim ve yaş anketi Partner Center'dan yapılır. Yayından sonra otomatiğe geçiş adımları `~/.cache/osr-store/gonderim/YOL.md` §2. Kullanıcı ayrı masaüstünde normal tarayıcıyla denenmesini istedi; PC bağlantısı kopunca deneme yarıda kaldı (Microsoft'a ulaşmadı). PC dönünce bir kez denenecek, reddedilirse kullanıcı `liste.pdf` ile yapar. GÖNDERİLMEDİ.
 - 2026-12-21 10:01 — Baş'ın iki parçası paralel başladı: yasal denetim ve resmî gönderim yolu. Denetim temiz çıkmadan gönderim yok.
 - 2026-12-21 10:00 — PC'ye ulaşıldı (09:55, CS2 kapalı). Partner Center, pc-robot tarayıcısına iki adreste de "Access Denied" verdi; engel dolanılmadı, robot kapatıldı. GÖNDERİLMEDİ: form adımları kullanıcının kendi tarayıcısında yapılmalı. Paket (sha256 doğrulandı) + metinler + adım listesi PC'de `Downloads\odak-kampi-store`. Ekran görüntüsü aracı işçide: isci-20261221-095858-2bd0.
 - 2026-12-21 08:50 — Destek e-postası ve telif adı kararlaştı (KARARLAR). Store gönderiminin önündeki tek engel PC'ye ulaşılamaması (ssh zaman aşımı); 4 dakikada bir yoklanıyor. GÖNDERİLMEDİ.
