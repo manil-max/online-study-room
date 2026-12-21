@@ -8,7 +8,7 @@ Son güncelleme: 2026-12-13
 - iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
 - Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
-- yok
+- isci-20261221-095858-2bd0 — Store için Windows ekran görüntüsü aracı (yalnız `~/.cache/osr-store/kareler/`)
 ## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
 1. ~~Play Console'dan v92 onayına bakmak~~ — gerek kalmadı (2026-12-20, herkese açık mağaza sayfasından görüldü).
 2. Admin paneline (https://manil-max.github.io/online-study-room/admin/) kendi hesabıyla girip gruplar → üyeler → üye detayı → mesajlar ekranlarını gezmek.
@@ -23,6 +23,7 @@ Son güncelleme: 2026-12-13
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-21 10:00 — PC'ye ulaşıldı (09:55, CS2 kapalı). Partner Center, pc-robot tarayıcısına iki adreste de "Access Denied" verdi; engel dolanılmadı, robot kapatıldı. GÖNDERİLMEDİ: form adımları kullanıcının kendi tarayıcısında yapılmalı. Paket (sha256 doğrulandı) + metinler + adım listesi PC'de `Downloads\odak-kampi-store`. Ekran görüntüsü aracı işçide: isci-20261221-095858-2bd0.
 - 2026-12-21 08:50 — Destek e-postası ve telif adı kararlaştı (KARARLAR). Store gönderiminin önündeki tek engel PC'ye ulaşılamaması (ssh zaman aşımı); 4 dakikada bir yoklanıyor. GÖNDERİLMEDİ.
 - 2026-12-21 — Store inceleme test hesabı production'da açıldı ("Store Reviewer", özel grup "Review Group", 3 örnek mesaj; giriş denendi, çalışıyor). Bilgiler yalnız gitignore'daki `.env.store-review` (600). İnceleme bitince hesabın kalıp kalmayacağı kullanıcıya sorulur. T3 bitti (Baş); PC'nin Tailscale bağlantısı bekleniyor, CS2 kapalıysa sürer, PC'de yalnız pc-robot. Destek e-postası + telif adı cevabı Baş'tan gelecek.
 - 2026-12-21 08:45 — Store gönderimi başlatılamadı: PC (msi) kapalı ya da ulaşılamıyor (ssh zaman aşımı). GÖNDERİLMEDİ. PC açılınca sürecek; destek e-postası ve telif adı seçimi Baş'a [ONAY] ile soruldu.
