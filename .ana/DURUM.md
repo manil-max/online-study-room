@@ -8,6 +8,7 @@ Son güncelleme: 2026-12-13
 - iOS/App Store bloğu (WP-900…919) sahibin Apple hesabı adımlarını bekliyor.
 - Windows Store: v92 gönderilmedi, MS_STORE_* secret'ları yok.
 ## Çalışan alt ajanlar
+- yok (ekran görüntüsü aracı hazır, PC bekleniyor)
 ## Kullanıcının adımları (tek liste; Baş uygun anda iletir)
 1. ~~Play Console'dan v92 onayına bakmak~~ — gerek kalmadı (2026-12-20, herkese açık mağaza sayfasından görüldü).
 2. Admin paneline (https://manil-max.github.io/online-study-room/admin/) kendi hesabıyla girip gruplar → üyeler → üye detayı → mesajlar ekranlarını gezmek.
