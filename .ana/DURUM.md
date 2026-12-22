@@ -1,5 +1,5 @@
 # DURUM — online-study-room
-Son güncelleme: 2026-12-13
+Son güncelleme: 2026-12-22
 
 ## Açık işler (yarım / doğrulanmamış)
 - Admin paneli canlıda (2026-12-06) ama girişli akış (gruplar → üyeler → detay → mesajlar) doğrulanmadı — sahibin admin girişi gerek.
@@ -23,6 +23,7 @@ Son güncelleme: 2026-12-13
 Ayrı günlükte: `.ana/KARARLAR.md` (tarih + gerekçe; değişen karar silinmez). Soru sormadan önce oraya, bu dosyaya ve kasaya bak.
 
 ## Günlük (tarihli adımlar)
+- 2026-12-22 09:33 — Pi koptu (~09:19), yedek denetçi PC WSL'inde açıldı. Proje hâlâ ERTELENDİ (21.12 kararı); çalışan işçi yok, hiçbir iş başlatılmadı. Pi dönünce bu oturum bırakır.
 - 2026-12-21 11:10 — ERTELENDİ (kullanıcı: "ben diyene kadar sussun"; Baş iletti). Ekran görüntüsü workflow işçisi durduruldu, commit bırakmadı; geçici secret hiç açılmadı; PC yoklaması kapatıldı. Kalan iş: Store kareleri (GitHub Windows yolu onaylı), kullanıcının Partner Center gönderimi (liste Drive'da), WNS sonraki sürüm. Kullanıcı ya da Baş "devam" demeden hiçbir şey başlatılmaz.
 - 2026-12-21 11:05 — Baş (a)'yı onayladı: GitHub Windows makinesinde gerçek v92 exe ile kare. Şartlar: parola koşudan hemen önce geçici secret, koşu biter bitmez silinir; loglarda maskeli; yalnız workflow_dispatch; artifact 1 gün, indirilince silinir; kareler Drive'a, link Baş'a [TESLIM]. Web karesi işçisi durduruldu (dosya bırakmadı).
 - 2026-12-21 11:00 — PC oturumu: 0 kare; Smart App Control imzasız v92 exe'sini engelledi (ayar değiştirilmedi, geçici dosyalar silindi). Baş'a [ONAY]: (a) GitHub Windows makinesinde otomatik kare (öneri, parola geçici), (b) Smart App Control kapatma (önerilmez, geri açılmaz), (c) web karesi (önerilmez).
